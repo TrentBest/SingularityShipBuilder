@@ -1,12 +1,18 @@
 # Shipbuilding Domain Model
 
+## Progressive intent and revision identity
+
+DesignIntent captures answers to builder questions in an immutable, revisioned record. Each answer records its origin: user-specified, imported, assumed or derived. Questions are assigned a depth (seed, concept, preliminary, detailed or engineering) and can be required or optional for that depth.
+
+IntentCoverageEvaluator reports missing required questions and a completion ratio for the depth selected by the user. This is a workflow completeness measure only. It is not engineering validation, regulatory compliance, or a safety certificate.
+
 ## Design is not a vessel
 
-A `ShipDesign` is a revisioned engineering definition. A completed vessel is a separate lifecycle entity that must be created only after a construction order reaches completion. Editing a design creates a new revision; it must not silently rewrite an order already referencing an earlier revision.
+A ShipDesign is a revisioned engineering definition. A completed vessel is a separate lifecycle entity that must be created only after a construction order reaches completion. Editing a design creates a new revision; it must not silently rewrite an order already referencing an earlier revision.
 
 ## Component specifications
 
-A `ComponentDefinition` describes reusable engineering facts:
+A ComponentDefinition describes reusable engineering facts:
 
 - mass in kilograms
 - electrical demand and generation in kilowatts
@@ -18,7 +24,13 @@ A `ComponentDefinition` describes reusable engineering facts:
 
 These are intentionally explicit units. Future extensions should use typed quantities and validated unit conversion rather than ambiguous floating-point fields.
 
-An `InstalledComponent` is an instance of a definition at a named slot. The same definition may be installed multiple times; each installation retains its own slot identity and quantity.
+An InstalledComponent is an instance of a definition at a named slot. The same definition may be installed multiple times; each installation retains its own slot identity and quantity.
+
+## Hull builder boundary
+
+HullDefinition records marine hull arrangement (monohull, catamaran, trimaran or multihull), hull count, length overall, beam overall and optional design draft in metres. Its current analyzer checks positive principal dimensions and arrangement/count consistency, and reports length-to-beam ratio.
+
+This is not a geometric hull surface, hydrostatic model, stability analysis, resistance prediction, seakeeping solver or structural calculation. A hull's visual mesh is a projection, not the authoritative engineering definition. See [Hull Builder](HULL_BUILDER.md).
 
 ## Derived capabilities
 
@@ -26,7 +38,7 @@ A capability is not inferred from a marketing label or ship class. It is derived
 
 ## Shipyard boundary
 
-A `Shipyard` is an independent production facility. It owns its own identity, inventory snapshot, manufacturing-process availability, and work capacity. A station is not implicitly a shipyard. Shuttle transport, storage, and inter-facility logistics are separate domain concerns.
+A Shipyard is an independent production facility. It owns its own identity, inventory snapshot, manufacturing-process availability, and work capacity. A station is not implicitly a shipyard. Shuttle transport, storage, and inter-facility logistics are separate domain concerns.
 
 A design can be structurally valid but not buildable at a particular shipyard. Construction planning evaluates a design against a facility's resources and capacity without mutating inventory.
 
