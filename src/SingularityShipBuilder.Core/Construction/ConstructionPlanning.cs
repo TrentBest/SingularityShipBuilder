@@ -38,6 +38,11 @@ public static class ConstructionPlanner
         {
             var definition = installed.Definition;
             work += definition.ManufacturingHours * installed.Quantity;
+
+            foreach (var process in definition.RequiredManufacturingProcesses ?? [])
+                if (!shipyard.ManufacturingProcesses.Contains(process))
+                    blockers.Add($"Shipyard lacks required manufacturing process '{process}' for {definition.Name}.");
+
             if (definition.ResourceCost is null) continue;
             foreach (var (resource, amount) in definition.ResourceCost)
                 resources[resource] = resources.GetValueOrDefault(resource) + amount * installed.Quantity;
