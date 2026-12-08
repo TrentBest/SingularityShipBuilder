@@ -1,99 +1,99 @@
 # Singularity Ship Builder
 
-**Design the vessel. Engineer its capabilities. Build it into the civilization.**
+**From a first sketch to an engineered vessel. Any vessel.**
 
-Singularity Ship Builder is a host-neutral ship design, shipyard, and construction domain for The Singularity Workshop. It is being rebuilt from a Unity-era idea as a first-class Workshop capability. Unity is not a runtime dependency or architectural foundation.
+Singularity Ship Builder is the vessel-design and shipbuilding domain for The Singularity Workshop. Its ambition is to become the go-to toolkit for creating, engineering, assembling, exploring and operating vessels across domains: sailboats, motor yachts, autonomous electric multihulls, aircraft, spacecraft, fighters, capital ships and vessels that do not exist yet.
 
-## Vision
+This is a rebuild of a Unity-era project as a host-neutral Workshop capability. Unity is not a runtime dependency or architectural foundation.
 
-A ship is not a mesh with a list of upgrades. It is an engineered, identifiable vessel assembled from compatible components whose properties determine what the vessel can do, how it behaves, what it costs, and how long it takes to construct.
+## The product idea: progressively reveal engineering depth
 
-The system models three connected but distinct domains:
+A user should be able to begin with an ordinary sentence:
 
-1. **Design** — component selection, compatibility, structure, mass, power, propulsion, crew, cargo, and capability analysis.
-2. **Shipyard** — facilities, manufacturing capabilities, workforce, inventories, production queues, and shuttle-linked logistics.
-3. **Construction** — resource reservations and consumption, work progress, simulated time, completion, and provenance.
+> "I want a 20-foot sailboat for weekend coastal sailing."
 
-A design is not a constructed ship. A shipyard is not a station. A drive's name does not grant capabilities: installed component specifications and validated interfaces do.
+The tooling captures that intent, proposes the next useful questions, and lets the user choose how deep to go. A concept can remain a concept. When the user wants more, the system opens the next layer: hull arrangement and dimensions, structure, materials, rig, propulsion, electrical systems, interiors, autonomy, manufacturing and operations.
 
-## Foundational design decisions
+Readiness is always stated against an explicit level of detail. Completing a concept brief is not a claim that a vessel is safe, seaworthy, structurally validated or ready to manufacture. Assumptions, user decisions, imported facts and derived values remain distinguishable and traceable.
 
-- The orbital shipyard is an independent facility with its own location, footprint, inventory, manufacturing capabilities, and production queue.
-- A station and a shipyard may be co-located or connected, but remain separate entities.
-- Shuttles provide transport between facilities; they do not erase logistics, capacity, or travel time.
-- Ships are assembled from real-world and speculative components represented by explicit specifications.
-- Propulsion and drive systems contribute declared capabilities. Chemical, electric, warp, hyperspace, and jump technologies are capability families, not hard-coded ship classes.
-- Construction is a time- and resource-dependent process, not an instantaneous UI action.
-- Civilization technology manifests describe what a civilization can manufacture; they are not proof that a design is buildable until checked against a specific facility and its inventory.
-- Stable identities and provenance connect designs, revisions, components, production orders, and completed vessels.
+See [Progressive Design Intent](docs/PROGRESSIVE_DESIGN_INTENT.md).
 
-## Architecture
+## A suite of cooperating builders
 
-The initial implementation is deliberately host-neutral and dependency-light:
+The long-term authoring experience is a family of focused builders over one coherent, revisioned vessel design:
+
+- **Mission and requirements** — intended use, environment, payload, people, autonomy, constraints and cost.
+- **Hull and arrangement** — hull form, dimensions, compartments, decks, appendages and spatial layout.
+- **Structure and materials** — load paths, members, panels, joints, material evidence, fatigue and manufacturing detail.
+- **Propulsion and energy** — sails, rigs, engines, electric drives, storage, generation, distribution, cooling and endurance.
+- **Controls and autonomy** — steering, navigation, sensors, command authority, fault handling and uncrewed operation.
+- **Interior and payload** — accommodation, cargo, workspaces, service access, accessibility and habitability.
+- **Mission systems** — optional sensors, communications and, where appropriate, weapons systems.
+- **Manufacturing and logistics** — materials, processes, facilities, work packages, supply and schedule.
+- **Operations and test** — commissioning, handling, scenarios, maintenance and evidence capture.
+
+The user can move between builders, inspect dependencies and see how a design decision changes the rest of the vessel. A ship is not a mesh with upgrade buttons; it is a system of geometry, structure, materials, energy, propulsion, controls and operations.
+
+## Reference vessel progression
+
+Our first design studies are deliberately approachable and physically meaningful:
+
+1. **20-foot sailboat** — establish hull proportions, rig, appendages, crew and basic operating constraints.
+2. **35-foot sailboat** — explore greater payload and accommodation, larger structural loads, more complex rigging, auxiliary propulsion and electrical systems.
+3. **Approximately 70-foot autonomous electric catamaran** — twin hulls, electric propulsion, dual vertical sail concept, energy storage/generation, autonomous operations and distributed compute loads.
+
+The catamaran concept includes four former crew spaces considered for micro-data-centre equipment, forward and aft on port and starboard to distribute mass. That is a design study, not a validated arrangement: mass properties, centre of gravity, cooling, ventilation, fire protection, electrical distribution, moisture, vibration, service access and redundancy become explicit engineering questions.
+
+From there, the same design system scales into fighter craft, capital ships, civilian spacecraft, stations and fleets. The ambition is a living simulation in which ships are real participants in the world, not background artwork.
+
+## Domain boundaries
 
 ```text
-Experience / Host (AnyApp, WebPage, MyVR)
-                 |
-          GUI / Renderer
-                 |
-        Ship Builder domain
-          /      |       \
-      Design  Shipyard  Construction
-          \      |       /
-          Workshop contracts / future MicroBundles
-                 |
-         FSM_API orchestration
+Intent and requirements
+          |
+          v
+  Vessel design + builders
+     /      |       \
+   Hull   Systems   Structure
+     \      |       /
+          |
+    Engineering plans
+          |
+  Physics-owned analyses
+          |
+  Operations / construction
+          |
+ Experience host + players/NPCs
 ```
 
-The domain owns shipbuilding meaning and rules. It does not own GUI widgets, graphics APIs, physics simulation, runtime composition, or a particular host.
+- **Ship Builder** owns vessel design intent, composition, subsystem requirements, configuration, build planning and orchestration of vessel-specific analyses.
+- **Physics** owns physical models, material-property evidence and simulation results. Ship Builder supplies explicit inputs and consumes bounded outputs; it does not reimplement solvers.
+- **Renderer** owns observer-aware computational representation. Near-field inspection can expose detail while distant fleet views use aggregates.
+- **Visualize** owns scene and visual projections. A beautiful hull view is not itself a structural analysis.
+- **GUI** owns semantic human-facing interface descriptions. Builder panels are views over authoritative design records.
+- **FSM_API / FSM_Execution** own workflow/state execution at their respective boundaries; vessel domain rules remain here.
+- **StoryBuilder** owns narrative canon and the shared visitor journey, not vessel engineering facts.
+- **CiAi / Gauntlet** own governed evidence and publication/proving paths.
 
-- **FSM_API** is the intended deterministic workflow/state-transition substrate.
-- **FSM_COS** is the composition boundary; this repository must not become a second composition system.
-- **Renderer / Visualize** portray designs, facilities, production, and completed vessels.
-- **GUI** provides semantic authoring and inspection surfaces.
-- **Physics** owns physical simulation. Ship Builder defines engineering inputs and consumes validated physical properties; it does not reimplement a physics engine.
-- **StoryBuilder** coordinates fictional context and the Pages experience. It does not own or implement this domain.
+Integration is contract-first. No copied physics engine, second GUI model, parallel scheduler, or unverified API dependency.
 
-Dependencies will be introduced only when their contracts and current development versions are verified. The core domain must remain testable without a graphics engine or network service.
+## Current implementation
 
-## Initial domain vocabulary
+The current .NET 10 core includes revisioned component-based ship designs, basic mass/power/thrust/capability analysis, component slot checks, non-mutating shipyard buildability estimates, progressive intent answers and readiness evaluation by selected depth, and revisioned marine hull principal dimensions with arrangement consistency checks.
 
-| Concept | Responsibility |
-|---|---|
-| ShipDesign | Immutable identity plus revisioned design intent |
-| ShipComponent | Installed part and its declared specifications |
-| ComponentDefinition | Reusable, versioned component specification |
-| ComponentSlot | Typed mounting/connection point and compatibility rules |
-| ShipCapability | Derived capability with evidence from installed components |
-| Shipyard | Independent production facility |
-| ManufacturingCapability | Processes and component classes a facility can produce |
-| Inventory | Available, reserved, and consumed resources/components |
-| ConstructionOrder | Authorized plan to build a specific design revision |
-| WorkPackage | Sequenced manufacturing/assembly work |
-| ConstructionProgress | Work completed against simulated time |
-| CompletedVessel | Constructed ship with identity and provenance |
-| CivilizationManifest | Technology and manufacturing availability profile |
+The hull analyzer currently reports a geometric length-to-beam ratio only. It does not calculate hydrostatics, stability, structural strength, hydrodynamics or safety. See [Implementation Status](docs/IMPLEMENTATION_STATUS.md), [Hull Builder](docs/HULL_BUILDER.md) and [Domain Model](docs/DOMAIN_MODEL.md).
 
-## Engineering rules
+## Experience and showcase
 
-- Derived capabilities must be explainable from installed components.
-- Invalid connections, incompatible interfaces, unsupported power demands, and missing structural requirements must be reported explicitly.
-- Mass, power, thrust, fuel, range, crew, cargo, and other engineering values must retain units and provenance.
-- A design may be valid yet not buildable at a particular shipyard.
-- A production order must not consume resources before the reservation/authorization boundary.
-- Progress advances only through explicit simulated-time input; wall-clock time is not silently substituted.
-- Completion is a state transition with evidence, not a UI flag.
-- Fictional lore and implementation facts remain distinct.
+The intended Pages experience is an orbital shipyard and vessel-design proving ground: arrive by shuttle, inspect actual design records, walk through focused builder stations, compare reference vessels, and see which engineering claims are supported by executable evidence. The eventual experience should let visitors explore, configure and operate a vessel rather than merely view a static render.
 
-## Development status
+StoryBuilder coordinates the world and narrative. Ship Builder supplies the authoritative domain records and capability evidence. Pages remain inactive until the owner explicitly activates public deployment.
 
-This repository was empty when the rebuild began. The first implementation slice will establish the host-neutral domain model, deterministic validation, resource-aware construction planning, tests, and documentation. Visual shipyard experiences and host integrations follow verified domain behavior.
+## Development and release policy
 
-No public Pages deployment, package publication, release, or deployment is authorized by this work.
+development is the active implementation line. master is reserved for published immutable state under the Workshop's Sith policy. No package publication, release, Pages deployment, branch deletion or public visibility change is authorized by this work.
 
-## Development
-
-The active development line is intended to be `development`; `master` is reserved for published, immutable state under the Workshop's Sith policy. Do not publish packages or promote a release without explicit authorization.
+No build or test result is claimed until a GitHub Actions run completes successfully.
 
 ## License
 
