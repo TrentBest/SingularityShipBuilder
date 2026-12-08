@@ -41,7 +41,7 @@ public sealed record DesignIntent(
         ArgumentException.ThrowIfNullOrWhiteSpace(answer.QuestionKey);
         ArgumentException.ThrowIfNullOrWhiteSpace(answer.Value);
 
-        var answers = new Dictionary<string, IntentAnswer>(Answers, StringComparer.Ordinal)
+        var answers = Answers.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal)
         {
             [answer.QuestionKey] = answer
         };
@@ -54,7 +54,7 @@ public sealed record DesignIntent(
         if (!Answers.ContainsKey(questionKey))
             return this;
 
-        var answers = new Dictionary<string, IntentAnswer>(Answers, StringComparer.Ordinal);
+        var answers = Answers.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
         answers.Remove(questionKey);
         return this with { Revision = checked(Revision + 1), Answers = answers };
     }
