@@ -81,7 +81,7 @@ Integration is contract-first. No copied physics engine, second GUI model, paral
 
 The current .NET 10 core includes revisioned component-based ship designs, basic mass/power/thrust/capability analysis, component slot checks, non-mutating shipyard buildability estimates, progressive intent answers and readiness evaluation by selected depth, and revisioned marine hull principal dimensions with arrangement consistency checks.
 
-The hull analyzer currently reports a geometric length-to-beam ratio only. It does not calculate hydrostatics, stability, structural strength, hydrodynamics or safety. See [Implementation Status](docs/IMPLEMENTATION_STATUS.md), [Hull Builder](docs/HULL_BUILDER.md) and [Domain Model](docs/DOMAIN_MODEL.md).
+The hull analyzer currently reports a geometric length-to-beam ratio only. It does not calculate hydrostatics, stability, structural strength, hydrodynamics or safety. See [Implementation Status](docs/IMPLEMENTATION_STATUS.md), [Hull Builder](docs/HULL_BUILDER.md), [Progressive Design Intent](docs/PROGRESSIVE_DESIGN_INTENT.md), [Domain Model](docs/DOMAIN_MODEL.md) and [Workshop Integration Boundaries](docs/INTEGRATION_BOUNDARIES.md).
 
 ## Experience and showcase
 
