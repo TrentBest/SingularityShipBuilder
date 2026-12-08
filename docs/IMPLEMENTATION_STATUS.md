@@ -14,13 +14,16 @@ This page reports verified source scope, not aspirational feature completion.
 - Revisioned progressive design intent with user/imported/assumed/derived answer origins.
 - Intent completeness evaluation at an explicitly requested depth, with required and optional questions distinguished.
 - Revisioned marine hull principal dimensions (arrangement, hull count, length, beam and optional draft) with basic input consistency checks and length-to-beam ratio.
+- Revisioned structural topology associated with an exact vessel design revision: coordinate-framed nodes, members, panels and explicit section/material reference identifiers.
+- Explicit nodal load-case inputs with force in newtons, moment in newton-metres, coordinate-frame identifiers and evidence provenance.
+- Structural input validation for duplicate identities, topology references, panel boundaries/thickness, load targets, frames and imported-load provenance.
 
 ## Not implemented yet
 
 - A complete question library or interactive progressive builder UI.
 - Hull surface geometry, hydrostatics, displacement, centre of buoyancy, stability, resistance, seakeeping or vessel/water coupling.
-- Structural topology, scantlings, load cases, fatigue, laminate schedules, joints or finite-element analysis.
-- Direct Physics material-property and solver integration. The Physics repository owns those capabilities; Ship Builder currently holds only a material reference identifier and does not duplicate the Physics model.
+- Structural section-property resolution, material-reference resolution/version pinning, structural connections beyond shared topology nodes, load combinations, load-path analysis, scantlings, stress/strain, deflection, buckling, fatigue, laminate schedules, failure criteria or finite-element analysis.
+- Direct Physics material-property and solver integration. The Physics repository owns those capabilities; Ship Builder currently stores external material-property reference identifiers and does not duplicate the Physics model.
 - Propulsion performance, sail aerodynamics, fuel burn, endurance, range, electrical network simulation, thermal management or life-support sizing.
 - Weapon, sensor, communications, navigation and autonomy subsystem builders.
 - Component catalog persistence, component-definition revision provenance and unit conversion contracts.
