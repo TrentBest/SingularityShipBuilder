@@ -26,7 +26,7 @@ Builders are specialized views over one revisioned vessel design. They should ex
 - **Hull and arrangement builder** — hull count/form, principal dimensions, compartments, deck plan, openings, appendages and internal volume.
 - **Structure and materials builder** — structural members, joints, panels, load paths, material definitions, layups, corrosion/fatigue/environmental assumptions.
 - **Propulsion and energy builder** — sails/rig, engines, electric drives, fuel, batteries, generation, distribution, thermal management and endurance.
-- **Control and autonomy builder** — steering, sensors, navigation, fail-safe states, command authority, remote operations and crewless operating constraints.
+- **Control and autonomy builder** — steering, sensors, navigation, command authority, fail-safe states, remote operations and crewless operating constraints.
 - **Weapons and mission-systems builders** — optional, domain-specific modules for fictional or game vessels; never assumed for civilian craft.
 - **Interior, habitability and payload builders** — berths, workspaces, storage, accessibility, life support, payload and service access.
 - **Manufacturing and logistics builder** — materials, processes, tooling, work packages, supply, facility capability and cost/time estimates.
@@ -54,9 +54,11 @@ The first public-facing design studies should be real, understandable vessels wh
 
 1. **20-foot sailboat** — hull proportions, stability questions, structure, rig, appendages, crew, safety and basic auxiliary systems.
 2. **35-foot sailboat** — larger accommodation and payload, more complex rig/load paths, electrical systems, propulsion and serviceability.
-3. **Approximately 70-foot autonomous electric catamaran** — twin-hull arrangement, electric propulsion, sail/wing-sail concept, energy storage/generation, autonomous operation, and distributed compute loads in four former crew spaces (forward/aft, port/starboard).
+3. **MODX 70-inspired autonomous electric catamaran** — use the actual MODX 70 as a source-linked reference for twin inflatable/retractable wingsails, electric propulsion, solar and hydrogeneration. The proposed variant adds crewless operation and four distributed micro-data-centre spaces (forward/aft, port/starboard).
 
-The third concept is a design study, not a verified production vessel. In particular, placing data-center loads in former crew quarters introduces weight, centre-of-gravity, cooling, ventilation, fire protection, electrical distribution, vibration, service access, moisture and redundancy questions. Those must become explicit requirements and engineering analyses—not assumptions that the arrangement is automatically feasible.
+The MODX 70 is a reference, not a template to copy blindly. Manufacturer data must retain its source revision because older brochures and current product specifications differ. The published reference lists two crew cabins in its older brochure; four compute spaces in the proposed variant therefore require a new interior/technical-space layout. Moving from automated sail/propulsion to fully autonomous, crewless operation also adds navigation, collision avoidance, remote supervision, emergency handling, communications-loss and maintenance requirements.
+
+The four compute spaces create explicit mass-distribution, centre-of-gravity, cooling, ventilation, fire-protection, electrical-distribution, vibration, service-access and redundancy questions. Those must become requirements and engineering analyses—not assumptions that the arrangement is automatically feasible.
 
 Then expand into fighter craft, capital ships, civilian spacecraft, stations and mixed human/AI fleets. All remain compositions of shared design systems plus domain-specific capabilities.
 
@@ -68,6 +70,6 @@ Simulation fidelity must be budgeted by relevance and observer intent. Renderer 
 
 ## Current implementation boundary
 
-The current core provides revisioned component-based designs, basic derived mass/power/thrust/capability analysis, component-slot checks, and non-mutating shipyard construction estimates. The progressive intent records and evaluates question completeness at a chosen depth.
+The current core provides revisioned component-based designs, basic derived mass/power/thrust/capability analysis, component-slot checks, and non-mutating shipyard construction estimates. The progressive intent records and evaluates question completeness at a chosen depth. The first marine hull model records principal dimensions and arrangement consistency.
 
 It does **not** yet provide hull geometry, hydrostatics, stability, structural finite-element analysis, material constitutive models, hydrodynamic vessel coupling, propulsion performance, electrical network simulation, autonomy, rendering, interactive GUI, persistence, multiplayer or certification. Those remain explicit future work until implemented and tested.
