@@ -79,4 +79,29 @@ public sealed class StructuralModelTests
 
         Assert.Contains(result.Issues, x => x.Code == "structure.node.duplicate");
     }
+
+    [Fact]
+    public void MembersPanelsAndLoadsCannotMixFramesWithoutATransformContract()
+    {
+        var nodes = new[]
+        {
+            new StructuralNode("a", "A", new("vessel", 0m, 0m, 0m)),
+            new StructuralNode("b", "B", new("local", 1m, 0m, 0m)),
+            new StructuralNode("c", "C", new("vessel", 0m, 1m, 0m))
+        };
+        var model = StructuralModel.Create(DesignId, 1, nodes,
+            [new StructuralMember("m1", "Cross-frame member", StructuralMemberKind.Frame,
+                "a", "b", "section:1", "material:1")],
+            [new StructuralPanel("p1", "Cross-frame panel", ["a", "b", "c"],
+                0.01m, "material:1")],
+            [new StructuralLoadCase("lc1", "Cross-frame load",
+                [new StructuralNodalLoad("a", "local", 1m, 0m, 0m,
+                    0m, 0m, 0m, StructuralLoadEvidence.UserSpecified)])]);
+
+        var result = StructuralModelValidator.Validate(model);
+
+        Assert.Contains(result.Issues, x => x.Code == "structure.member.frame.mismatch");
+        Assert.Contains(result.Issues, x => x.Code == "structure.panel.frame.mismatch");
+        Assert.Contains(result.Issues, x => x.Code == "structure.load.frame.mismatch");
+    }
 }
