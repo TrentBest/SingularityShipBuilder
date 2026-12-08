@@ -39,7 +39,9 @@ public static class ConstructionPlanner
             var definition = installed.Definition;
             work += definition.ManufacturingHours * installed.Quantity;
 
-            foreach (var process in definition.RequiredManufacturingProcesses ?? [])
+            var requiredProcesses = definition.RequiredManufacturingProcesses
+                ?? new HashSet<string>(StringComparer.Ordinal);
+            foreach (var process in requiredProcesses)
                 if (!shipyard.ManufacturingProcesses.Contains(process))
                     blockers.Add($"Shipyard lacks required manufacturing process '{process}' for {definition.Name}.");
 
