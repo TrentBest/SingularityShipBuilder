@@ -21,12 +21,12 @@ StructuralModelValidator currently checks:
 
 - non-empty vessel identity and positive vessel/model revisions
 - duplicate node, member, panel and load-case identifiers
-- member endpoint references and distinct endpoints
+- member endpoint references, distinct endpoints and same-frame endpoint coordinates
 - presence of member section and material references
-- panel boundary size and node references
+- panel boundary size, distinct node references and a single coordinate frame
 - positive panel thickness
 - panel material reference presence
-- load target node and coordinate-frame presence
+- load target node and coordinate-frame presence/match
 - provenance reference for imported loads
 
 Validation is limited to structural input consistency. It does not infer a physical load path, resolve section properties, check coordinate transformations, combine load cases, calculate stress/strain/deflection, assess buckling or fatigue, determine failure, or certify a design. In particular, a syntactically valid model is not evidence that a real vessel structure is safe.
