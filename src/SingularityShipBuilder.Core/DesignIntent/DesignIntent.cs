@@ -104,7 +104,14 @@ public static class IntentCoverageEvaluator
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(questions);
 
-        var applicable = questions
+        var questionList = questions.ToArray();
+        if (questionList.Any(question =>
+                string.IsNullOrWhiteSpace(question.Key) ||
+                string.IsNullOrWhiteSpace(question.Prompt) ||
+                !Enum.IsDefined(question.Depth)))
+            throw new ArgumentException("Every intent question must have a key, prompt, and recognized depth.", nameof(questions));
+
+        var applicable = questionList
             .Where(question => question.Depth <= requestedDepth)
             .ToArray();
 
