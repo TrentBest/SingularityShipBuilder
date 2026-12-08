@@ -32,6 +32,19 @@ HullDefinition records marine hull arrangement (monohull, catamaran, trimaran or
 
 This is not a geometric hull surface, hydrostatic model, stability analysis, resistance prediction, seakeeping solver or structural calculation. A hull's visual mesh is a projection, not the authoritative engineering definition. See [Hull Builder](HULL_BUILDER.md).
 
+## Structural builder boundary
+
+StructuralModel is revisioned independently while retaining the exact vessel design identity and revision it describes. It currently stores:
+
+- named structural nodes with coordinates in metres and an explicit coordinate-frame identifier
+- members joining two node identifiers, with member kind plus external section-definition and material-property reference identifiers
+- panels with ordered boundary-node identifiers, thickness in metres and an external material-property reference
+- load cases containing nodal force components in newtons and moment components in newton-metres, with an explicit coordinate frame, evidence origin and optional source reference
+
+StructuralModelValidator checks identity/revision values, duplicate identifiers, member endpoints, section/material references, panel boundaries and thickness, load-node references, coordinate-frame presence and imported-load provenance.
+
+The material-property identifiers are references, not copied Physics records. Their exact resolution and source-version contract remains an integration task. A load case is an explicit input record, not a solved load distribution. The current structural slice does not calculate stress, strain, deflection, buckling, fatigue, failure, scantlings, laminate behavior or finite-element results. It does not establish that a structure is safe or buildable. See [Implementation Status](IMPLEMENTATION_STATUS.md) and [Physics integration boundaries](INTEGRATION_BOUNDARIES.md).
+
 ## Derived capabilities
 
 A capability is not inferred from a marketing label or ship class. It is derived from the set of capabilities declared by installed, validated component definitions. Future capability rules may express prerequisites and combinations (for example, a drive, power source, thermal management, and navigation package together enabling a travel mode). Such rules must remain explainable and testable.
