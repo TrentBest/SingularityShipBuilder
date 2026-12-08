@@ -37,7 +37,8 @@ public sealed record ComponentDefinition(
     IReadOnlySet<ShipCapability>? Provides = null,
     IReadOnlySet<string>? CompatibleSlotTypes = null,
     decimal ManufacturingHours = 0m,
-    IReadOnlyDictionary<string, decimal>? ResourceCost = null);
+    IReadOnlyDictionary<string, decimal>? ResourceCost = null,
+    IReadOnlySet<string>? RequiredManufacturingProcesses = null);
 
 public enum ComponentCategory
 {
