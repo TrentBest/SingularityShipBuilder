@@ -31,7 +31,7 @@ This page reports verified source scope, not aspirational feature completion.
 
 ## Verification
 
-GitHub Actions is configured to restore, build and test the .NET 10 test project on pushes and pull requests to development and master. A successful run is still required before calling this slice verified.
+GitHub Actions is configured to restore, build and test the .NET 10 test project on pushes and pull requests to development and master. The earlier runner-backed attempt exposed and allowed correction of a compile error in construction planning. Subsequent attempts have terminated before assigning a runner (no job steps executed and no build/test logs were produced). A successful runner-backed build and test run is still required before calling this slice verified.
 
 ## Release boundary
 
