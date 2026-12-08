@@ -133,7 +133,11 @@ public static class StructuralModelValidator
         if (model.VesselDesignRevision <= 0 || model.Revision <= 0)
             issues.Add(new("structure.revision.invalid", "Design and structural revisions must be positive."));
 
-        var nodeIds = model.Nodes.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
+        var nodesById = model.Nodes
+            .Where(node => !string.IsNullOrWhiteSpace(node.Id))
+            .GroupBy(node => node.Id, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+        var nodeIds = nodesById.Keys.ToHashSet(StringComparer.Ordinal);
         AddDuplicateIssues(model.Nodes.Select(x => x.Id), "structure.node.duplicate", issues);
         AddDuplicateIssues(model.Members.Select(x => x.Id), "structure.member.duplicate", issues);
         AddDuplicateIssues(model.Panels.Select(x => x.Id), "structure.panel.duplicate", issues);
@@ -148,10 +152,14 @@ public static class StructuralModelValidator
 
         foreach (var member in model.Members)
         {
-            if (!nodeIds.Contains(member.StartNodeId) || !nodeIds.Contains(member.EndNodeId))
+            var hasStart = nodesById.TryGetValue(member.StartNodeId, out var start);
+            var hasEnd = nodesById.TryGetValue(member.EndNodeId, out var end);
+            if (!hasStart || !hasEnd)
                 issues.Add(new("structure.member.endpoint.missing", $"Member '{member.Id}' references a missing endpoint node."));
             if (member.StartNodeId == member.EndNodeId)
                 issues.Add(new("structure.member.zero.length", $"Member '{member.Id}' must connect two distinct nodes."));
+            if (hasStart && hasEnd && start!.Position.FrameId != end!.Position.FrameId)
+                issues.Add(new("structure.member.frame.mismatch", $"Member '{member.Id}' endpoints must use the same coordinate frame until transforms are defined."));
             if (string.IsNullOrWhiteSpace(member.SectionDefinitionId) ||
                 string.IsNullOrWhiteSpace(member.MaterialPropertyReferenceId))
                 issues.Add(new("structure.member.definition.missing", $"Member '{member.Id}' needs section and material references."));
@@ -159,9 +167,16 @@ public static class StructuralModelValidator
 
         foreach (var panel in model.Panels)
         {
+            var boundaryNodes = panel.BoundaryNodeIds
+                .Where(nodeIds.Contains)
+                .Select(id => nodesById[id])
+                .ToArray();
             if (panel.BoundaryNodeIds.Count < 3 ||
-                panel.BoundaryNodeIds.Any(id => !nodeIds.Contains(id)))
-                issues.Add(new("structure.panel.boundary.invalid", $"Panel '{panel.Id}' needs at least three existing boundary nodes."));
+                panel.BoundaryNodeIds.Any(id => !nodeIds.Contains(id)) ||
+                panel.BoundaryNodeIds.Distinct(StringComparer.Ordinal).Count() != panel.BoundaryNodeIds.Count)
+                issues.Add(new("structure.panel.boundary.invalid", $"Panel '{panel.Id}' needs at least three distinct existing boundary nodes."));
+            if (boundaryNodes.Select(node => node.Position.FrameId).Distinct(StringComparer.Ordinal).Count() > 1)
+                issues.Add(new("structure.panel.frame.mismatch", $"Panel '{panel.Id}' boundary nodes must use the same coordinate frame until transforms are defined."));
             if (panel.ThicknessMeters <= 0)
                 issues.Add(new("structure.panel.thickness.invalid", $"Panel '{panel.Id}' thickness must be greater than zero metres."));
             if (string.IsNullOrWhiteSpace(panel.MaterialPropertyReferenceId))
@@ -171,10 +186,12 @@ public static class StructuralModelValidator
         foreach (var loadCase in model.LoadCases)
         foreach (var load in loadCase.NodalLoads)
         {
-            if (!nodeIds.Contains(load.NodeId))
+            if (!nodesById.TryGetValue(load.NodeId, out var node))
                 issues.Add(new("structure.load.node.missing", $"Load case '{loadCase.Id}' references missing node '{load.NodeId}'."));
             if (string.IsNullOrWhiteSpace(load.CoordinateFrameId))
                 issues.Add(new("structure.load.frame.missing", $"Load case '{loadCase.Id}' contains a load without a coordinate frame."));
+            else if (node is not null && load.CoordinateFrameId != node.Position.FrameId)
+                issues.Add(new("structure.load.frame.mismatch", $"Load case '{loadCase.Id}' must use the target node's frame until transforms are defined."));
             if (load.Evidence == StructuralLoadEvidence.Imported &&
                 string.IsNullOrWhiteSpace(load.EvidenceReference))
                 issues.Add(new("structure.load.provenance.missing", $"Imported load in case '{loadCase.Id}' needs an evidence reference."));
