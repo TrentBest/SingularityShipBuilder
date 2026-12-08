@@ -40,7 +40,7 @@ Our first design studies are deliberately approachable and physically meaningful
 
 1. **20-foot sailboat** — establish hull proportions, rig, appendages, crew and basic operating constraints.
 2. **35-foot sailboat** — explore greater payload and accommodation, larger structural loads, more complex rigging, auxiliary propulsion and electrical systems.
-3. **Approximately 70-foot autonomous electric catamaran** — twin hulls, electric propulsion, dual vertical sail concept, energy storage/generation, autonomous operations and distributed compute loads.
+3. **MODX 70-inspired autonomous electric catamaran** — use the real MODX 70 as a source-linked reference, then explore a crewless variant with four distributed compute spaces.
 
 The catamaran concept includes four former crew spaces considered for micro-data-centre equipment, forward and aft on port and starboard to distribute mass. That is a design study, not a validated arrangement: mass properties, centre of gravity, cooling, ventilation, fire protection, electrical distribution, moisture, vibration, service access and redundancy become explicit engineering questions.
 
