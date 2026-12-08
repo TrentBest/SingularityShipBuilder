@@ -60,4 +60,22 @@ public sealed class ShipDesignTests
         Assert.Single(plan.Blockers);
         Assert.Contains("crystal", plan.Blockers[0]);
     }
+
+    [Fact]
+    public void ConstructionPlanningRequiresTheFacilitiesManufacturingProcesses()
+    {
+        var engine = new ComponentDefinition("engine", "Main engine", ComponentCategory.Propulsion,
+            1_000m, ManufacturingHours: 10m,
+            RequiredManufacturingProcesses: new HashSet<string> { "precision-machining" });
+        var design = ShipDesign.Create("Courier", [new("engine", engine)]);
+        var yard = new Shipyard(Guid.NewGuid(), "Basic Yard",
+            new HashSet<string> { "assembly" },
+            new Dictionary<string, decimal>(),
+            AvailableWorkHoursPerSimulationHour: 5m);
+
+        var plan = ConstructionPlanner.Plan(design, yard);
+
+        Assert.False(plan.IsBuildable);
+        Assert.Contains(plan.Blockers, blocker => blocker.Contains("precision-machining"));
+    }
 }
