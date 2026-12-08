@@ -51,7 +51,7 @@ public sealed class DesignIntentTests
         var coverage = IntentCoverageEvaluator.Evaluate(intent, Questions, IntentDepth.Concept);
 
         Assert.True(coverage.IsReadyForRequestedDepth);
-        Assert.Equal(["comfort"], coverage.UnansweredOptionalQuestionKeys);
+        Assert.Equal("comfort", Assert.Single(coverage.UnansweredOptionalQuestionKeys));
     }
 
     [Fact]
