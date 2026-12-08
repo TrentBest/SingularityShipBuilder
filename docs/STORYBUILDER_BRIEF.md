@@ -10,13 +10,13 @@ The visitor arrives at a shipbuilding institution by shuttle. The first area is 
 
 - a 20-foot coastal sailboat
 - a 35-foot cruising sailboat
-- an approximately 70-foot autonomous electric catamaran with a dual vertical sail concept and distributed compute rooms
+- a crewless, data-centre-equipped variant inspired by the MODX 70
+
+The MODX 70 is the identified real-world reference: a 70-foot catamaran with two inflatable, automated, retractable wingsails, electric propulsion, solar generation and hydrogeneration, designed by VPLP. The manufacturer publishes a 21.33 m length, 10 m beam, 2 m draft, two 125 m² wings, 70 m² of solar panels, a 250 kWh battery bank and 2 × (2 × 20 kW) electric motors. The visitor experience must preserve the source revision because older brochures publish different figures. See the [manufacturer's current specifications](https://modx-catamarans.com/en/) and [VPLP design account](https://www.vplp.fr/en/news/modx-70-the-culmination-of-a-revolutionary-design/).
+
+The proposed Ship Builder reference variant is not the production MODX 70. It adds a crewless/autonomous operating requirement and four distributed micro-data-centre spaces, forward and aft on port and starboard. The older manufacturer brochure describes two crew cabins, not four, so the visitor should see this as a layout redesign question. Automated wings and electric propulsion do not establish full autonomy; navigation, collision avoidance, remote supervision, emergency response, communications loss and safe harbor entry remain explicit requirements.
 
 The visitor can approach each vessel, inspect its design intent, and enter focused builder stations: hull, structure/materials, propulsion/energy, controls/autonomy, interiors/payload, manufacturing and operations. Every projection should be tied to an actual record or explicitly labelled as conceptual.
-
-The catamaran study includes four proposed micro-data-centre rooms in former crew spaces, arranged forward/aft and port/starboard. The experience should turn this into an engineering investigation—mass distribution, centre of gravity, cooling, ventilation, fire protection, electrical distribution, moisture, vibration, service access and redundancy—not present it as already solved.
-
-As the platform matures, the same concourse expands into aircraft, fighters, spacecraft, capital ships and fleet operations. Ships should eventually move through a physically simulated world and be commanded by a mix of human players and FSM-driven NPC officers/crew. This is an eventual direction, not current implementation.
 
 ## Visitor journey
 
