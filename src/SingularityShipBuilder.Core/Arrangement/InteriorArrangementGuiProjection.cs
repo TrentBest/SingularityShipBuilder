@@ -25,6 +25,16 @@ public static class InteriorArrangementGuiProjection
                 ? "Authored arrangement inputs pass current validation."
                 : $"{validation.Issues.Count} arrangement validation issue(s) require attention."));
 
+        var connectivity = CompartmentConnectivityAnalyzer.Analyze(arrangement);
+        root.Child(GuiBuilders.Text("arrangement-connectivity",
+            $"{connectivity.TopologicallyConnectedToExterior.Count} compartment(s) are topologically connected to an exterior opening; {connectivity.NotConnectedToExterior.Count} are not connected through modeled openings."));
+        for (var index = 0; index < connectivity.NotConnectedToExterior.Count; index++)
+        {
+            var compartmentId = connectivity.NotConnectedToExterior[index];
+            root.Child(GuiBuilders.Text($"connectivity-unlinked-{index}",
+                $"Compartment '{compartmentId}' has no modeled opening path to the exterior."));
+        }
+
         foreach (var deck in arrangement.Decks)
         {
             var deckNode = GuiBuilders.Panel($"deck-{deck.Id}")
