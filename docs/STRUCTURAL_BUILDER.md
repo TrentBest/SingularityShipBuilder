@@ -12,8 +12,11 @@ The Structural Builder records a vessel's structural topology and explicit load 
 - **StructuralPanel** — ordered boundary-node loop, thickness in metres and external material-property reference.
 - **StructuralLoadCase** — named collection of nodal loads.
 - **StructuralNodalLoad** — force components in newtons, moment components in newton-metres, coordinate frame, evidence origin and optional evidence reference.
+- **StructuralSectionDefinition** — revisioned geometric section-property input: cross-sectional area in square metres, two second moments of area and a torsional constant in metres to the fourth, plus evidence origin and optional source reference.
 
 Member and panel material references are opaque identifiers at this stage. No material values or constitutive behavior are copied into Ship Builder. The Physics integration contract must later pin the exact source and revision and preserve evidence status, units, validity conditions and uncertainty.
+
+Section definitions are catalogue-style records and are not yet resolved automatically from each member's external section identifier. The validator checks positive geometric-property inputs and requires provenance for imported or derived records. It does not derive these properties from a profile sketch. Section properties do not establish material strength, allowable stress, section modulus, member resistance or safety.
 
 ## Validation
 
@@ -29,7 +32,15 @@ StructuralModelValidator currently checks:
 - load target node and coordinate-frame presence/match
 - provenance reference for imported loads
 
-Validation is limited to structural input consistency. It does not infer a physical load path, resolve section properties, check coordinate transformations, combine load cases, calculate stress/strain/deflection, assess buckling or fatigue, determine failure, or certify a design. In particular, a syntactically valid model is not evidence that a real vessel structure is safe.
+StructuralSectionValidator currently checks:
+
+- section identity and positive revision
+- positive cross-sectional area
+- positive second moments of area about the declared X and Y axes
+- positive torsional constant
+- evidence reference for imported or derived properties
+
+Validation is limited to structural input consistency. It does not infer a physical load path, resolve section properties against members, check coordinate transformations, combine load cases, calculate stress/strain/deflection, assess buckling or fatigue, determine failure, or certify a design. In particular, a syntactically valid model is not evidence that a real vessel structure is safe.
 
 ## Engineering evidence discipline
 
@@ -41,12 +52,12 @@ Keep the following distinct:
 4. Derived values produced by a named, versioned model.
 5. Solver outputs with explicit assumptions, validity envelope and design revision.
 
-The current load records preserve evidence origin and source reference, but do not yet implement a full evidence registry or source-resolution service.
+The current records preserve evidence origin and selected source references, but do not yet implement a full evidence registry or source-resolution service.
 
 ## Next contract gates
 
 1. Define a stable material-reference resolver that consumes Physics-owned property definitions without copying them.
-2. Define section-property catalogue contracts and revision provenance.
+2. Resolve member section identifiers to immutable, revisioned section definitions and validate catalogue identity.
 3. Define explicit structural connection types and constraint semantics.
 4. Establish coordinate-frame transforms and load-case combinations.
 5. Only then define a bounded analysis request/result contract against a pinned Physics model.
