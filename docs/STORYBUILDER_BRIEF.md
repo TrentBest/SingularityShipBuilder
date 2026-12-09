@@ -29,6 +29,19 @@ The visitor can approach each vessel, inspect its design intent, and enter focus
 7. Explore a test range or sea-trial environment once the corresponding physical models and operating loop exist.
 8. Transition into fleet-scale experiences only when simulation and authority contracts are implemented.
 
+## Structural station: make the evidence visible
+
+The structural station should expose real Ship Builder records rather than inventing a stress-analysis dashboard. A visitor should be able to select a keel girder or frame, inspect its endpoint nodes and coordinate frame, view its external section/material references, then open the separately revisioned geometric section-property record. A neighboring load-case display can show nodal force and moment inputs with units and evidence origins.
+
+The interaction should visually distinguish:
+- authored topology and dimensions
+- imported or assumed section-property values and their source
+- input consistency checks that have actually run
+- unresolved catalogue/material references
+- analysis results that do not yet exist
+
+Current section inputs include cross-sectional area, two second moments of area and a torsional constant. They are not a stress, resistance, buckling, fatigue or safety result. The current validator does not derive section properties from a profile sketch or resolve member references automatically. This distinction is part of the experience: visitors see engineering discipline, not a fabricated green "safe" badge.
+
 ## Narrative / implementation boundary
 
 StoryBuilder owns fictional framing, world history, characters, factions, places and visitor-facing campaign. SingularityShipBuilder owns vessel design intent, engineering rules, subsystem definitions, shipyard model and construction lifecycle.
