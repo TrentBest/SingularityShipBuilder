@@ -131,4 +131,42 @@ public sealed class InteriorArrangementTests
 
         Assert.Contains(result.Issues, issue => issue.Code == "arrangement.opening.boundary.mismatch");
     }
+
+    [Fact]
+    public void ConnectivityAnalysisFindsCompartmentsReachableFromExterior()
+    {
+        var openings = new[]
+        {
+            new CompartmentOpening("outside", "Exterior door", OpeningKind.Door,
+                "vessel-local", 0m, 1m, 2.4m, 0.9m, 2m, null, "port"),
+            new CompartmentOpening("inside", "Internal door", OpeningKind.Door,
+                "vessel-local", 3m, 1m, 2.4m, 0.8m, 1.9m, "port", "starboard")
+        };
+        var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 1,
+            [MainDeck()], [Cabin("port"), Cabin("starboard", 3m), Cabin("isolated", 8m)], openings);
+
+        var result = CompartmentConnectivityAnalyzer.Analyze(arrangement);
+
+        Assert.True(result.IsArrangementValid);
+        Assert.Equal(new[] { "port", "starboard" }, result.TopologicallyConnectedToExterior.Order().ToArray());
+        Assert.Equal(new[] { "isolated" }, result.NotConnectedToExterior);
+    }
+
+    [Fact]
+    public void ConnectivityAnalysisTreatsOpeningDirectionAsNonDirectional()
+    {
+        var openings = new[]
+        {
+            new CompartmentOpening("outside", "Exterior hatch", OpeningKind.Hatch,
+                "vessel-local", 0m, 1m, 2.4m, 0.8m, 1m, "port", null),
+            new CompartmentOpening("inside", "Internal passage", OpeningKind.Passage,
+                "vessel-local", 3m, 1m, 2.4m, 1m, 2m, "starboard", "port")
+        };
+        var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 1,
+            [MainDeck()], [Cabin("port"), Cabin("starboard", 3m)], openings);
+
+        var result = CompartmentConnectivityAnalyzer.Analyze(arrangement);
+
+        Assert.Empty(result.NotConnectedToExterior);
+    }
 }

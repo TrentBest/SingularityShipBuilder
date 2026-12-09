@@ -20,6 +20,7 @@ This page reports verified source scope, not aspirational feature completion.
 - Revisioned structural section-property input records for cross-sectional area, two second moments of area and torsional constant, with evidence origin and source-reference validation.
 - Revisioned interior arrangement inputs tied to an exact vessel-design revision: deck coordinate spaces/elevations, compartment floor boundaries and clear heights, and dimensioned access openings with compartment/exterior endpoints.
 - Interior-arrangement validation for identities, revisions, duplicate IDs, deck/compartment references, coordinate-space consistency for compartment boundaries and opening endpoints, boundary point count, non-zero floor-boundary area, proper self-intersection, same-deck interior overlap, opening boundary anchoring and positive clear dimensions.
+- Compartment connectivity analysis over authored openings, reporting which compartments are topologically connected to an exterior opening and which are not; this is graph reachability only, not access/egress or escape adequacy.
 
 ## Not implemented yet
 
