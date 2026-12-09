@@ -26,7 +26,7 @@ Each station has a focused display group. A user can open a station to expand it
 
 ## Central shipyard manifestation
 
-The center display presents the selected vessel in its current shipyard context. Selecting a different propulsion configuration should update the vessel manifestation from the new design revision and the installed propulsion records. The propulsion station should show per-unit technology, installed mass, declared thrust, electrical demand, propellant identity and mass-flow input, plus derived specific impulse only where the authored mass-flow input makes that calculation meaningful.
+The center display presents the selected vessel in its current shipyard context. Selecting a different propulsion configuration should update the vessel manifestation from the new design revision and the installed propulsion records. The propulsion station should show per-unit technology, installed mass, declared thrust, electrical demand, propellant identity and mass-flow input, plus derived specific impulse only where the authored mass-flow input makes that calculation meaningful. The current validator requires electrical power and propellant flow for ion/Hall/MPD thrusters, electrical power for electric propellers, and propellant flow for chemical rockets.
 
 A change to propulsion is not merely a visual skin. It is a proposed domain edit. Ship Builder validates the proposal, checks the exact design identity/revision, accepts or rejects it, and emits a new revision. Renderer and Visualize then project that accepted revision. Until performance solvers exist, the room must not invent delta-v, acceleration, range, endurance, thermal behavior or flight characteristics.
 

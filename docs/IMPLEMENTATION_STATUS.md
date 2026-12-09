@@ -9,7 +9,7 @@ This page reports verified source scope, not aspirational feature completion.
 - Installed components and engineering specifications with named units.
 - Component slots, required-slot checks, duplicate occupancy checks and compatible-slot checks.
 - Derived mass, electrical demand/generation, net power, thrust and declared component capabilities.
-- Revision-bound propulsion configurations tied to an exact vessel-design identity/revision, with per-unit technology, installed mass, declared thrust, electrical demand, propellant identity/flow inputs and derived per-unit specific impulse where mass flow is declared.
+- Revision-bound propulsion configurations tied to an exact vessel-design identity/revision, with per-unit technology, installed mass, declared thrust, electrical demand, propellant identity/flow inputs and derived per-unit specific impulse where mass flow is declared. Technology-specific input checks require electrical power and propellant flow for ion/Hall/MPD thrusters, electrical power for electric propellers, and propellant flow for chemical rockets.
 - Deterministic construction planning against a specific shipyard inventory snapshot.
 - Resource shortfall and missing-manufacturing-process blockers; work-hour and simulation-hour estimates.
 - Revisioned progressive design intent with user/imported/assumed/derived answer origins.
