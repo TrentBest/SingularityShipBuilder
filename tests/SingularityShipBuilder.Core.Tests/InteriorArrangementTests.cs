@@ -1,4 +1,5 @@
 using SingularityShipBuilder.Core.Arrangement;
+using SingularityShipBuilder.Core.Domain;
 using Xunit;
 
 namespace SingularityShipBuilder.Core.Tests;
