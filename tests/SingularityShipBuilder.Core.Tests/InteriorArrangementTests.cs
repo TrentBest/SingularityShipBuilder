@@ -200,5 +200,6 @@ public sealed class InteriorArrangementTests
         var compartment = deck.Children.Single(node => node.Id == "compartment-port");
         Assert.Contains(compartment.Children, node => node.Id == "compartment-boundary-port");
         Assert.Contains(root.Children, node => node.Id == "arrangement-validation");
+        Assert.Contains(root.Children, node => node.Id == "arrangement-connectivity");
     }
 }
