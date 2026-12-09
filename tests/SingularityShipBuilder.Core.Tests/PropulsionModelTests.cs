@@ -24,7 +24,7 @@ public sealed class PropulsionModelTests
         Assert.Equal(4.8m, result.TotalThrustNewtons);
         Assert.Equal(170m, result.TotalPowerDemandKilowatts);
         Assert.Equal(0.0004m, result.TotalPropellantMassFlowKilogramsPerSecond);
-        Assert.NotNull(result.Units[0].SpecificImpulseSeconds);
+        Assert.NotNull(result.Units[0].SpecificImpulseSeconds!.Value);
         Assert.Equal(2.4m / (0.0002m * 9.80665m),
             result.Units[0].SpecificImpulseSeconds);
     }

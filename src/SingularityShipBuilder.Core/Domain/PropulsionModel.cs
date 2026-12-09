@@ -127,7 +127,7 @@ public static class PropulsionModelAnalyzer
             thrust += unit.ThrustNewtons;
             power += unit.PowerDemandKilowatts;
             flow += unit.PropellantMassFlowKilogramsPerSecond;
-            var specificImpulse = unit.PropellantMassFlowKilogramsPerSecond > 0 &&
+            decimal? specificImpulse = unit.PropellantMassFlowKilogramsPerSecond > 0 &&
                                   unit.ThrustNewtons > 0
                 ? unit.ThrustNewtons /
                   (unit.PropellantMassFlowKilogramsPerSecond * StandardGravityMetersPerSecondSquared)
