@@ -98,3 +98,8 @@ No build or test result is claimed until a GitHub Actions run completes successf
 ## License
 
 License selection is pending.
+
+
+## WYSIWYG authoring direction
+
+The target is a WYSIWYG environment for creating complicated, inhabitable vessels—not simply a component configurator or a static hull viewer. The first revisioned interior-arrangement records cover deck coordinate spaces, compartment floor boundaries and clear heights, and dimensioned access openings. The intended editor uses the Workshop's platform-neutral GUI semantic tree and editor interaction intents; Ship Builder retains authority over design edits and revisions, while Renderer/Visualize manifest synchronized views. See [WYSIWYG Interior and Vessel Authoring](docs/WYSIWYG_AUTHORING.md).
