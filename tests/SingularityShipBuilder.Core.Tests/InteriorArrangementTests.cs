@@ -93,4 +93,42 @@ public sealed class InteriorArrangementTests
         Assert.Single(original.Compartments);
         Assert.Equal(2, revised.Compartments.Count);
     }
+
+    [Fact]
+    public void FloorBoundaryMustHaveAreaAndMustNotSelfIntersect()
+    {
+        var zeroArea = new CompartmentDefinition("flat", "Flat", "main",
+            CompartmentPurpose.Storage,
+            [new("vessel-local", 0m, 0m), new("vessel-local", 1m, 0m), new("vessel-local", 2m, 0m)], 2m);
+        var bowTie = new CompartmentDefinition("crossed", "Crossed", "main",
+            CompartmentPurpose.Storage,
+            [new("vessel-local", 0m, 0m), new("vessel-local", 2m, 2m),
+             new("vessel-local", 0m, 2m), new("vessel-local", 2m, 0m)], 2m);
+        var result = InteriorArrangementValidator.Validate(
+            InteriorArrangement.Create(Guid.NewGuid(), 1, [MainDeck()], [zeroArea, bowTie]));
+
+        Assert.Contains(result.Issues, issue => issue.Code == "arrangement.compartment.boundary.area.zero");
+        Assert.Contains(result.Issues, issue => issue.Code == "arrangement.compartment.boundary.self_intersection");
+    }
+
+    [Fact]
+    public void CompartmentsMayShareAnEdgeButMayNotOverlapInTheirInteriors()
+    {
+        var overlapping = Cabin("overlap", 2m);
+        var result = InteriorArrangementValidator.Validate(
+            InteriorArrangement.Create(Guid.NewGuid(), 1, [MainDeck()], [Cabin("port"), overlapping]));
+
+        Assert.Contains(result.Issues, issue => issue.Code == "arrangement.compartment.overlap");
+    }
+
+    [Fact]
+    public void OpeningMustBeAnchoredToConnectedCompartmentBoundary()
+    {
+        var opening = new CompartmentOpening("door", "Door", OpeningKind.Door,
+            "vessel-local", 1m, 1m, 2.4m, 0.8m, 1.9m, "port", null);
+        var result = InteriorArrangementValidator.Validate(
+            InteriorArrangement.Create(Guid.NewGuid(), 1, [MainDeck()], [Cabin("port")], [opening]));
+
+        Assert.Contains(result.Issues, issue => issue.Code == "arrangement.opening.boundary.mismatch");
+    }
 }

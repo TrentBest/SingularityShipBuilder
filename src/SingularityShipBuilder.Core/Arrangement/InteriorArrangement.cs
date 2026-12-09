@@ -161,6 +161,37 @@ public static class InteriorArrangementValidator
                 issues.Add(new("arrangement.compartment.frame.mismatch", $"Compartment '{compartment.Id}' boundary points must use deck '{deck.Id}' coordinate space."));
         }
 
+        foreach (var compartment in arrangement.Compartments)
+        {
+            if (compartment.FloorBoundary.Count >= 3)
+            {
+                if (SignedDoubleArea(compartment.FloorBoundary) == 0)
+                    issues.Add(new("arrangement.compartment.boundary.area.zero",
+                        $"Compartment '{compartment.Id}' floor boundary must enclose a non-zero area."));
+                if (HasSelfIntersection(compartment.FloorBoundary))
+                    issues.Add(new("arrangement.compartment.boundary.self_intersection",
+                        $"Compartment '{compartment.Id}' floor boundary must not self-intersect."));
+            }
+        }
+
+        var validCompartments = arrangement.Compartments
+            .Where(compartment => compartment.FloorBoundary.Count >= 3 &&
+                                  decks.ContainsKey(compartment.DeckId))
+            .ToArray();
+        for (var i = 0; i < validCompartments.Length; i++)
+        {
+            for (var j = i + 1; j < validCompartments.Length; j++)
+            {
+                var first = validCompartments[i];
+                var second = validCompartments[j];
+                if (first.DeckId == second.DeckId &&
+                    first.FloorBoundary.All(point => point.CoordinateSpaceId == second.FloorBoundary[0].CoordinateSpaceId) &&
+                    PolygonsOverlap(first.FloorBoundary, second.FloorBoundary))
+                    issues.Add(new("arrangement.compartment.overlap",
+                        $"Compartments '{first.Id}' and '{second.Id}' overlap on deck '{first.DeckId}'."));
+            }
+        }
+
         foreach (var opening in arrangement.Openings)
         {
             if (string.IsNullOrWhiteSpace(opening.Id) || string.IsNullOrWhiteSpace(opening.Name) ||
@@ -188,11 +219,109 @@ public static class InteriorArrangementValidator
                     opening.CoordinateSpaceId != endpointDeck.CoordinateSpaceId)
                     issues.Add(new("arrangement.opening.frame.mismatch",
                         $"Opening '{opening.Id}' must use the coordinate space of connected compartment '{endpoint.Id}' until cross-deck transforms are defined."));
+                if (compartments.TryGetValue(endpointId!, out endpoint) &&
+                    endpoint.FloorBoundary.Count >= 3 &&
+                    endpoint.FloorBoundary.All(point => point.CoordinateSpaceId == opening.CoordinateSpaceId) &&
+                    !PointOnBoundary(opening.X, opening.Y, endpoint.FloorBoundary))
+                    issues.Add(new("arrangement.opening.boundary.mismatch",
+                        $"Opening '{opening.Id}' must be anchored to the floor-boundary edge of connected compartment '{endpoint.Id}'."));
             }
         }
 
         return new InteriorArrangementValidation(issues);
     }
+
+    private static decimal SignedDoubleArea(IReadOnlyList<ArrangementPoint> polygon)
+    {
+        decimal area = 0m;
+        for (var i = 0; i < polygon.Count; i++)
+        {
+            var current = polygon[i];
+            var next = polygon[(i + 1) % polygon.Count];
+            area += current.X * next.Y - next.X * current.Y;
+        }
+        return area;
+    }
+
+    private static bool HasSelfIntersection(IReadOnlyList<ArrangementPoint> polygon)
+    {
+        for (var i = 0; i < polygon.Count; i++)
+        {
+            var iNext = (i + 1) % polygon.Count;
+            for (var j = i + 1; j < polygon.Count; j++)
+            {
+                var jNext = (j + 1) % polygon.Count;
+                if (i == j || iNext == j || jNext == i)
+                    continue;
+                if (SegmentsProperlyIntersect(polygon[i], polygon[iNext], polygon[j], polygon[jNext]))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool PolygonsOverlap(
+        IReadOnlyList<ArrangementPoint> first,
+        IReadOnlyList<ArrangementPoint> second)
+    {
+        for (var i = 0; i < first.Count; i++)
+        {
+            var a1 = first[i];
+            var a2 = first[(i + 1) % first.Count];
+            for (var j = 0; j < second.Count; j++)
+            {
+                var b1 = second[j];
+                var b2 = second[(j + 1) % second.Count];
+                if (SegmentsProperlyIntersect(a1, a2, b1, b2))
+                    return true;
+            }
+        }
+        return IsStrictlyInside(first[0], second) || IsStrictlyInside(second[0], first);
+    }
+
+    private static bool PointOnBoundary(decimal x, decimal y, IReadOnlyList<ArrangementPoint> polygon)
+    {
+        var point = new ArrangementPoint(polygon[0].CoordinateSpaceId, x, y);
+        for (var i = 0; i < polygon.Count; i++)
+            if (IsOnSegment(polygon[i], polygon[(i + 1) % polygon.Count], point))
+                return true;
+        return false;
+    }
+
+    private static bool IsStrictlyInside(ArrangementPoint point, IReadOnlyList<ArrangementPoint> polygon)
+    {
+        if (PointOnBoundary(point.X, point.Y, polygon))
+            return false;
+        var inside = false;
+        for (var i = 0; i < polygon.Count; i++)
+        {
+            var a = polygon[i];
+            var b = polygon[(i + 1) % polygon.Count];
+            if ((a.Y > point.Y) != (b.Y > point.Y) &&
+                point.X < (b.X - a.X) * (point.Y - a.Y) / (b.Y - a.Y) + a.X)
+                inside = !inside;
+        }
+        return inside;
+    }
+
+    private static bool SegmentsProperlyIntersect(
+        ArrangementPoint a, ArrangementPoint b, ArrangementPoint c, ArrangementPoint d)
+    {
+        var abC = Cross(a, b, c);
+        var abD = Cross(a, b, d);
+        var cdA = Cross(c, d, a);
+        var cdB = Cross(c, d, b);
+        return ((abC > 0 && abD < 0) || (abC < 0 && abD > 0)) &&
+               ((cdA > 0 && cdB < 0) || (cdA < 0 && cdB > 0));
+    }
+
+    private static decimal Cross(ArrangementPoint a, ArrangementPoint b, ArrangementPoint c) =>
+        (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
+
+    private static bool IsOnSegment(ArrangementPoint a, ArrangementPoint b, ArrangementPoint point) =>
+        Cross(a, b, point) == 0m &&
+        point.X >= Math.Min(a.X, b.X) && point.X <= Math.Max(a.X, b.X) &&
+        point.Y >= Math.Min(a.Y, b.Y) && point.Y <= Math.Max(a.Y, b.Y);
 
     private static void AddDuplicateIssues(
         IEnumerable<string> ids,

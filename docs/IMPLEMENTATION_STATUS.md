@@ -19,14 +19,14 @@ This page reports verified source scope, not aspirational feature completion.
 - Structural input validation for duplicate identities, topology references, panel boundaries/thickness, load targets, frames and imported-load provenance.
 - Revisioned structural section-property input records for cross-sectional area, two second moments of area and torsional constant, with evidence origin and source-reference validation.
 - Revisioned interior arrangement inputs tied to an exact vessel-design revision: deck coordinate spaces/elevations, compartment floor boundaries and clear heights, and dimensioned access openings with compartment/exterior endpoints.
-- Interior-arrangement validation for identities, revisions, duplicate IDs, deck/compartment references, coordinate-space consistency for compartment boundaries and opening endpoints, boundary point count and positive clear dimensions.
+- Interior-arrangement validation for identities, revisions, duplicate IDs, deck/compartment references, coordinate-space consistency for compartment boundaries and opening endpoints, boundary point count, non-zero floor-boundary area, proper self-intersection, same-deck interior overlap, opening boundary anchoring and positive clear dimensions.
 
 ## Not implemented yet
 
 - A complete question library or interactive progressive builder UI.
 - Full WYSIWYG editor integration with GUI.Core, including a property inspector, multi-view synchronization, accepted edit commands, undo/redo, persistence and host adapter conformance. The intended GUI contract and integration boundary are documented in [WYSIWYG Interior and Vessel Authoring](WYSIWYG_AUTHORING.md); GUI editor interactions are coordinated through [GUI issue #75](https://github.com/TrentBest/TheSingularityWorkshop.GUI/issues/75).
 - Hull surface geometry, hydrostatics, displacement, centre of buoyancy, stability, resistance, seakeeping or vessel/water coupling.
-- Interior polygon self-intersection, overlap/clash, collision, access/egress, accessibility, fire safety, habitability or regulatory analysis.
+- Robust CAD-grade polygon boolean operations, tolerance-aware topology, 3D clash/collision, access/egress, accessibility, fire safety, habitability or regulatory analysis.
 - Structural section-profile authoring or derivation, automatic section-catalogue resolution for members, material-reference resolution/version pinning, structural connections beyond shared topology nodes, coordinate transforms, load combinations, load-path analysis, scantlings, stress/strain, deflection, buckling, fatigue, laminate schedules, failure criteria or finite-element analysis.
 - Direct Physics material-property and solver integration. The Physics repository owns those capabilities; Ship Builder currently stores external material-property reference identifiers and does not duplicate the Physics model.
 - Propulsion performance, sail aerodynamics, fuel burn, endurance, range, electrical network simulation, thermal management or life-support sizing.
