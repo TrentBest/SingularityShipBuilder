@@ -34,7 +34,7 @@ This is not a geometric hull surface, hydrostatic model, stability analysis, res
 
 ## Interior arrangement and habitability authoring
 
-InteriorArrangement is a separately revisioned domain record tied to an exact vessel-design identity and revision. Its first authoring slice contains:
+InteriorArrangement is a separately revisioned domain record tied to an exact vessel-design identity and revision. Its design-aware validator overload verifies both values against the supplied ShipDesign, preventing an arrangement from being silently applied to a different vessel or stale design revision. Its first authoring slice contains:
 
 - deck definitions with named local coordinate spaces and elevations in metres;
 - compartments assigned to decks, with a declared purpose, floor-boundary points and clear height in metres;

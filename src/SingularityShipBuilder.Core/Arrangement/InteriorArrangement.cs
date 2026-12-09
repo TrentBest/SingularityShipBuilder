@@ -1,3 +1,5 @@
+using SingularityShipBuilder.Core.Domain;
+
 namespace SingularityShipBuilder.Core.Arrangement;
 
 /// <summary>A named deck-level reference plane in a vessel's local arrangement space.</summary>
@@ -114,6 +116,21 @@ public sealed record InteriorArrangementValidation(IReadOnlyList<InteriorArrange
 /// </summary>
 public static class InteriorArrangementValidator
 {
+    public static InteriorArrangementValidation Validate(ShipDesign design, InteriorArrangement arrangement)
+    {
+        ArgumentNullException.ThrowIfNull(design);
+        ArgumentNullException.ThrowIfNull(arrangement);
+        var baseValidation = Validate(arrangement);
+        var issues = baseValidation.Issues.ToList();
+        if (arrangement.VesselDesignId != design.Id)
+            issues.Add(new("arrangement.design.identity.mismatch",
+                "Interior arrangement belongs to a different vessel-design identity."));
+        if (arrangement.VesselDesignRevision != design.Revision)
+            issues.Add(new("arrangement.design.revision.mismatch",
+                $"Interior arrangement targets vessel-design revision {arrangement.VesselDesignRevision}, but the supplied design is revision {design.Revision}."));
+        return new InteriorArrangementValidation(issues);
+    }
+
     public static InteriorArrangementValidation Validate(InteriorArrangement arrangement)
     {
         ArgumentNullException.ThrowIfNull(arrangement);

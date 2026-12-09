@@ -169,4 +169,19 @@ public sealed class InteriorArrangementTests
 
         Assert.Empty(result.NotConnectedToExterior);
     }
+
+    [Fact]
+    public void ArrangementMustTargetTheExactVesselDesignIdentityAndRevision()
+    {
+        var design = ShipDesign.Create("Test vessel");
+        var arrangement = InteriorArrangement.Create(design.Id, design.Revision, [MainDeck()], [Cabin("port")]);
+
+        Assert.True(InteriorArrangementValidator.Validate(design, arrangement).IsValid);
+        Assert.Contains(
+            InteriorArrangementValidator.Validate(design with { Id = Guid.NewGuid() }, arrangement).Issues,
+            issue => issue.Code == "arrangement.design.identity.mismatch");
+        Assert.Contains(
+            InteriorArrangementValidator.Validate(design.Revise([]), arrangement).Issues,
+            issue => issue.Code == "arrangement.design.revision.mismatch");
+    }
 }
