@@ -1,0 +1,72 @@
+# Orbital Shipyard Design Room
+
+## Experience premise
+
+The Ship Builder Pages destination is an explorable shipyard whose primary working space is a vessel design room. It should feel like entering a professional design facility, not opening a marketing page or a dashboard template. A visitor sees the ship in a dry dock through the room's central panoramic display, with banks of functional displays arranged around the room.
+
+The design room is a presentation of the actual Ship Builder document. Every editable value, diagnostic and visualization must resolve to an authoritative record and exact revision. A screen may explain a planned capability, but it must visibly distinguish roadmap concepts from implemented controls.
+
+## Spatial organization
+
+The room is organized into functional stations rather than a wall of unrelated widgets:
+
+| Station | Design responsibility | Primary records and evidence |
+|---|---|---|
+| Mission and intent | Purpose, environment, payload, crew, autonomy and constraints | Revisioned DesignIntent, answer origins, depth coverage |
+| Hull and geometry | Hull arrangement and principal dimensions | HullDefinition and hull input analysis |
+| Structure and materials | Nodes, members, panels, section inputs and material references | StructuralModel, section properties, load cases and provenance |
+| Propulsion | Installed drive technology, thrust, power demand and propellant inputs | Revision-bound PropulsionModel and per-unit analysis |
+| Power and energy | Generation, storage, distribution and consumers | Installed components and derived electrical totals; detailed network analysis remains future work |
+| Interior arrangement | Decks, rooms, openings and access connections | InteriorArrangement, geometry validation and connectivity observations |
+| Crew, cargo and life support | Accommodation, payload and environmental requirements | Design intent and future subsystem records; do not show as implemented controls before they exist |
+| Manufacturing and logistics | Facility capability, inventory, processes and work estimates | Shipyard and ConstructionPlan |
+| Analysis and evidence | Validation issues, assumptions, imported evidence and revision provenance | Domain-owned analysis records and source references |
+
+Each station has a focused display group. A user can open a station to expand its controls, compare the current and proposed values, inspect dependencies, and see which other views will change. The room's ambient status wall is an evidence index, not a fabricated pass/fail safety console.
+
+## Central shipyard manifestation
+
+The center display presents the selected vessel in its current shipyard context. Selecting a different propulsion configuration should update the vessel manifestation from the new design revision and the installed propulsion records. The propulsion station should show per-unit technology, installed mass, declared thrust, electrical demand, propellant identity and mass-flow input, plus derived specific impulse only where the authored mass-flow input makes that calculation meaningful.
+
+A change to propulsion is not merely a visual skin. It is a proposed domain edit. Ship Builder validates the proposal, checks the exact design identity/revision, accepts or rejects it, and emits a new revision. Renderer and Visualize then project that accepted revision. Until performance solvers exist, the room must not invent delta-v, acceleration, range, endurance, thermal behavior or flight characteristics.
+
+## Enter the vessel
+
+The visitor can leave the design room and enter the vessel at human scale. Deck selection, plan, elevation, section and 3D views all select the same stable domain entities. Selecting a compartment highlights that same room in every view. Selecting a door reveals the two spaces it connects. Entering a room opens a local control surface for its dimensions, purpose, clear height, openings and authored equipment.
+
+Room/volume-specific controls must remain scoped to the selected domain entity and exact revision. A property edit is a typed request to Ship Builder, not a direct mutation of a rendered object. Unsupported transforms, stale selections and invalid dimensions are reported explicitly. The first walkthrough may only use geometry actually represented in the design; absent machinery, fittings, pipes, furniture or life-safety equipment must not be fabricated as implemented content.
+
+## Interaction and ownership
+
+- **Ship Builder:** authoritative vessel design, propulsion and arrangement records, domain validation, accepted edits, revisioning, undo/redo policy and persistence.
+- **GUI:** semantic display/control trees, selection identity, focus/accessibility and interaction intents.
+- **Renderer:** visual manifestation and rendering.
+- **Visualize:** scene projection, spatial presentation and multi-view coordination.
+- **Physics:** physical solvers and material-property evidence.
+- **StoryBuilder:** narrative canon, visitor journey, scene direction and continuity. It does not invent ship engineering.
+- **CiAi:** governed build/deployment evidence after the owner enables public Pages.
+
+The design room must remain usable through keyboard and accessible alternatives. A cinematic arrival can be dramatic, but all engineering controls and navigation need clear conventional alternatives.
+
+## Evidence labels
+
+Use consistent distinctions for:
+- **Implemented:** behavior exists in the current source and has reproducible test/build evidence.
+- **Authored:** user-specified design inputs, not necessarily validated.
+- **Imported:** externally sourced values with a reference and source revision.
+- **Assumed:** explicit provisional inputs.
+- **Derived:** computed from named inputs by a documented analyzer.
+- **Concept:** planned interaction or visual direction without an implementation claim.
+
+A green status is never a substitute for evidence. Input consistency is not structural adequacy, seaworthiness, safe access, fire compliance, habitability or regulatory approval.
+
+## Pages readiness sequence
+
+1. Complete and verify the domain models that the first design-room displays will inspect.
+2. Build a deterministic reference vessel and a reproducible design-room fixture.
+3. Establish the GUI editor interaction and property-control contract without duplicating host state.
+4. Coordinate Renderer/Visualize for a coherent shipyard, central vessel view and human-scale walkthrough.
+5. Have StoryBuilder stage the visitor journey around actual interactions and label conceptual scenes.
+6. Require runner-backed build/test evidence and a working visitor path before public release.
+
+Pages remain inactive until the repository owner makes the repository public and enables the deployment path.

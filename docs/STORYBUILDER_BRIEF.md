@@ -29,6 +29,16 @@ The visitor can approach each vessel, inspect its design intent, and enter focus
 7. Explore a test range or sea-trial environment once the corresponding physical models and operating loop exist.
 8. Transition into fleet-scale experiences only when simulation and authority contracts are implemented.
 
+## Design room: the shipyard command center
+
+The primary Pages experience is a working orbital shipyard design room. The visitor arrives at a panoramic design chamber with the vessel visible in its dry dock and functional display banks arranged around the room. Displays are grouped by design responsibility: mission/intent, hull, structure/materials, propulsion, power/energy, interior arrangement, crew/cargo/life support, manufacturing/logistics, and analysis/evidence. Each group should expose controls and records owned by the corresponding domain slice, not a generic dashboard of decorative widgets.
+
+The central vessel manifestation follows the accepted design revision. For example, changing from a conventional drive to ion propulsion must update the installed propulsion records and the shipyard projection together. Ship Builder now has a revision-bound propulsion model that can report each installed unit's technology, mass, declared thrust, power demand, propellant identity and mass-flow input, plus derived specific impulse where appropriate. It does not yet calculate delta-v, acceleration, efficiency, range, endurance, thermal behavior or flight dynamics; those must not appear as verified outputs.
+
+The visitor can leave the design room, enter the vessel, select a deck or room, and access a context-sensitive control group for that volume. A room selection must remain the same stable domain identity across plan, elevation, section, 3D and walkthrough views. A local edit is an explicit proposal to Ship Builder; accepted edits create a new design revision and refresh all projections. Do not simulate an interactive walkthrough or room-specific equipment that the underlying geometry and interaction contracts do not yet support.
+
+The complete visitor-facing direction, display groups, ownership boundaries, evidence labels and Pages readiness sequence are maintained in [Orbital Shipyard Design Room](DESIGN_ROOM_EXPERIENCE.md).
+
 ## Structural station: make the evidence visible
 
 The structural station should expose real Ship Builder records rather than inventing a stress-analysis dashboard. A visitor should be able to select a keel girder or frame, inspect its endpoint nodes and coordinate frame, view its external section/material references, then open the separately revisioned geometric section-property record. A neighboring load-case display can show nodal force and moment inputs with units and evidence origins.
@@ -69,7 +79,7 @@ A cinematic may dramatize a warp drive, but the implementation must not claim wa
 
 ## Visual direction
 
-An enormous orbital industrial campus with a vessel gallery, open dry docks, fabrication halls, material stores, structural test rigs, propulsion test cells, a sea-trial projection and fleet command spaces. The visitor can walk around and through vessels as the authoring model gains sufficient geometry and interaction support.
+An enormous orbital industrial campus with open dry docks, fabrication halls, material stores, structural test rigs and propulsion test cells. The design room is the main working stage: panoramic shipyard view in front, grouped banks of engineering displays around the room, and an accessible path from each display to the affected ship/room. The visitor can walk around and through vessels as the authoring model gains sufficient geometry and interaction support.
 
 Use the Workshop's Renderer/Visualize stack and semantic GUI contracts; do not build a Unity scene or substitute a static landing page for a working experience.
 

@@ -16,7 +16,7 @@ The tooling captures that intent, proposes the next useful questions, and lets t
 
 Readiness is always stated against an explicit level of detail. Completing a concept brief is not a claim that a vessel is safe, seaworthy, structurally validated or ready to manufacture. Assumptions, user decisions, imported facts and derived values remain distinguishable and traceable.
 
-See [Progressive Design Intent](docs/PROGRESSIVE_DESIGN_INTENT.md) and the [first reference-vessel intent seeds](samples/REFERENCE_VESSEL_SEEDS.md).
+See [Progressive Design Intent](docs/PROGRESSIVE_DESIGN_INTENT.md), the [first reference-vessel intent seeds](samples/REFERENCE_VESSEL_SEEDS.md), and the [Orbital Shipyard Design Room experience](docs/DESIGN_ROOM_EXPERIENCE.md).
 
 ## A suite of cooperating builders
 

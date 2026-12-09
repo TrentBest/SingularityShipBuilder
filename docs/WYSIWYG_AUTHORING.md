@@ -6,6 +6,10 @@ SingularityShipBuilder is intended to become a WYSIWYG authoring environment for
 
 The design document remains authoritative. A rendered scene is a projection; dragging a rendered object is an edit request, not permission for the renderer to mutate vessel state.
 
+## Design-room manifestation
+
+The intended visitor experience is a shipyard design room with a central vessel manifestation and grouped functional display banks. Propulsion, hull, structure, power, interior arrangement, manufacturing and analysis displays are projections of domain-owned records; they are not independent UI state. The central shipyard view follows accepted design revisions, and the future interior walkthrough must preserve the same stable compartment/opening identities across plan, elevation, section and 3D views. See [Orbital Shipyard Design Room](DESIGN_ROOM_EXPERIENCE.md) for the visitor journey and presentation boundary.
+
 ## First executable authoring slice
 
 The current interior-arrangement model records:

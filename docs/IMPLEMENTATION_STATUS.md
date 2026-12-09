@@ -9,6 +9,7 @@ This page reports verified source scope, not aspirational feature completion.
 - Installed components and engineering specifications with named units.
 - Component slots, required-slot checks, duplicate occupancy checks and compatible-slot checks.
 - Derived mass, electrical demand/generation, net power, thrust and declared component capabilities.
+- Revision-bound propulsion configurations tied to an exact vessel-design identity/revision, with per-unit technology, installed mass, declared thrust, electrical demand, propellant identity/flow inputs and derived per-unit specific impulse where mass flow is declared.
 - Deterministic construction planning against a specific shipyard inventory snapshot.
 - Resource shortfall and missing-manufacturing-process blockers; work-hour and simulation-hour estimates.
 - Revisioned progressive design intent with user/imported/assumed/derived answer origins.
@@ -30,12 +31,13 @@ This page reports verified source scope, not aspirational feature completion.
 - Robust CAD-grade polygon boolean operations, tolerance-aware topology, 3D clash/collision, access/egress, accessibility, fire safety, habitability or regulatory analysis.
 - Structural section-profile authoring or derivation, automatic section-catalogue resolution for members, material-reference resolution/version pinning, structural connections beyond shared topology nodes, coordinate transforms, load combinations, load-path analysis, scantlings, stress/strain, deflection, buckling, fatigue, laminate schedules, failure criteria or finite-element analysis.
 - Direct Physics material-property and solver integration. The Physics repository owns those capabilities; Ship Builder currently stores external material-property reference identifiers and does not duplicate the Physics model.
-- Propulsion performance, sail aerodynamics, fuel burn, endurance, range, electrical network simulation, thermal management or life-support sizing.
+- Propulsion performance maps, delta-v, acceleration, efficiency, sail aerodynamics, fuel burn/endurance/range, electrical network simulation, thermal management or life-support sizing. The propulsion model currently validates authored unit inputs and derives dimensional totals; it is not a performance solver.
 - Weapon, sensor, communications, navigation and autonomy subsystem builders.
 - Component catalog persistence, component-definition revision provenance and unit conversion contracts.
 - Resource reservation/consumption, inventory transactions, construction orders, work-package scheduling, progress, cancellation and completion.
 - Civilization manifests, manufacturing recipes, stations, shuttles and inter-facility logistics.
 - FSM_API orchestration, MicroBundle contracts, FSM_COS composition, host adapters, multiplayer and NPC crew simulation.
+- The interactive design-room UI, shipyard manifestation and inhabitable multi-view walkthrough. The spatial concept is documented in [Orbital Shipyard Design Room](DESIGN_ROOM_EXPERIENCE.md); it is not yet implemented.
 - Showcase experience and GitHub Pages deployment.
 
 ## Verification
