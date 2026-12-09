@@ -185,4 +185,22 @@ public sealed class InteriorArrangementTests
             InteriorArrangementValidator.Validate(design.Revise([]), arrangement).Issues,
             issue => issue.Code == "arrangement.design.revision.mismatch");
     }
+
+    [Fact]
+    public void GuiProjectionUsesWorkshopSemanticTreeAndStableDomainIds()
+    {
+        var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 2,
+            [MainDeck()], [Cabin("port")]);
+
+        var root = InteriorArrangementGuiProjection.Build(arrangement);
+
+        Assert.Equal("Column", root.Kind);
+        Assert.Equal($"arrangement-{arrangement.VesselDesignId:N}-1", root.Id);
+        Assert.True(root.TryFind("deck-main", out var deck));
+        Assert.NotNull(deck);
+        Assert.True(root.TryFind("compartment-port", out var compartment));
+        Assert.NotNull(compartment);
+        Assert.True(root.TryFind("compartment-boundary-port", out _));
+        Assert.True(root.TryFind("arrangement-validation", out _));
+    }
 }

@@ -20,7 +20,7 @@ The validator checks identity, revision, duplicate IDs, deck and compartment ref
 
 ## GUI integration contract
 
-The authoring surface consumes the platform-neutral semantic model owned by [TheSingularityWorkshop.GUI](https://github.com/TrentBest/TheSingularityWorkshop.GUI), not a parallel collection of native WPF/HTML controls.
+The authoring surface consumes the platform-neutral semantic model owned by [TheSingularityWorkshop.GUI](https://github.com/TrentBest/TheSingularityWorkshop.GUI), not a parallel collection of native WPF/HTML controls. The core project pins `TheSingularityWorkshop.GUI.Core` at `0.1.0-alpha.4` and now includes a read-only `InteriorArrangementGuiProjection` that builds a GUI semantic tree from deck, compartment, opening and validation records. This is the first executable GUI consumption point; it is not yet an interactive editor.
 
 The intended flow is:
 
@@ -49,7 +49,7 @@ GUI already provides a recursive immutable `GuiNode` tree, semantic builders, co
 
 The GUI contract is deliberately separate from vessel rules. Ship Builder owns the authoring document, domain validation, revision creation, undo/redo policy, persistence and acceptance/rejection of edits. GUI describes presentation and interaction intent. Renderer/Visualize manifest the selected view; they do not own design state.
 
-The current GUI.Core package is versioned in source but no released package dependency is assumed here. A direct project/package reference is intentionally deferred until the supported dependency and version policy is established. This avoids a false claim of a working cross-repository integration.
+The GUI.Core package is consumed at the explicitly pinned prerelease version `0.1.0-alpha.4`; do not float this dependency. The package provides the semantic tree/builders used by the read-only projection. The newer development-branch interaction-intent API is not assumed to exist in that package version; interactive editing must wait for a compatible, verified package contract or an explicitly coordinated source integration.
 
 ## WYSIWYG interaction requirements
 

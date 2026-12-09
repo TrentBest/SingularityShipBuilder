@@ -1,0 +1,66 @@
+using System.Globalization;
+using TheSingularityWorkshop.Workshop.Gui;
+
+namespace SingularityShipBuilder.Core.Arrangement;
+
+/// <summary>
+/// Projects an authored interior arrangement into the Workshop's platform-neutral GUI semantic tree.
+/// The result is an inspection projection, not an editor and not an authority to mutate domain state.
+/// </summary>
+public static class InteriorArrangementGuiProjection
+{
+    /// <summary>Builds a stable-ID semantic tree for deck and compartment inspection.</summary>
+    public static GuiNode Build(InteriorArrangement arrangement)
+    {
+        ArgumentNullException.ThrowIfNull(arrangement);
+
+        var root = GuiBuilders.Column($"arrangement-{arrangement.VesselDesignId:N}-{arrangement.Revision}")
+            .Child(GuiBuilders.Text("arrangement-title", "Vessel interior arrangement"))
+            .Child(GuiBuilders.Text("arrangement-revision",
+                $"Design revision {arrangement.VesselDesignRevision} · Arrangement revision {arrangement.Revision}"));
+
+        var validation = InteriorArrangementValidator.Validate(arrangement);
+        root.Child(GuiBuilders.Text("arrangement-validation",
+            validation.IsValid
+                ? "Authored arrangement inputs pass current validation."
+                : $"{validation.Issues.Count} arrangement validation issue(s) require attention."));
+
+        foreach (var deck in arrangement.Decks)
+        {
+            var deckNode = GuiBuilders.Panel($"deck-{deck.Id}")
+                .Child(GuiBuilders.Text($"deck-name-{deck.Id}", deck.Name))
+                .Child(GuiBuilders.Text($"deck-elevation-{deck.Id}",
+                    $"Elevation: {deck.ElevationMeters.ToString(CultureInfo.InvariantCulture)} m"));
+
+            foreach (var compartment in arrangement.Compartments.Where(item => item.DeckId == deck.Id))
+            {
+                var boundary = string.Join("; ", compartment.FloorBoundary.Select(point =>
+                    $"({point.X.ToString(CultureInfo.InvariantCulture)}, {point.Y.ToString(CultureInfo.InvariantCulture)})"));
+                deckNode.Child(GuiBuilders.Panel($"compartment-{compartment.Id}")
+                    .Child(GuiBuilders.Text($"compartment-name-{compartment.Id}", compartment.Name))
+                    .Child(GuiBuilders.Text($"compartment-purpose-{compartment.Id}",
+                        $"Purpose: {compartment.Purpose}"))
+                    .Child(GuiBuilders.Text($"compartment-height-{compartment.Id}",
+                        $"Clear height: {compartment.ClearHeightMeters.ToString(CultureInfo.InvariantCulture)} m"))
+                    .Child(GuiBuilders.Text($"compartment-boundary-{compartment.Id}",
+                        $"Floor boundary ({compartment.FloorBoundary.Count} points): {boundary}")));
+            }
+
+            root.Child(deckNode);
+        }
+
+        foreach (var opening in arrangement.Openings)
+        {
+            root.Child(GuiBuilders.Text($"opening-{opening.Id}",
+                $"{opening.Name} · {opening.Kind} · {opening.ClearWidthMeters.ToString(CultureInfo.InvariantCulture)} × {opening.ClearHeightMeters.ToString(CultureInfo.InvariantCulture)} m · {opening.FromCompartmentId ?? "exterior"} ↔ {opening.ToCompartmentId ?? "exterior"}"));
+        }
+
+        foreach (var issue in validation.Issues)
+        {
+            root.Child(GuiBuilders.Warning($"validation-{issue.Code}-{validation.Issues.IndexOf(issue)}",
+                $"{issue.Code}: {issue.Message}"));
+        }
+
+        return root.Build();
+    }
+}
