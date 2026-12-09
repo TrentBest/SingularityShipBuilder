@@ -55,9 +55,10 @@ public static class InteriorArrangementGuiProjection
                 $"{opening.Name} · {opening.Kind} · {opening.ClearWidthMeters.ToString(CultureInfo.InvariantCulture)} × {opening.ClearHeightMeters.ToString(CultureInfo.InvariantCulture)} m · {opening.FromCompartmentId ?? "exterior"} ↔ {opening.ToCompartmentId ?? "exterior"}"));
         }
 
-        foreach (var issue in validation.Issues)
+        for (var index = 0; index < validation.Issues.Count; index++)
         {
-            root.Child(GuiBuilders.Warning($"validation-{issue.Code}-{validation.Issues.IndexOf(issue)}",
+            var issue = validation.Issues[index];
+            root.Child(GuiBuilders.Warning($"validation-{index}",
                 $"{issue.Code}: {issue.Message}"));
         }
 

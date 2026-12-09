@@ -196,11 +196,9 @@ public sealed class InteriorArrangementTests
 
         Assert.Equal("Column", root.Kind);
         Assert.Equal($"arrangement-{arrangement.VesselDesignId:N}-1", root.Id);
-        Assert.True(root.TryFind("deck-main", out var deck));
-        Assert.NotNull(deck);
-        Assert.True(root.TryFind("compartment-port", out var compartment));
-        Assert.NotNull(compartment);
-        Assert.True(root.TryFind("compartment-boundary-port", out _));
-        Assert.True(root.TryFind("arrangement-validation", out _));
+        var deck = root.Children.Single(node => node.Id == "deck-main");
+        var compartment = deck.Children.Single(node => node.Id == "compartment-port");
+        Assert.Contains(compartment.Children, node => node.Id == "compartment-boundary-port");
+        Assert.Contains(root.Children, node => node.Id == "arrangement-validation");
     }
 }
