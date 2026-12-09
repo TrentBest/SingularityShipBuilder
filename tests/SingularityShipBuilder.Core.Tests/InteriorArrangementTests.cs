@@ -59,6 +59,27 @@ public sealed class InteriorArrangementTests
     }
 
     [Fact]
+    public void OpeningMustUseConnectedDeckCoordinateSpace()
+    {
+        var otherDeck = new DeckDefinition("upper", "Upper Deck", "upper-local", 5m);
+        var opening = new CompartmentOpening("stair", "Deck stair", OpeningKind.Stair,
+            "vessel-local", 1m, 1m, 4m, 0.8m, 2m, "upper-room", null);
+        var upperRoom = new CompartmentDefinition("upper-room", "Upper Room", "upper",
+            CompartmentPurpose.Accommodation,
+            [
+                new("upper-local", 0m, 0m),
+                new("upper-local", 2m, 0m),
+                new("upper-local", 2m, 2m)
+            ], 2m);
+        var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 1,
+            [MainDeck(), otherDeck], [upperRoom], [opening]);
+
+        var result = InteriorArrangementValidator.Validate(arrangement);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "arrangement.opening.frame.mismatch");
+    }
+
+    [Fact]
     public void RevisionRetainsVesselIdentityAndAdvancesArrangementRevision()
     {
         var vesselId = Guid.NewGuid();

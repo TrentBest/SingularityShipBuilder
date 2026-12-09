@@ -179,6 +179,16 @@ public static class InteriorArrangementValidator
                 issues.Add(new("arrangement.opening.from.missing", $"Opening '{opening.Id}' references missing compartment '{opening.FromCompartmentId}'."));
             if (opening.ToCompartmentId is not null && !compartments.ContainsKey(opening.ToCompartmentId))
                 issues.Add(new("arrangement.opening.to.missing", $"Opening '{opening.Id}' references missing compartment '{opening.ToCompartmentId}'."));
+
+            foreach (var endpointId in new[] { opening.FromCompartmentId, opening.ToCompartmentId }
+                         .Where(id => id is not null))
+            {
+                if (compartments.TryGetValue(endpointId!, out var endpoint) &&
+                    decks.TryGetValue(endpoint.DeckId, out var endpointDeck) &&
+                    opening.CoordinateSpaceId != endpointDeck.CoordinateSpaceId)
+                    issues.Add(new("arrangement.opening.frame.mismatch",
+                        $"Opening '{opening.Id}' must use the coordinate space of connected compartment '{endpoint.Id}' until cross-deck transforms are defined."));
+            }
         }
 
         return new InteriorArrangementValidation(issues);

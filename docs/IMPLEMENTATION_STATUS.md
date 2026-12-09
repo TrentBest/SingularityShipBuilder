@@ -19,7 +19,7 @@ This page reports verified source scope, not aspirational feature completion.
 - Structural input validation for duplicate identities, topology references, panel boundaries/thickness, load targets, frames and imported-load provenance.
 - Revisioned structural section-property input records for cross-sectional area, two second moments of area and torsional constant, with evidence origin and source-reference validation.
 - Revisioned interior arrangement inputs tied to an exact vessel-design revision: deck coordinate spaces/elevations, compartment floor boundaries and clear heights, and dimensioned access openings with compartment/exterior endpoints.
-- Interior-arrangement validation for identities, revisions, duplicate IDs, deck/compartment references, coordinate-space consistency, boundary point count and positive clear dimensions.
+- Interior-arrangement validation for identities, revisions, duplicate IDs, deck/compartment references, coordinate-space consistency for compartment boundaries and opening endpoints, boundary point count and positive clear dimensions.
 
 ## Not implemented yet
 

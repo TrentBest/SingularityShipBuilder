@@ -16,7 +16,7 @@ The current interior-arrangement model records:
 - doors, hatches, passages, stairs, ladders, lifts and service openings with explicit dimensions, position, coordinate space and compartment endpoints (a missing endpoint denotes the exterior);
 - an independent arrangement revision.
 
-The validator checks identity, revision, duplicate IDs, deck and compartment references, coordinate-space consistency, boundary point count, and positive clear dimensions. It does not claim polygon self-intersection, collision, access, egress, fire safety, habitability, structural integrity or regulatory compliance checks.
+The validator checks identity, revision, duplicate IDs, deck and compartment references, coordinate-space consistency for compartment boundaries and opening endpoints, boundary point count, and positive clear dimensions. Openings that span different deck coordinate spaces are rejected until an explicit transform contract exists. It does not claim polygon self-intersection, collision, access, egress, fire safety, habitability, structural integrity or regulatory compliance checks.
 
 ## GUI integration contract
 
