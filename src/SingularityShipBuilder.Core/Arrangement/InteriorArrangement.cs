@@ -107,9 +107,10 @@ public sealed record InteriorArrangementValidation(IReadOnlyList<InteriorArrange
 }
 
 /// <summary>
-/// Validates authored arrangement identity, references and dimensional completeness.
-/// It does not perform polygon intersection, collision, accessibility, fire, escape,
-/// stability, structural, habitability or regulatory analysis.
+/// Validates authored arrangement identity, references, dimensions and basic planar geometry.
+/// Its exact-decimal polygon checks are not a tolerance-aware CAD topology kernel. It does not
+/// perform 3D collision, accessibility, fire, escape, stability, structural, habitability
+/// or regulatory analysis.
 /// </summary>
 public static class InteriorArrangementValidator
 {
