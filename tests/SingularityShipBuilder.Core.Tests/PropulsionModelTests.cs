@@ -75,4 +75,38 @@ public sealed class PropulsionModelTests
         Assert.Equal(1_200m, result.TotalThrustNewtons);
         Assert.All(result.Units, unit => Assert.Null(unit.SpecificImpulseSeconds));
     }
+    [Fact]
+    public void AnalysisRequiresPowerAndPropellantFlowForElectricThrusters()
+    {
+        var design = ShipDesign.Create("Incomplete electric propulsion");
+        var model = PropulsionModel.Create(design.Id, design.Revision,
+            [new("ion", "Ion engine", PropulsionTechnology.Ion,
+                10m, 1m, 0m, 0m)]);
+
+        var result = PropulsionModelAnalyzer.Analyze(model, design);
+
+        Assert.Contains(result.Issues,
+            issue => issue.Code == "propulsion.electric.power.missing");
+        Assert.Contains(result.Issues,
+            issue => issue.Code == "propulsion.electric.propellant.flow.missing");
+    }
+
+    [Fact]
+    public void AnalysisRejectsDuplicatePropulsionUnitIdentitiesAndNegativeInputs()
+    {
+        var design = ShipDesign.Create("Invalid propulsion");
+        var model = PropulsionModel.Create(design.Id, design.Revision,
+        [
+            new("main", "Main engine", PropulsionTechnology.Other,
+                10m, 5m, 2m, 0m),
+            new("main", "Duplicate engine", PropulsionTechnology.Other,
+                -1m, 5m, 2m, 0m)
+        ]);
+
+        var result = PropulsionModelAnalyzer.Analyze(model, design);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "propulsion.unit.duplicate");
+        Assert.Contains(result.Issues, issue => issue.Code == "propulsion.input.negative");
+    }
+
 }

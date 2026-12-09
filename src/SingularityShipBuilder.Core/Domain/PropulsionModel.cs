@@ -123,6 +123,25 @@ public static class PropulsionModelAnalyzer
                 issues.Add(new("propulsion.flow.without.thrust",
                     $"Propulsion unit '{unit.Name}' declares propellant flow without positive thrust.", unit.Id));
 
+            if (unit.ThrustNewtons > 0 &&
+                (unit.Technology is PropulsionTechnology.Ion or PropulsionTechnology.HallEffect or
+                    PropulsionTechnology.Magnetoplasmadynamic or PropulsionTechnology.ElectricPropeller) &&
+                unit.PowerDemandKilowatts <= 0)
+                issues.Add(new("propulsion.electric.power.missing",
+                    $"Electric propulsion unit '{unit.Name}' must declare positive electrical power demand.", unit.Id));
+
+            if (unit.ThrustNewtons > 0 &&
+                (unit.Technology is PropulsionTechnology.Ion or PropulsionTechnology.HallEffect or
+                    PropulsionTechnology.Magnetoplasmadynamic) &&
+                unit.PropellantMassFlowKilogramsPerSecond <= 0)
+                issues.Add(new("propulsion.electric.propellant.flow.missing",
+                    $"Electric thruster '{unit.Name}' must declare positive propellant mass flow.", unit.Id));
+
+            if (unit.ThrustNewtons > 0 && unit.Technology == PropulsionTechnology.ChemicalRocket &&
+                unit.PropellantMassFlowKilogramsPerSecond <= 0)
+                issues.Add(new("propulsion.chemical.propellant.flow.missing",
+                    $"Chemical rocket '{unit.Name}' must declare positive propellant mass flow.", unit.Id));
+
             mass += unit.MassKilograms;
             thrust += unit.ThrustNewtons;
             power += unit.PowerDemandKilowatts;
