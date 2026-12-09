@@ -40,10 +40,13 @@ StructuralModel is revisioned independently while retaining the exact vessel des
 - members joining two node identifiers, with member kind plus external section-definition and material-property reference identifiers
 - panels with ordered boundary-node identifiers, thickness in metres and an external material-property reference
 - load cases containing nodal force components in newtons and moment components in newton-metres, with an explicit coordinate frame, evidence origin and optional source reference
+- revisioned StructuralSectionDefinition records for geometric section inputs: cross-sectional area in square metres, two second moments of area and a torsional constant in metres to the fourth, with evidence origin and source reference
 
-StructuralModelValidator checks identity/revision values, duplicate identifiers, member endpoints, section/material references, panel boundaries and thickness, load-node references, coordinate-frame presence and imported-load provenance.
+StructuralModelValidator checks identity/revision values, duplicate identifiers, member endpoints, section/material references, panel boundaries and thickness, load-node references, coordinate-frame presence and imported-load provenance. StructuralSectionValidator checks section identity/revision, positive geometric-property values and provenance for imported or derived properties.
 
-The material-property identifiers are references, not copied Physics records. Their exact resolution and source-version contract remains an integration task. A load case is an explicit input record, not a solved load distribution. The current structural slice does not calculate stress, strain, deflection, buckling, fatigue, failure, scantlings, laminate behavior or finite-element results. It does not establish that a structure is safe or buildable. See [Implementation Status](IMPLEMENTATION_STATUS.md) and [Physics integration boundaries](INTEGRATION_BOUNDARIES.md).
+The section-property records are not yet resolved automatically against member identifiers. Their values are explicit catalogue inputs; the current code does not derive them from a profile sketch. Neither a section property nor a material reference establishes strength or member resistance.
+
+The material-property identifiers are references, not copied Physics records. Their exact resolution and source-version contract remains an integration task. A load case is an explicit input record, not a solved load distribution. The current structural slice does not calculate stress, strain, deflection, buckling, fatigue, failure, scantlings, laminate behavior or finite-element results. It does not establish that a structure is safe or buildable. See [Structural Builder](STRUCTURAL_BUILDER.md), [Implementation Status](IMPLEMENTATION_STATUS.md) and [Physics integration boundaries](INTEGRATION_BOUNDARIES.md).
 
 ## Derived capabilities
 
