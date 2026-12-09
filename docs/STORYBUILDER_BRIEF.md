@@ -42,6 +42,14 @@ The interaction should visually distinguish:
 
 Current section inputs include cross-sectional area, two second moments of area and a torsional constant. They are not a stress, resistance, buckling, fatigue or safety result. The current validator does not derive section properties from a profile sketch or resolve member references automatically. This distinction is part of the experience: visitors see engineering discipline, not a fabricated green "safe" badge.
 
+## Interior arrangement station: make the vessel inhabitable
+
+The first interior-arrangement record now gives the visitor a grounded plan-view station: named decks, compartment floor outlines, declared room purposes, clear heights and dimensioned doors/hatches/passages with explicit connections. The WYSIWYG authoring direction is not a cosmetic room-layout toy. It must let a designer move between deck plans, elevations, sections and 3D views while retaining stable domain identity and exact design revisions.
+
+The station should make it possible to inspect the same compartment from a plan view and a future walk-through projection, select a door and see the spaces it connects, and distinguish authored dimensions from future checks that have not yet been implemented. GUI owns the semantic editing surface and interaction intents; Ship Builder owns accepted domain edits and revisions; Renderer/Visualize own the resulting manifestations. See [WYSIWYG Interior and Vessel Authoring](WYSIWYG_AUTHORING.md) and [GUI editor interaction contract #75](https://github.com/TrentBest/TheSingularityWorkshop.GUI/issues/75).
+
+Do not portray a room as safe, accessible, fire-compliant or habitable merely because a polygon and door have been authored. Those require separate, tested engineering and regulatory checks.
+
 ## Narrative / implementation boundary
 
 StoryBuilder owns fictional framing, world history, characters, factions, places and visitor-facing campaign. SingularityShipBuilder owns vessel design intent, engineering rules, subsystem definitions, shipyard model and construction lifecycle.

@@ -32,6 +32,18 @@ HullDefinition records marine hull arrangement (monohull, catamaran, trimaran or
 
 This is not a geometric hull surface, hydrostatic model, stability analysis, resistance prediction, seakeeping solver or structural calculation. A hull's visual mesh is a projection, not the authoritative engineering definition. See [Hull Builder](HULL_BUILDER.md).
 
+## Interior arrangement and habitability authoring
+
+InteriorArrangement is a separately revisioned domain record tied to an exact vessel-design identity and revision. Its first authoring slice contains:
+
+- deck definitions with named local coordinate spaces and elevations in metres;
+- compartments assigned to decks, with a declared purpose, floor-boundary points and clear height in metres;
+- dimensioned openings (doors, hatches, passages, stairs, ladders, lifts and service access) with explicit coordinate space and compartment endpoints; a missing endpoint represents the exterior.
+
+InteriorArrangementValidator checks record identity/revision, duplicate identifiers, deck and compartment references, coordinate-space consistency, minimum boundary point count and positive clear dimensions. It does not yet test polygon validity/intersection, room overlap, collision, accessible routes, escape paths, fire zones, habitability, structural adequacy or regulatory compliance.
+
+This is the first authoritative data needed for a WYSIWYG interior plan. It is not yet a complete 3D room solid or an inhabitable walkthrough. See [WYSIWYG Interior and Vessel Authoring](WYSIWYG_AUTHORING.md).
+
 ## Structural builder boundary
 
 StructuralModel is revisioned independently while retaining the exact vessel design identity and revision it describes. It currently stores:

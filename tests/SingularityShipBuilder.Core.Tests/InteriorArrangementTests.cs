@@ -1,0 +1,75 @@
+using SingularityShipBuilder.Core.Arrangement;
+using Xunit;
+
+namespace SingularityShipBuilder.Core.Tests;
+
+public sealed class InteriorArrangementTests
+{
+    private static DeckDefinition MainDeck() => new("main", "Main Deck", "vessel-local", 2.4m);
+
+    private static CompartmentDefinition Cabin(string id, decimal xOffset = 0m) =>
+        new(id, "Cabin", "main", CompartmentPurpose.Accommodation,
+            [
+                new("vessel-local", xOffset, 0m),
+                new("vessel-local", xOffset + 3m, 0m),
+                new("vessel-local", xOffset + 3m, 2m),
+                new("vessel-local", xOffset, 2m)
+            ], 2.1m);
+
+    [Fact]
+    public void ValidDeckCompartmentsAndAccessOpeningAreAccepted()
+    {
+        var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 3,
+            [MainDeck()],
+            [Cabin("port"), Cabin("starboard", 3m)],
+            [new("door-1", "Connecting door", OpeningKind.Door, "vessel-local",
+                3m, 1m, 2.4m, 0.8m, 1.9m, "port", "starboard")]);
+
+        var result = InteriorArrangementValidator.Validate(arrangement);
+
+        Assert.True(result.IsValid);
+    }
+
+    [Fact]
+    public void MissingDeckAndInvalidSpaceDimensionsAreReported()
+    {
+        var invalid = new CompartmentDefinition("missing-deck", "Invalid", "absent",
+            CompartmentPurpose.Machinery, [new("vessel-local", 0m, 0m)], 0m);
+        var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 1,
+            [MainDeck()], [invalid]);
+
+        var result = InteriorArrangementValidator.Validate(arrangement);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "arrangement.compartment.deck.missing");
+        Assert.Contains(result.Issues, issue => issue.Code == "arrangement.compartment.height.invalid");
+        Assert.Contains(result.Issues, issue => issue.Code == "arrangement.compartment.boundary.invalid");
+    }
+
+    [Fact]
+    public void OpeningMustReferenceExistingDistinctEndpoints()
+    {
+        var opening = new CompartmentOpening("hatch", "Hatch", OpeningKind.Hatch,
+            "vessel-local", 1m, 1m, 4m, 0.7m, 1m, "port", "absent");
+        var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 1,
+            [MainDeck()], [Cabin("port")], [opening]);
+
+        var result = InteriorArrangementValidator.Validate(arrangement);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "arrangement.opening.to.missing");
+    }
+
+    [Fact]
+    public void RevisionRetainsVesselIdentityAndAdvancesArrangementRevision()
+    {
+        var vesselId = Guid.NewGuid();
+        var original = InteriorArrangement.Create(vesselId, 2, [MainDeck()], [Cabin("port")]);
+        var revised = original.Revise([MainDeck()], [Cabin("port"), Cabin("starboard", 3m)], []);
+
+        Assert.Equal(vesselId, revised.VesselDesignId);
+        Assert.Equal(2, revised.VesselDesignRevision);
+        Assert.Equal(1, original.Revision);
+        Assert.Equal(2, revised.Revision);
+        Assert.Single(original.Compartments);
+        Assert.Equal(2, revised.Compartments.Count);
+    }
+}
