@@ -40,7 +40,7 @@ InteriorArrangement is a separately revisioned domain record tied to an exact ve
 - compartments assigned to decks, with a declared purpose, floor-boundary points and clear height in metres;
 - dimensioned openings (doors, hatches, passages, stairs, ladders, lifts and service access) with explicit coordinate space and compartment endpoints; a missing endpoint represents the exterior.
 
-InteriorArrangementValidator checks record identity/revision, duplicate identifiers, deck and compartment references, coordinate-space consistency, minimum boundary point count and positive clear dimensions. It does not yet test polygon validity/intersection, room overlap, collision, accessible routes, escape paths, fire zones, habitability, structural adequacy or regulatory compliance.
+InteriorArrangementValidator checks record identity/revision, duplicate identifiers, deck and compartment references, coordinate-space consistency, minimum boundary point count, positive clear dimensions, non-zero polygon area, proper self-intersection, same-deck interior overlap and opening-to-compartment boundary anchoring. These are exact-decimal planar checks, not tolerance-aware CAD boolean operations or a 3D clash kernel. CompartmentConnectivityAnalyzer reports graph reachability from authored exterior openings through undirected opening connections. It does not assess route geometry, obstruction, operation, accessible routes, escape adequacy, fire zones, habitability, structural adequacy or regulatory compliance.
 
 This is the first authoritative data needed for a WYSIWYG interior plan. It is not yet a complete 3D room solid or an inhabitable walkthrough. See [WYSIWYG Interior and Vessel Authoring](WYSIWYG_AUTHORING.md).
 
