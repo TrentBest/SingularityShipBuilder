@@ -69,6 +69,24 @@ public sealed class StructuralModelTests
         Assert.Equal(2, revised.Revision);
     }
 
+
+    [Fact]
+    public void DistinctNodeIdsAtCoincidentCoordinatesDoNotDefineAMemberLength()
+    {
+        var model = StructuralModel.Create(DesignId, 1,
+            [
+                new StructuralNode("start", "Start", new("vessel", 2m, 3m, 4m)),
+                new StructuralNode("end", "End", new("vessel", 2m, 3m, 4m))
+            ],
+            [new StructuralMember("zero-span", "Zero-span member", StructuralMemberKind.Frame,
+                "start", "end", "section:frame", "physics:material:steel")]);
+
+        var result = StructuralModelValidator.Validate(model);
+
+        Assert.Contains(result.Issues,
+            issue => issue.Code == "structure.member.geometry.zero-length");
+    }
+
     [Fact]
     public void DuplicateStructuralIdentifiersAreReported()
     {
