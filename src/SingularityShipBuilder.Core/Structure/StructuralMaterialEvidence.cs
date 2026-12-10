@@ -154,7 +154,8 @@ public static class StructuralMaterialEvidenceValidator
             .ToHashSet(StringComparer.Ordinal);
 
         var profilesByReference = evidence.Profiles
-            .Where(profile => !string.IsNullOrWhiteSpace(profile.StructuralMaterialReferenceId))
+            .Where(profile => profile is not null &&
+                !string.IsNullOrWhiteSpace(profile.StructuralMaterialReferenceId))
             .GroupBy(profile => profile.StructuralMaterialReferenceId, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal);
 
