@@ -8,7 +8,9 @@ public sealed record PhysicsMaterialProfileIdentity(
     string MaterialId,
     string MaterialVersion,
     string ProfileId,
-    string ProfileVersion);
+    string ProfileVersion,
+    string PhysicsSourceCommitSha,
+    string? PhysicsPackageVersion = null);
 
 /// <summary>Availability states preserved from Physics property evidence.</summary>
 public enum PhysicsPropertyValueStatus
@@ -186,7 +188,10 @@ public static class StructuralMaterialEvidenceValidator
             string.IsNullOrWhiteSpace(identity.MaterialId) ||
             string.IsNullOrWhiteSpace(identity.MaterialVersion) ||
             string.IsNullOrWhiteSpace(identity.ProfileId) ||
-            string.IsNullOrWhiteSpace(identity.ProfileVersion))
+            string.IsNullOrWhiteSpace(identity.ProfileVersion) ||
+            !IsCommitSha(identity.PhysicsSourceCommitSha) ||
+            (identity.PhysicsPackageVersion is not null &&
+                string.IsNullOrWhiteSpace(identity.PhysicsPackageVersion)))
         {
             issues.Add(new("structure.material-evidence.identity.invalid",
                 $"Material reference '{reference}' must resolve to a fully versioned Physics profile identity.",
@@ -250,6 +255,9 @@ public static class StructuralMaterialEvidenceValidator
                     reference, fact.PropertyId));
         }
     }
+
+    private static bool IsCommitSha(string value) =>
+        value.Length == 40 && value.All(Uri.IsHexDigit);
 
     private static bool ConditionsAreValid(PhysicsPropertyConditions conditions) =>
         (conditions.TemperatureKelvin is null ||
