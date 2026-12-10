@@ -61,9 +61,10 @@ The adapter contract preserves the Physics property-profile evidence shape, incl
 
 ## Next contract gates
 
-1. Define a stable material-reference resolver that consumes Physics-owned property definitions without copying them.
-2. Define explicit structural connection types and constraint semantics.
+1. Add member-end release revisions to the analysis-input manifest so every solver-relevant authoring input is pinned together.
+2. Define explicit rigid, pinned, semi-rigid and connector semantics only when their physical meaning and evidence requirements are specified; do not infer them from a release list.
 3. Establish coordinate-frame transforms and richer support/connection semantics.
-4. Define an analysis request/result contract against pinned Physics models and validated load combinations.
+4. Define a stable material-reference resolver that consumes Physics-owned property definitions without copying them.
+5. Define an analysis request/result contract against pinned Physics models and validated load combinations.
 
 See [Domain Model](DOMAIN_MODEL.md), [Implementation Status](IMPLEMENTATION_STATUS.md) and [Workshop Integration Boundaries](INTEGRATION_BOUNDARIES.md).
