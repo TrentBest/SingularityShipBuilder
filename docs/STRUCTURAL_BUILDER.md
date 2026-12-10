@@ -26,7 +26,6 @@ StructuralModelValidator currently checks:
 - non-empty vessel identity and positive vessel/model revisions
 - duplicate node, member, panel and load-case identifiers
 - member endpoint references, distinct endpoint identities, non-coincident endpoint coordinates and same-frame endpoint coordinates
-- member section identifiers resolved against one revision-pinned StructuralSectionCatalogue
 - presence of member section and material references
 - panel boundary size, distinct node references and a single coordinate frame
 - positive panel thickness
@@ -42,7 +41,7 @@ StructuralSectionValidator currently checks:
 - positive torsional constant
 - evidence reference for imported or derived properties
 
-Validation is limited to structural input consistency. It does not infer a physical load path, resolve section properties against members, check coordinate transformations, combine load cases, calculate stress/strain/deflection, assess buckling or fatigue, determine failure, or certify a design. In particular, a syntactically valid model is not evidence that a real vessel structure is safe.
+StructuralSectionCatalogueValidator separately checks member-to-section identity resolution against the exact catalogue revision. These checks are limited to input consistency: they do not infer a physical load path, derive section properties from CAD geometry, calculate section modulus or member resistance, check coordinate transformations, combine load cases, calculate stress/strain/deflection, assess buckling or fatigue, determine failure, or certify a design. In particular, a syntactically valid model is not evidence that a real vessel structure is safe.
 
 ## Engineering evidence discipline
 
