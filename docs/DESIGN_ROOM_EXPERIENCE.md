@@ -14,7 +14,7 @@ The room is organized into functional stations rather than a wall of unrelated w
 |---|---|---|
 | Mission and intent | Purpose, environment, payload, crew, autonomy and constraints | Revisioned DesignIntent, answer origins, depth coverage |
 | Hull and geometry | Hull arrangement and principal dimensions | HullDefinition and hull input analysis |
-| Structure and materials | Nodes, members, panels, section inputs and material references | StructuralModel, section properties, load cases and revision-pinned Physics material evidence snapshots |
+| Structure and materials | Nodes, members, panels, section inputs and material references | StructuralModel, revision-pinned StructuralSectionCatalogue, load cases and Physics material evidence snapshots |
 | Propulsion | Installed drive technology, thrust, power demand and propellant inputs | Revision-bound PropulsionModel and per-unit analysis |
 | Power and energy | Generation, storage, distribution and consumers | Installed components and derived electrical totals; detailed network analysis remains future work |
 | Interior arrangement | Decks, rooms, openings and access connections | InteriorArrangement, geometry validation and connectivity observations |
