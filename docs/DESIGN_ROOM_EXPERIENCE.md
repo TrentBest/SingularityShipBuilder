@@ -14,7 +14,7 @@ The room is organized into functional stations rather than a wall of unrelated w
 |---|---|---|
 | Mission and intent | Purpose, environment, payload, crew, autonomy and constraints | Revisioned DesignIntent, answer origins, depth coverage |
 | Hull and geometry | Hull arrangement and principal dimensions | HullDefinition and hull input analysis |
-| Structure and materials | Nodes, members, panels, section inputs and material references | StructuralModel, section properties, load cases and provenance |
+| Structure and materials | Nodes, members, panels, section inputs and material references | StructuralModel, section properties, load cases and revision-pinned Physics material evidence snapshots |
 | Propulsion | Installed drive technology, thrust, power demand and propellant inputs | Revision-bound PropulsionModel and per-unit analysis |
 | Power and energy | Generation, storage, distribution and consumers | Installed components and derived electrical totals; detailed network analysis remains future work |
 | Interior arrangement | Decks, rooms, openings and access connections | InteriorArrangement, geometry validation and connectivity observations |
@@ -22,7 +22,7 @@ The room is organized into functional stations rather than a wall of unrelated w
 | Manufacturing and logistics | Facility capability, inventory, processes and work estimates | Shipyard and ConstructionPlan |
 | Analysis and evidence | Validation issues, assumptions, imported evidence and revision provenance | Domain-owned analysis records and source references |
 
-Each station has a focused display group. A user can open a station to expand its controls, compare the current and proposed values, inspect dependencies, and see which other views will change. The room's ambient status wall is an evidence index, not a fabricated pass/fail safety console.
+Each station has a focused display group. A user can open a station to expand its controls, compare the current and proposed values, inspect dependencies, and see which other views will change. The room's ambient status wall is an evidence index, not a fabricated pass/fail safety console. Material cards must expose exact profile versions and explicit unavailable states; they must not imply a strength or safety verdict.
 
 ## Central shipyard manifestation
 
