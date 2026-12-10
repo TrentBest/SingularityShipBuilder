@@ -49,7 +49,7 @@ This page reports verified source scope, not aspirational feature completion.
 
 ## Verification
 
-GitHub Actions is configured to restore, build and test the .NET 10 test project on pushes and pull requests to development and master. The earlier runner-backed attempt exposed and allowed correction of a compile error in construction planning. Subsequent attempts have terminated before assigning a runner (no job steps executed and no build/test logs were produced). The latest observed run is [Actions run #110](https://github.com/TrentBest/SingularityShipBuilder/actions/runs/48449359661), which failed before runner assignment: its job has no steps or logs, so it is not a source-code verdict. No local .NET SDK/compiler is available in the current work environment. A successful runner-backed build and test run is still required before calling this slice verified.
+GitHub Actions is configured to restore, build and test the .NET 10 test project on pushes and pull requests to development and master. The earlier runner-backed attempt exposed and allowed correction of a compile error in construction planning. Subsequent attempts have terminated before assigning a runner (no job steps executed and no build/test logs were produced). The latest observed attempt is [Actions run #115](https://github.com/TrentBest/SingularityShipBuilder/actions/runs/48458963662). Its first attempt failed before runner assignment (runner ID 0, no steps/logs); that failed job was re-queued as attempt 2, and its result is pending. The earlier failure is not a source-code verdict. No local .NET SDK/compiler is available in the current work environment. A successful runner-backed build and test run is still required before calling this slice verified.
 
 ## Release boundary
 
