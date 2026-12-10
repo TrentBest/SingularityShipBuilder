@@ -194,6 +194,14 @@ public static class StructuralMaterialEvidenceValidator
             return;
         }
 
+        if (profile.Properties is null || profile.Properties.Count == 0)
+        {
+            issues.Add(new("structure.material-evidence.profile.empty",
+                $"Material profile '{identity.ProfileId}' must contain at least one explicit property fact or availability state.",
+                reference));
+            return;
+        }
+
         var seen = new HashSet<(string PropertyId, PhysicsPropertyConditions Conditions)>();
         foreach (var fact in profile.Properties)
         {
@@ -209,7 +217,8 @@ public static class StructuralMaterialEvidenceValidator
                     $"Property '{fact.PropertyId}' does not belong to the resolved material identity.",
                     reference, fact.PropertyId));
 
-            if (!Enum.IsDefined(fact.Status) || !Enum.IsDefined(fact.Provenance.EvidenceClass))
+            if (!Enum.IsDefined(fact.Status) ||
+                (fact.Provenance is not null && !Enum.IsDefined(fact.Provenance.EvidenceClass)))
                 issues.Add(new("structure.material-evidence.fact.classification.invalid",
                     $"Property '{fact.PropertyId}' has an unknown status or evidence classification.",
                     reference, fact.PropertyId));
