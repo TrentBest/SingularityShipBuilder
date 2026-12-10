@@ -64,6 +64,26 @@ public static class StructuralSectionCatalogueValidator
             issues.Add(new("structure.section-catalogue.revision.invalid",
                 "Section catalogue revision must be positive."));
 
+        if (catalogue.Sections is null)
+        {
+            issues.Add(new("structure.section-catalogue.sections.missing",
+                "A section catalogue must contain a section collection."));
+            return new StructuralSectionCatalogueValidation(issues);
+        }
+
+        foreach (var section in catalogue.Sections)
+        {
+            if (section is null)
+            {
+                issues.Add(new("structure.section-catalogue.section.null",
+                    "A section catalogue cannot contain a null definition."));
+                continue;
+            }
+
+            foreach (var issue in StructuralSectionValidator.Validate(section).Issues)
+                issues.Add(new(issue.Code, issue.Message, SectionDefinitionId: section.Id));
+        }
+
         var definitions = catalogue.Sections
             .Where(section => section is not null && !string.IsNullOrWhiteSpace(section.Id))
             .GroupBy(section => section.Id, StringComparer.Ordinal)
@@ -94,9 +114,6 @@ public static class StructuralSectionCatalogueValidator
             if (matches.Length != 1)
                 continue;
 
-            var validation = StructuralSectionValidator.Validate(matches[0]);
-            foreach (var issue in validation.Issues)
-                issues.Add(new(issue.Code, issue.Message, member.Id, matches[0].Id));
         }
 
         return new StructuralSectionCatalogueValidation(issues);
