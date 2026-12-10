@@ -11,6 +11,8 @@ The Structural Builder records a vessel's structural topology and explicit load 
 - **StructuralMember** — connects two node identifiers and records a member kind, external section-definition identifier and external Physics material-property reference identifier.
 - **StructuralPanel** — ordered boundary-node loop, thickness in metres and external material-property reference.
 - **StructuralLoadCase** — named collection of nodal loads.
+- **StructuralBoundaryConditionSet** — revision-pinned nodal fixed/prescribed constraints for six translational/rotational degrees of freedom, with explicit frame and evidence provenance.
+- **StructuralLoadCombinationSet** — revision-pinned linear combinations that reference existing load cases using explicit dimensionless factors.
 - **StructuralNodalLoad** — force components in newtons, moment components in newton-metres, coordinate frame, evidence origin and optional evidence reference.
 - **StructuralSectionDefinition** — revisioned geometric section-property input: cross-sectional area in square metres, two second moments of area and a torsional constant in metres to the fourth, plus evidence origin and optional source reference.
 - **StructuralSectionCatalogue** — a revisioned collection tied to one exact vessel-design and structural-model revision; each member section identifier must resolve to exactly one catalogue definition.
@@ -41,7 +43,9 @@ StructuralSectionValidator currently checks:
 - positive torsional constant
 - evidence reference for imported or derived properties
 
-StructuralSectionCatalogueValidator separately checks member-to-section identity resolution against the exact catalogue revision. These checks are limited to input consistency: they do not infer a physical load path, derive section properties from CAD geometry, calculate section modulus or member resistance, check coordinate transformations, combine load cases, calculate stress/strain/deflection, assess buckling or fatigue, determine failure, or certify a design. In particular, a syntactically valid model is not evidence that a real vessel structure is safe.
+StructuralSectionCatalogueValidator separately checks member-to-section identity resolution against the exact catalogue revision. These checks are limited to input consistency: they do not infer a physical load path, derive section properties from CAD geometry, calculate section modulus or member resistance, check coordinate transformations, calculate stress/strain/deflection, assess buckling or fatigue, determine failure, or certify a design. In particular, a syntactically valid model is not evidence that a real vessel structure is safe.
+
+StructuralBoundaryConditionValidator checks exact design/model revision pins, node and coordinate-frame references, duplicate constrained degrees of freedom, fixed-versus-prescribed value rules and imported provenance. A prescribed translation is in metres and a prescribed rotation is in radians. The contract is kinematic only: it does not model elastic supports, contact, joints, constraint rank, rigid-body modes or solver matrices. StructuralLoadCombinationValidator checks exact revision pins, unique combination/case identities, resolved source load cases and non-zero dimensionless factors. It does not assign regulatory or classification-rule meaning to a combination and does not assemble or solve loads. Neither validator establishes that a model is adequately restrained or stable.
 
 ## Engineering evidence discipline
 
@@ -59,7 +63,7 @@ The adapter contract preserves the Physics property-profile evidence shape, incl
 
 1. Define a stable material-reference resolver that consumes Physics-owned property definitions without copying them.
 2. Define explicit structural connection types and constraint semantics.
-3. Establish coordinate-frame transforms and load-case combinations.
-4. Define a bounded analysis request/result contract against a pinned Physics model.
+3. Establish coordinate-frame transforms and richer support/connection semantics.
+4. Define an analysis request/result contract against pinned Physics models and validated load combinations.
 
 See [Domain Model](DOMAIN_MODEL.md), [Implementation Status](IMPLEMENTATION_STATUS.md) and [Workshop Integration Boundaries](INTEGRATION_BOUNDARIES.md).

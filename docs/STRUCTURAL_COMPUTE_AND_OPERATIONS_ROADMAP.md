@@ -1,10 +1,9 @@
 # Structural Analysis, GPU Compute and Vessel Operations Roadmap
 
 ## Purpose
-
 The vessel document must eventually support a traceable chain from authored geometry and materials to structural response, then from the same accepted vessel configuration to a physically coherent operating simulation.
 
-The target is not a decorative strength heat map or a flight mode that ignores engineering. The target is a revision-bound engineering and operations loop:
+The target is a revision-bound engineering and operations loop:
 
 `Design revision -> physical inputs -> analysis cases -> solver result -> spatial result fields -> operating model -> pilot/creator control`
 
@@ -16,10 +15,16 @@ Ship Builder owns vessel-specific structural intent:
 - coordinate-framed nodes, members, panels and their topology
 - section/profile references and section orientation
 - connection and support intent
-- load cases, load combinations and their provenance
+- load cases and load combinations, including factors and provenance
 - the association between all of the above and an exact vessel design revision
 
 Physics owns material constitutive data and physical solvers. Ship Builder must resolve immutable, versioned Physics references rather than copy material constants into a parallel Ship Builder catalogue. A resolved material record must retain source identity/revision, units, conditions, uncertainty and evidence status.
+
+The core now contains revision-pinned input contracts for:
+- nodal kinematic constraints (fixed or prescribed translation/rotation by degree of freedom, with frame and provenance checks)
+- linear load combinations that reference existing load cases with explicit dimensionless factors
+
+These are validated authoring inputs only. The boundary-condition contract does not yet represent elastic support stiffness, contact, joint behavior or solver matrix constraints. The load-combination contract does not prescribe a classification standard, generate distributed/pressure/thermal/inertial loads, or calculate response. Neither contract proves that a model is stable, sufficiently restrained or structurally adequate.
 
 Before a structural solve can be meaningful, the model needs:
 1. Explicit coordinate-frame transforms and units.
