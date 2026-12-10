@@ -13,10 +13,11 @@ The Structural Builder records a vessel's structural topology and explicit load 
 - **StructuralLoadCase** — named collection of nodal loads.
 - **StructuralNodalLoad** — force components in newtons, moment components in newton-metres, coordinate frame, evidence origin and optional evidence reference.
 - **StructuralSectionDefinition** — revisioned geometric section-property input: cross-sectional area in square metres, two second moments of area and a torsional constant in metres to the fourth, plus evidence origin and optional source reference.
+- **StructuralSectionCatalogue** — a revisioned collection tied to one exact vessel-design and structural-model revision; each member section identifier must resolve to exactly one catalogue definition.
 
 Member and panel material references remain opaque identifiers in StructuralModel. The new StructuralMaterialEvidenceSet is a separate, revisioned adapter snapshot tied to the exact vessel-design and structural-model revisions. Each referenced material can be accompanied by a PhysicsMaterialProfileIdentity (material ID/version, profile ID/version, exact Physics source commit SHA and optional package version) plus condition-qualified property facts that preserve Physics availability status, numeric bounds, units, uncertainty, evidence class and source/license provenance. StructuralMaterialEvidenceValidator checks identity, revision, reference coverage, duplicate facts and fact consistency. It does not query Physics, select properties for an analysis, match operating conditions, or copy the facts into a local material catalogue.
 
-Section definitions are catalogue-style records and are not yet resolved automatically from each member's external section identifier. The validator checks positive geometric-property inputs and requires provenance for imported or derived records. It does not derive these properties from a profile sketch. Section properties do not establish material strength, allowable stress, section modulus, member resistance or safety.
+StructuralSectionCatalogueValidator resolves every member's section identifier against the pinned catalogue, rejects unresolved or duplicate definitions, and validates every catalogue entry—including unused entries. StructuralSectionValidator checks positive geometric-property inputs and requires provenance for imported or derived records. It does not derive these properties from a profile sketch. Section properties do not establish material strength, allowable stress, section modulus, member resistance or safety.
 
 ## Validation
 
@@ -25,6 +26,7 @@ StructuralModelValidator currently checks:
 - non-empty vessel identity and positive vessel/model revisions
 - duplicate node, member, panel and load-case identifiers
 - member endpoint references, distinct endpoint identities, non-coincident endpoint coordinates and same-frame endpoint coordinates
+- member section identifiers resolved against one revision-pinned StructuralSectionCatalogue
 - presence of member section and material references
 - panel boundary size, distinct node references and a single coordinate frame
 - positive panel thickness
@@ -57,9 +59,8 @@ The adapter contract preserves the Physics property-profile evidence shape, incl
 ## Next contract gates
 
 1. Define a stable material-reference resolver that consumes Physics-owned property definitions without copying them.
-2. Resolve member section identifiers to immutable, revisioned section definitions and validate catalogue identity.
-3. Define explicit structural connection types and constraint semantics.
-4. Establish coordinate-frame transforms and load-case combinations.
-5. Only then define a bounded analysis request/result contract against a pinned Physics model.
+2. Define explicit structural connection types and constraint semantics.
+3. Establish coordinate-frame transforms and load-case combinations.
+4. Define a bounded analysis request/result contract against a pinned Physics model.
 
 See [Domain Model](DOMAIN_MODEL.md), [Implementation Status](IMPLEMENTATION_STATUS.md) and [Workshop Integration Boundaries](INTEGRATION_BOUNDARIES.md).
