@@ -160,6 +160,12 @@ public static class StructuralModelValidator
                 issues.Add(new("structure.member.zero.length", $"Member '{member.Id}' must connect two distinct nodes."));
             if (hasStart && hasEnd && start!.Position.FrameId != end!.Position.FrameId)
                 issues.Add(new("structure.member.frame.mismatch", $"Member '{member.Id}' endpoints must use the same coordinate frame until transforms are defined."));
+            else if (hasStart && hasEnd &&
+                     start!.Position.X == end!.Position.X &&
+                     start.Position.Y == end!.Position.Y &&
+                     start.Position.Z == end!.Position.Z)
+                issues.Add(new("structure.member.geometry.zero-length",
+                    $"Member '{member.Id}' endpoints occupy the same coordinates and do not define a non-zero geometric length."));
             if (string.IsNullOrWhiteSpace(member.SectionDefinitionId) ||
                 string.IsNullOrWhiteSpace(member.MaterialPropertyReferenceId))
                 issues.Add(new("structure.member.definition.missing", $"Member '{member.Id}' needs section and material references."));
