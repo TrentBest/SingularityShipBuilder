@@ -24,7 +24,7 @@ StructuralModelValidator currently checks:
 
 - non-empty vessel identity and positive vessel/model revisions
 - duplicate node, member, panel and load-case identifiers
-- member endpoint references, distinct endpoints and same-frame endpoint coordinates
+- member endpoint references, distinct endpoint identities, non-coincident endpoint coordinates and same-frame endpoint coordinates
 - presence of member section and material references
 - panel boundary size, distinct node references and a single coordinate frame
 - positive panel thickness
