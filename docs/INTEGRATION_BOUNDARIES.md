@@ -17,7 +17,7 @@ The Physics development branch currently contains useful bounded primitives:
 | Electricity/ElectricalGrid.cs | Ideal fixed-voltage DC accounting for resistive loads, Ohm's law and declared generation capacity. No voltage droop, generator dynamics, protection or load shedding. | Early DC load-budget studies, not a yacht-grade power-system simulation. |
 | Aerodynamics/AtmosphericEntryLoads.cs | First-order dynamic pressure, drag and calibrated convective heating estimate for atmospheric entry. | Future atmospheric craft studies with explicit calibration and operating envelope. |
 
-The Physics project currently targets .NET 10. Its material-property metadata deliberately distinguishes illustrative values from measured or sourced evidence. Ship Builder has therefore kept only a material reference identifier so far; it must not invent a duplicate material catalogue.
+The Physics development branch provides MaterialDefinition plus MaterialPropertyProfile/PropertyValueRecord: exact material/profile versions, condition-qualified values or explicit unavailable states, units, uncertainty, evidence classification and source/license provenance. Ship Builder now defines a revision-pinned transport snapshot and validator for those facts. It does not query Physics, reinterpret facts, or create a second catalogue; a live resolver and condition-aware property selection remain integration work.
 
 The Physics capability catalog and tests remain authoritative for exact assumptions and omissions. A model's existence does not mean a coupled vessel solver exists.
 
@@ -36,7 +36,7 @@ Ship Builder will expose explicit domain operations and state transitions for or
 ## Contract rules before integration
 
 1. Pin an upstream repository, branch/commit or package version; never silently consume an unstable floating dependency.
-2. Preserve source units, coordinate frames, timestep, solver assumptions, evidence status and validity envelope.
+2. Preserve source material/profile identity and versions, source units, condition metadata, evidence class, uncertainty and license/provenance; also preserve coordinate frames, timestep, solver assumptions and validity envelope.
 3. Keep user intent, assumptions, imported measurements and derived results distinguishable.
 4. Carry design revision and solver/model identity into every analysis result.
 5. A failed, unsupported or out-of-envelope analysis is a visible result, not a hidden fallback.
