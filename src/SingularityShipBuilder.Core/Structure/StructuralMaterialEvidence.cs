@@ -140,6 +140,13 @@ public static class StructuralMaterialEvidenceValidator
             issues.Add(new("structure.material-evidence.revision.invalid",
                 "Material evidence-set revision must be positive."));
 
+        if (evidence.Profiles is null)
+        {
+            issues.Add(new("structure.material-evidence.profiles.missing",
+                "A material evidence set must contain a profile collection."));
+            return new StructuralMaterialEvidenceValidation(issues);
+        }
+
         var requiredReferences = model.Members
             .Select(member => member.MaterialPropertyReferenceId)
             .Concat(model.Panels.Select(panel => panel.MaterialPropertyReferenceId))
@@ -256,8 +263,8 @@ public static class StructuralMaterialEvidenceValidator
         }
     }
 
-    private static bool IsCommitSha(string value) =>
-        value.Length == 40 && value.All(Uri.IsHexDigit);
+    private static bool IsCommitSha(string? value) =>
+        value is not null && value.Length == 40 && value.All(Uri.IsHexDigit);
 
     private static bool ConditionsAreValid(PhysicsPropertyConditions conditions) =>
         (conditions.TemperatureKelvin is null ||
