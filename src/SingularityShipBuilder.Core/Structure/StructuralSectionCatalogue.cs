@@ -103,7 +103,7 @@ public static class StructuralSectionCatalogueValidator
                 continue;
             }
 
-            if (!definitions.TryGetValue(member.SectionDefinitionId, out var matches))
+            if (!definitions.ContainsKey(member.SectionDefinitionId))
             {
                 issues.Add(new("structure.section-catalogue.section.unresolved",
                     $"Member '{member.Id}' references unresolved section '{member.SectionDefinitionId}'.",
