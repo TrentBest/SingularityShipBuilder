@@ -14,7 +14,7 @@ The Structural Builder records a vessel's structural topology and explicit load 
 - **StructuralNodalLoad** — force components in newtons, moment components in newton-metres, coordinate frame, evidence origin and optional evidence reference.
 - **StructuralSectionDefinition** — revisioned geometric section-property input: cross-sectional area in square metres, two second moments of area and a torsional constant in metres to the fourth, plus evidence origin and optional source reference.
 
-Member and panel material references are opaque identifiers at this stage. No material values or constitutive behavior are copied into Ship Builder. The Physics integration contract must later pin the exact source and revision and preserve evidence status, units, validity conditions and uncertainty.
+Member and panel material references remain opaque identifiers in StructuralModel. The new StructuralMaterialEvidenceSet is a separate, revisioned adapter snapshot tied to the exact vessel-design and structural-model revisions. Each referenced material can be accompanied by a PhysicsMaterialProfileIdentity (material ID/version and profile ID/version) plus condition-qualified property facts that preserve Physics availability status, numeric bounds, units, uncertainty, evidence class and source/license provenance. StructuralMaterialEvidenceValidator checks identity, revision, reference coverage, duplicate facts and fact consistency. It does not query Physics, select properties for an analysis, match operating conditions, or copy the facts into a local material catalogue.
 
 Section definitions are catalogue-style records and are not yet resolved automatically from each member's external section identifier. The validator checks positive geometric-property inputs and requires provenance for imported or derived records. It does not derive these properties from a profile sketch. Section properties do not establish material strength, allowable stress, section modulus, member resistance or safety.
 
@@ -52,7 +52,7 @@ Keep the following distinct:
 4. Derived values produced by a named, versioned model.
 5. Solver outputs with explicit assumptions, validity envelope and design revision.
 
-The current records preserve evidence origin and selected source references, but do not yet implement a full evidence registry or source-resolution service.
+The adapter contract preserves the Physics property-profile evidence shape, including explicit Unknown, NotApplicable, NotReportedBySource, OmittedFromProfile and OutOfModelRange states; unavailable values remain null rather than becoming zero. A host adapter must still fetch the pinned Physics profile and map the source records into this transport snapshot. The source-resolution service, condition matching and constitutive-model selection are not implemented.
 
 ## Next contract gates
 
