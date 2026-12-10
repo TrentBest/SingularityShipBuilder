@@ -41,13 +41,14 @@ The complete visitor-facing direction, display groups, ownership boundaries, evi
 
 ## Structural station: make the evidence visible
 
-The structural station should expose real Ship Builder records rather than inventing a stress-analysis dashboard. A visitor should be able to select a keel girder or frame, inspect its endpoint nodes and coordinate frame, view its external section/material references, then open the separately revisioned geometric section-property record. A neighboring load-case display can show nodal force and moment inputs with units and evidence origins.
+The structural station should expose real Ship Builder records rather than inventing a stress-analysis dashboard. A visitor should be able to select a keel girder or frame, inspect its endpoint nodes and coordinate frame, view its external section/material references, then open the separately revisioned geometric section-property record. The new StructuralMaterialEvidenceSet can show the exact Physics material/profile version and its property facts, including units, conditions, uncertainty, evidence class and source provenance; explicit unknown/unreported states must remain visible rather than being shown as zero. A neighboring load-case display can show nodal force and moment inputs with units and evidence origins. This is evidence inspection, not a strength calculation.
 
 The interaction should visually distinguish:
 - authored topology and dimensions
 - imported or assumed section-property values and their source
 - input consistency checks that have actually run
 - unresolved catalogue/material references
+- Physics profile versions, evidence status and unavailable property states
 - analysis results that do not yet exist
 
 Current section inputs include cross-sectional area, two second moments of area and a torsional constant. They are not a stress, resistance, buckling, fatigue or safety result. The current validator does not derive section properties from a profile sketch or resolve member references automatically. This distinction is part of the experience: visitors see engineering discipline, not a fabricated green "safe" badge.
