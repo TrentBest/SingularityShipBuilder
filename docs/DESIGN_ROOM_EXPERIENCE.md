@@ -22,7 +22,7 @@ The room is organized into functional stations rather than a wall of unrelated w
 | Manufacturing and logistics | Facility capability, inventory, processes and work estimates | Shipyard and ConstructionPlan |
 | Analysis and evidence | Validation issues, assumptions, imported evidence and revision provenance | Domain-owned analysis records and source references |
 
-Each station has a focused display group. A user can open a station to expand its controls, compare the current and proposed values, inspect dependencies, and see which other views will change. The room's ambient status wall is an evidence index, not a fabricated pass/fail safety console. Material cards must expose exact profile versions and explicit unavailable states; they must not imply a strength or safety verdict.
+Each station has a focused display group. A user can open a station to expand its controls, compare the current and proposed values, inspect dependencies, and see which other views will change. The room's ambient status wall is an evidence index, not a fabricated pass/fail safety console. Material cards must expose exact material/profile versions, immutable Physics source commit SHA, explicit unavailable states, units, conditions, uncertainty and source provenance; they must not imply a strength or safety verdict.
 
 ## Central shipyard manifestation
 
