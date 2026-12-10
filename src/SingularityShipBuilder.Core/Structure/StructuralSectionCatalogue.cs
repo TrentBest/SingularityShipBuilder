@@ -111,9 +111,6 @@ public static class StructuralSectionCatalogueValidator
                 continue;
             }
 
-            if (matches.Length != 1)
-                continue;
-
         }
 
         return new StructuralSectionCatalogueValidation(issues);
