@@ -29,7 +29,8 @@ public sealed class StructuralMaterialEvidenceTests
     private static PhysicsMaterialProfileSnapshot Snapshot(
         params PhysicsMaterialPropertyFact[] facts) =>
         new(MaterialReference,
-            new("steel", "definition-3", "steel-room-temperature", "profile-2"),
+            new("steel", "definition-3", "steel-room-temperature", "profile-2",
+                "0123456789abcdef0123456789abcdef01234567", "0.1.0"),
             facts);
 
     private static StructuralMaterialEvidenceSet Evidence(
@@ -128,6 +129,23 @@ public sealed class StructuralMaterialEvidenceTests
 
         Assert.Contains(result.Issues,
             issue => issue.Code == "structure.material-evidence.fact.subject.mismatch");
+    }
+
+
+    [Fact]
+    public void ProfileIdentityRequiresImmutablePhysicsSourceCommit()
+    {
+        var model = CreateModel();
+        var snapshot = Snapshot(KnownFact()) with
+        {
+            Identity = new("steel", "definition-3", "steel-room-temperature", "profile-2",
+                "development", "0.1.0")
+        };
+
+        var result = StructuralMaterialEvidenceValidator.Validate(model, Evidence(model, snapshot));
+
+        Assert.Contains(result.Issues,
+            issue => issue.Code == "structure.material-evidence.identity.invalid");
     }
 
     [Fact]
