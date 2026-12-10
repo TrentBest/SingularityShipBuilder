@@ -17,7 +17,7 @@ This page reports verified source scope, not aspirational feature completion.
 - Revisioned marine hull principal dimensions (arrangement, hull count, length, beam and optional draft) with basic input consistency checks and length-to-beam ratio.
 - Revisioned structural topology associated with an exact vessel design revision: coordinate-framed nodes, members, panels and explicit section/material reference identifiers.
 - Explicit nodal load-case inputs with force in newtons, moment in newton-metres, coordinate-frame identifiers and evidence provenance.
-- Structural input validation for duplicate identities, topology references, panel boundaries/thickness, load targets, frames and imported-load provenance.
+- Structural input validation for duplicate identities, topology references, distinct and geometrically non-zero member endpoints, panel boundaries/thickness, load targets, frames and imported-load provenance.
 - Revisioned structural section-property input records for cross-sectional area, two second moments of area and torsional constant, with evidence origin and source-reference validation.
 - Revisioned Physics material-profile evidence snapshots pinned to exact vessel-design and structural-model revisions, preserving material/profile versions, exact Physics source commit SHA, condition-qualified property bounds, units, uncertainty, explicit availability states, evidence classes and source/license provenance; validation covers reference coverage, profile identity, duplicate facts and fact consistency.
 - Revisioned interior arrangement inputs tied to an exact vessel-design revision: deck coordinate spaces/elevations, compartment floor boundaries and clear heights, and dimensioned access openings with compartment/exterior endpoints.
