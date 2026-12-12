@@ -14,6 +14,7 @@ public sealed record StructuralAnalysisInputManifest(
     int BoundaryConditionRevision,
     int LoadCombinationRevision,
     int MemberEndReleaseRevision,
+    int CoordinateFrameSetRevision,
     int Revision)
 {
     public static StructuralAnalysisInputManifest Create(
@@ -23,7 +24,8 @@ public sealed record StructuralAnalysisInputManifest(
         StructuralMaterialEvidenceSet materials,
         StructuralBoundaryConditionSet boundaryConditions,
         StructuralLoadCombinationSet loadCombinations,
-        StructuralMemberEndReleaseSet memberEndReleases)
+        StructuralMemberEndReleaseSet memberEndReleases,
+        StructuralCoordinateFrameSet coordinateFrames)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(sections);
@@ -31,9 +33,10 @@ public sealed record StructuralAnalysisInputManifest(
         ArgumentNullException.ThrowIfNull(boundaryConditions);
         ArgumentNullException.ThrowIfNull(loadCombinations);
         ArgumentNullException.ThrowIfNull(memberEndReleases);
+        ArgumentNullException.ThrowIfNull(coordinateFrames);
         return new(analysisId, model.VesselDesignId, model.VesselDesignRevision, model.Revision,
             sections.Revision, materials.Revision, boundaryConditions.Revision, loadCombinations.Revision,
-            memberEndReleases.Revision, 1);
+            memberEndReleases.Revision, coordinateFrames.Revision, 1);
     }
 
     public StructuralAnalysisInputManifest Revise() => this with { Revision = checked(Revision + 1) };
@@ -59,7 +62,8 @@ public static class StructuralAnalysisInputValidator
         StructuralMaterialEvidenceSet materials,
         StructuralBoundaryConditionSet boundaryConditions,
         StructuralLoadCombinationSet loadCombinations,
-        StructuralMemberEndReleaseSet memberEndReleases)
+        StructuralMemberEndReleaseSet memberEndReleases,
+        StructuralCoordinateFrameSet coordinateFrames)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(model);
@@ -68,6 +72,7 @@ public static class StructuralAnalysisInputValidator
         ArgumentNullException.ThrowIfNull(boundaryConditions);
         ArgumentNullException.ThrowIfNull(loadCombinations);
         ArgumentNullException.ThrowIfNull(memberEndReleases);
+        ArgumentNullException.ThrowIfNull(coordinateFrames);
 
         var issues = new List<StructuralAnalysisInputIssue>();
         if (string.IsNullOrWhiteSpace(manifest.AnalysisId) || manifest.Revision <= 0)
@@ -82,9 +87,10 @@ public static class StructuralAnalysisInputValidator
             manifest.MaterialEvidenceRevision != materials.Revision ||
             manifest.BoundaryConditionRevision != boundaryConditions.Revision ||
             manifest.LoadCombinationRevision != loadCombinations.Revision ||
-            manifest.MemberEndReleaseRevision != memberEndReleases.Revision)
+            manifest.MemberEndReleaseRevision != memberEndReleases.Revision ||
+            manifest.CoordinateFrameSetRevision != coordinateFrames.Revision)
             issues.Add(new("structure.analysis-input.dependency.pin.mismatch",
-                "Analysis manifest does not identify the supplied section, material, boundary-condition, load-combination and member-end release revisions."));
+                "Analysis manifest does not identify the supplied section, material, boundary-condition, load-combination, member-end release and coordinate-frame revisions."));
 
         if (boundaryConditions.Constraints is null || boundaryConditions.Constraints.Count == 0)
             issues.Add(new("structure.analysis-input.boundary-conditions.empty",
@@ -104,6 +110,8 @@ public static class StructuralAnalysisInputValidator
         foreach (var issue in StructuralLoadCombinationValidator.Validate(model, loadCombinations).Issues)
             issues.Add(new(issue.Code, issue.Message));
         foreach (var issue in StructuralMemberEndReleaseValidator.Validate(model, memberEndReleases).Issues)
+            issues.Add(new(issue.Code, issue.Message));
+        foreach (var issue in StructuralCoordinateFrameValidator.Validate(model, coordinateFrames).Issues)
             issues.Add(new(issue.Code, issue.Message));
 
         return new(issues);
