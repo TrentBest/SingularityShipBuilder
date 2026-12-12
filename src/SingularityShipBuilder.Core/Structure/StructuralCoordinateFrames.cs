@@ -121,19 +121,13 @@ public static class StructuralCoordinateFrameValidator
             }
 
             var transform = frame.LocalToParent;
-            if (!Finite(transform))
-                issues.Add(new("structure.frames.transform.nonfinite",
-                    $"Coordinate frame '{frame.Id}' transform components must be finite."));
-            else
-            {
-                var norm = transform.RotationX * transform.RotationX +
-                           transform.RotationY * transform.RotationY +
-                           transform.RotationZ * transform.RotationZ +
-                           transform.RotationW * transform.RotationW;
-                if (Math.Abs(norm - 1m) > Tolerance)
-                    issues.Add(new("structure.frames.rotation.not-unit",
-                        $"Coordinate frame '{frame.Id}' rotation quaternion must be normalized."));
-            }
+            var norm = transform.RotationX * transform.RotationX +
+                       transform.RotationY * transform.RotationY +
+                       transform.RotationZ * transform.RotationZ +
+                       transform.RotationW * transform.RotationW;
+            if (Math.Abs(norm - 1m) > Tolerance)
+                issues.Add(new("structure.frames.rotation.not-unit",
+                    $"Coordinate frame '{frame.Id}' rotation quaternion must be normalized."));
 
             if (frame.Id == frameSet.RootFrameId)
             {
@@ -189,14 +183,6 @@ public static class StructuralCoordinateFrameValidator
         return new(issues);
     }
 
-    private static bool Finite(StructuralFrameTransform value) =>
-        decimal.Abs(value.TranslationXMetres) <= decimal.MaxValue &&
-        decimal.Abs(value.TranslationYMetres) <= decimal.MaxValue &&
-        decimal.Abs(value.TranslationZMetres) <= decimal.MaxValue &&
-        decimal.Abs(value.RotationX) <= decimal.MaxValue &&
-        decimal.Abs(value.RotationY) <= decimal.MaxValue &&
-        decimal.Abs(value.RotationZ) <= decimal.MaxValue &&
-        decimal.Abs(value.RotationW) <= decimal.MaxValue;
 
     private static bool IsIdentity(StructuralFrameTransform value) =>
         value.TranslationXMetres == 0m && value.TranslationYMetres == 0m &&
