@@ -82,7 +82,7 @@ public sealed class StructuralAnalysisInputTests
     {
         var input = CreateInputs();
         var manifest = StructuralAnalysisInputManifest.Create("study:baseline",
-            input.Model, input.Sections, input.Materials, input.Supports, input.Combinations, input.Releases)
+            input.Model, input.Sections, input.Materials, input.Supports, input.Combinations, input.Releases, input.Frames)
             with { SectionCatalogueRevision = 7 };
 
         var result = StructuralAnalysisInputValidator.Validate(manifest, input.Model,
@@ -129,7 +129,7 @@ public sealed class StructuralAnalysisInputTests
     {
         var input = CreateInputs();
         var manifest = StructuralAnalysisInputManifest.Create("study:baseline",
-            input.Model, input.Sections, input.Materials, input.Supports, input.Combinations, input.Releases)
+            input.Model, input.Sections, input.Materials, input.Supports, input.Combinations, input.Releases, input.Frames)
             with { MemberEndReleaseRevision = 9 };
 
         var result = StructuralAnalysisInputValidator.Validate(manifest, input.Model,
