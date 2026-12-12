@@ -98,10 +98,10 @@ public sealed class StructuralAnalysisInputTests
         var supports = StructuralBoundaryConditionSet.Create(input.Model);
         var combinations = StructuralLoadCombinationSet.Create(input.Model);
         var manifest = StructuralAnalysisInputManifest.Create("study:incomplete",
-            input.Model, input.Sections, input.Materials, supports, combinations, input.Releases);
+            input.Model, input.Sections, input.Materials, supports, combinations, input.Releases, input.Frames);
 
         var result = StructuralAnalysisInputValidator.Validate(manifest, input.Model,
-            input.Sections, input.Materials, supports, combinations, input.Releases);
+            input.Sections, input.Materials, supports, combinations, input.Releases, input.Frames);
 
         Assert.Contains(result.Issues, x => x.Code == "structure.analysis-input.boundary-conditions.empty");
         Assert.Contains(result.Issues, x => x.Code == "structure.analysis-input.load-combinations.empty");
