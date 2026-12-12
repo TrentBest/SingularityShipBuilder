@@ -150,7 +150,8 @@ public static class StructuralCoordinateFrameValidator
                     $"Coordinate frame '{frame.Id}' references an unresolved parent frame."));
         }
 
-        if (byId.TryGetValue(frameSet.RootFrameId, out rootDefinitions) &&
+        if (!string.IsNullOrWhiteSpace(frameSet.RootFrameId) &&
+            byId.TryGetValue(frameSet.RootFrameId, out rootDefinitions) &&
             rootDefinitions.Length == 1)
         {
             foreach (var frame in validFrames.Where(frame => !string.IsNullOrWhiteSpace(frame.Id)))
