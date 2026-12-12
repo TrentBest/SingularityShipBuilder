@@ -11,7 +11,7 @@ public sealed class StructuralAnalysisInputTests
 
     private static (StructuralModel Model, StructuralSectionCatalogue Sections,
         StructuralMaterialEvidenceSet Materials, StructuralBoundaryConditionSet Supports,
-        StructuralLoadCombinationSet Combinations) CreateInputs()
+        StructuralLoadCombinationSet Combinations, StructuralMemberEndReleaseSet Releases) CreateInputs()
     {
         var model = StructuralModel.Create(DesignId, 5,
             [
@@ -57,7 +57,9 @@ public sealed class StructuralAnalysisInputTests
         [
             new("dead-only", "Dead load only", [new("dead", 1m)])
         ]);
-        return (model, sections, materials, supports, combinations);
+        var releases = StructuralMemberEndReleaseSet.Create(model,
+        [new("keel", StructuralMemberEnd.Start, [StructuralDegreeOfFreedom.RotationX])]);
+        return (model, sections, materials, supports, combinations, releases);
     }
 
     [Fact]
@@ -65,10 +67,10 @@ public sealed class StructuralAnalysisInputTests
     {
         var input = CreateInputs();
         var manifest = StructuralAnalysisInputManifest.Create("study:baseline",
-            input.Model, input.Sections, input.Materials, input.Supports, input.Combinations);
+            input.Model, input.Sections, input.Materials, input.Supports, input.Combinations, input.Releases);
 
         var result = StructuralAnalysisInputValidator.Validate(manifest, input.Model,
-            input.Sections, input.Materials, input.Supports, input.Combinations);
+            input.Sections, input.Materials, input.Supports, input.Combinations, input.Releases);
 
         Assert.True(result.IsValid);
     }
@@ -94,10 +96,10 @@ public sealed class StructuralAnalysisInputTests
         var supports = StructuralBoundaryConditionSet.Create(input.Model);
         var combinations = StructuralLoadCombinationSet.Create(input.Model);
         var manifest = StructuralAnalysisInputManifest.Create("study:incomplete",
-            input.Model, input.Sections, input.Materials, supports, combinations);
+            input.Model, input.Sections, input.Materials, supports, combinations, input.Releases);
 
         var result = StructuralAnalysisInputValidator.Validate(manifest, input.Model,
-            input.Sections, input.Materials, supports, combinations);
+            input.Sections, input.Materials, supports, combinations, input.Releases);
 
         Assert.Contains(result.Issues, x => x.Code == "structure.analysis-input.boundary-conditions.empty");
         Assert.Contains(result.Issues, x => x.Code == "structure.analysis-input.load-combinations.empty");
@@ -112,12 +114,43 @@ public sealed class StructuralAnalysisInputTests
             Sections = [input.Sections.Sections[0] with { CrossSectionalAreaSquareMeters = 0m }]
         };
         var manifest = StructuralAnalysisInputManifest.Create("study:invalid",
-            input.Model, sections, input.Materials, input.Supports, input.Combinations);
+            input.Model, sections, input.Materials, input.Supports, input.Combinations, input.Releases);
 
         var result = StructuralAnalysisInputValidator.Validate(manifest, input.Model,
-            sections, input.Materials, input.Supports, input.Combinations);
+            sections, input.Materials, input.Supports, input.Combinations, input.Releases);
 
         Assert.Contains(result.Issues, x => x.Code == "structure.section.area.invalid");
+    }
+
+    [Fact]
+    public void StaleMemberEndReleaseRevisionIsRejected()
+    {
+        var input = CreateInputs();
+        var manifest = StructuralAnalysisInputManifest.Create("study:baseline",
+            input.Model, input.Sections, input.Materials, input.Supports, input.Combinations, input.Releases)
+            with { MemberEndReleaseRevision = 9 };
+
+        var result = StructuralAnalysisInputValidator.Validate(manifest, input.Model,
+            input.Sections, input.Materials, input.Supports, input.Combinations, input.Releases);
+
+        Assert.Contains(result.Issues, x => x.Code == "structure.analysis-input.dependency.pin.mismatch");
+    }
+
+    [Fact]
+    public void NestedInvalidMemberEndReleaseInputsArePropagated()
+    {
+        var input = CreateInputs();
+        var releases = input.Releases with
+        {
+            Releases = [input.Releases.Releases[0] with { MemberId = "missing" }]
+        };
+        var manifest = StructuralAnalysisInputManifest.Create("study:invalid",
+            input.Model, input.Sections, input.Materials, input.Supports, input.Combinations, releases);
+
+        var result = StructuralAnalysisInputValidator.Validate(manifest, input.Model,
+            input.Sections, input.Materials, input.Supports, input.Combinations, releases);
+
+        Assert.Contains(result.Issues, x => x.Code == "structure.member-release.member.missing");
     }
 
     [Fact]
