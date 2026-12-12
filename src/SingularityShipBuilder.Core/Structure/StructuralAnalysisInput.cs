@@ -13,6 +13,7 @@ public sealed record StructuralAnalysisInputManifest(
     int MaterialEvidenceRevision,
     int BoundaryConditionRevision,
     int LoadCombinationRevision,
+    int MemberEndReleaseRevision,
     int Revision)
 {
     public static StructuralAnalysisInputManifest Create(
@@ -21,15 +22,18 @@ public sealed record StructuralAnalysisInputManifest(
         StructuralSectionCatalogue sections,
         StructuralMaterialEvidenceSet materials,
         StructuralBoundaryConditionSet boundaryConditions,
-        StructuralLoadCombinationSet loadCombinations)
+        StructuralLoadCombinationSet loadCombinations,
+        StructuralMemberEndReleaseSet memberEndReleases)
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(sections);
         ArgumentNullException.ThrowIfNull(materials);
         ArgumentNullException.ThrowIfNull(boundaryConditions);
         ArgumentNullException.ThrowIfNull(loadCombinations);
+        ArgumentNullException.ThrowIfNull(memberEndReleases);
         return new(analysisId, model.VesselDesignId, model.VesselDesignRevision, model.Revision,
-            sections.Revision, materials.Revision, boundaryConditions.Revision, loadCombinations.Revision, 1);
+            sections.Revision, materials.Revision, boundaryConditions.Revision, loadCombinations.Revision,
+            memberEndReleases.Revision, 1);
     }
 
     public StructuralAnalysisInputManifest Revise() => this with { Revision = checked(Revision + 1) };
@@ -54,7 +58,8 @@ public static class StructuralAnalysisInputValidator
         StructuralSectionCatalogue sections,
         StructuralMaterialEvidenceSet materials,
         StructuralBoundaryConditionSet boundaryConditions,
-        StructuralLoadCombinationSet loadCombinations)
+        StructuralLoadCombinationSet loadCombinations,
+        StructuralMemberEndReleaseSet memberEndReleases)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(model);
@@ -62,6 +67,7 @@ public static class StructuralAnalysisInputValidator
         ArgumentNullException.ThrowIfNull(materials);
         ArgumentNullException.ThrowIfNull(boundaryConditions);
         ArgumentNullException.ThrowIfNull(loadCombinations);
+        ArgumentNullException.ThrowIfNull(memberEndReleases);
 
         var issues = new List<StructuralAnalysisInputIssue>();
         if (string.IsNullOrWhiteSpace(manifest.AnalysisId) || manifest.Revision <= 0)
@@ -75,9 +81,10 @@ public static class StructuralAnalysisInputValidator
         if (manifest.SectionCatalogueRevision != sections.Revision ||
             manifest.MaterialEvidenceRevision != materials.Revision ||
             manifest.BoundaryConditionRevision != boundaryConditions.Revision ||
-            manifest.LoadCombinationRevision != loadCombinations.Revision)
+            manifest.LoadCombinationRevision != loadCombinations.Revision ||
+            manifest.MemberEndReleaseRevision != memberEndReleases.Revision)
             issues.Add(new("structure.analysis-input.dependency.pin.mismatch",
-                "Analysis manifest does not identify the supplied section, material, boundary-condition and load-combination revisions."));
+                "Analysis manifest does not identify the supplied section, material, boundary-condition, load-combination and member-end release revisions."));
 
         if (boundaryConditions.Constraints is null || boundaryConditions.Constraints.Count == 0)
             issues.Add(new("structure.analysis-input.boundary-conditions.empty",
@@ -95,6 +102,8 @@ public static class StructuralAnalysisInputValidator
         foreach (var issue in StructuralBoundaryConditionValidator.Validate(model, boundaryConditions).Issues)
             issues.Add(new(issue.Code, issue.Message));
         foreach (var issue in StructuralLoadCombinationValidator.Validate(model, loadCombinations).Issues)
+            issues.Add(new(issue.Code, issue.Message));
+        foreach (var issue in StructuralMemberEndReleaseValidator.Validate(model, memberEndReleases).Issues)
             issues.Add(new(issue.Code, issue.Message));
 
         return new(issues);
