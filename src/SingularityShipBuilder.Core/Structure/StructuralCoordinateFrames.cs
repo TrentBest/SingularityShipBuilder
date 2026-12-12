@@ -121,13 +121,22 @@ public static class StructuralCoordinateFrameValidator
             }
 
             var transform = frame.LocalToParent;
-            var norm = transform.RotationX * transform.RotationX +
-                       transform.RotationY * transform.RotationY +
-                       transform.RotationZ * transform.RotationZ +
-                       transform.RotationW * transform.RotationW;
-            if (Math.Abs(norm - 1m) > Tolerance)
+            if (OutsideUnitRange(transform.RotationX) ||
+                OutsideUnitRange(transform.RotationY) ||
+                OutsideUnitRange(transform.RotationZ) ||
+                OutsideUnitRange(transform.RotationW))
                 issues.Add(new("structure.frames.rotation.not-unit",
                     $"Coordinate frame '{frame.Id}' rotation quaternion must be normalized."));
+            else
+            {
+                var norm = transform.RotationX * transform.RotationX +
+                           transform.RotationY * transform.RotationY +
+                           transform.RotationZ * transform.RotationZ +
+                           transform.RotationW * transform.RotationW;
+                if (Math.Abs(norm - 1m) > Tolerance)
+                    issues.Add(new("structure.frames.rotation.not-unit",
+                        $"Coordinate frame '{frame.Id}' rotation quaternion must be normalized."));
+            }
 
             if (frame.Id == frameSet.RootFrameId)
             {
@@ -183,6 +192,8 @@ public static class StructuralCoordinateFrameValidator
         return new(issues);
     }
 
+
+    private static bool OutsideUnitRange(decimal value) => value > 1m || value < -1m;
 
     private static bool IsIdentity(StructuralFrameTransform value) =>
         value.TranslationXMetres == 0m && value.TranslationYMetres == 0m &&
