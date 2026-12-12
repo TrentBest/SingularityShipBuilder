@@ -80,11 +80,11 @@ public sealed class StructuralAnalysisInputTests
     {
         var input = CreateInputs();
         var manifest = StructuralAnalysisInputManifest.Create("study:baseline",
-            input.Model, input.Sections, input.Materials, input.Supports, input.Combinations)
+            input.Model, input.Sections, input.Materials, input.Supports, input.Combinations, input.Releases)
             with { SectionCatalogueRevision = 7 };
 
         var result = StructuralAnalysisInputValidator.Validate(manifest, input.Model,
-            input.Sections, input.Materials, input.Supports, input.Combinations);
+            input.Sections, input.Materials, input.Supports, input.Combinations, input.Releases);
 
         Assert.Contains(result.Issues, x => x.Code == "structure.analysis-input.dependency.pin.mismatch");
     }
@@ -158,7 +158,7 @@ public sealed class StructuralAnalysisInputTests
     {
         var input = CreateInputs();
         var original = StructuralAnalysisInputManifest.Create("study:baseline",
-            input.Model, input.Sections, input.Materials, input.Supports, input.Combinations);
+            input.Model, input.Sections, input.Materials, input.Supports, input.Combinations, input.Releases);
         var revised = original.Revise();
 
         Assert.Equal(1, original.Revision);
