@@ -72,7 +72,7 @@ public static class StructuralCoordinateFrameResolver
         }
 
         var accumulated = Identity();
-        for (var index = 0; index < chain.Count; index++)
+        for (var index = chain.Count - 1; index >= 0; index--)
             accumulated = Compose(accumulated, chain[index].LocalToParent);
 
         resolved = accumulated;
