@@ -22,10 +22,10 @@ public sealed class StructuralCoordinateFrameResolverTests
             frames, new("instrument", 1m, 0m, 0m), out var point);
 
         Assert.True(success);
-        Assert.NotNull(point);
-        Assert.Equal(10m, point.XMetres, 5);
-        Assert.Equal(3m, point.YMetres, 5);
-        Assert.Equal(0m, point.ZMetres, 5);
+        var actual = Assert.IsType<StructuralRootPoint>(point);
+        Assert.Equal(10m, decimal.Round(actual.XMetres, 5));
+        Assert.Equal(3m, decimal.Round(actual.YMetres, 5));
+        Assert.Equal(0m, decimal.Round(actual.ZMetres, 5));
     }
 
     [Fact]
