@@ -27,7 +27,7 @@ The core now contains revision-pinned input contracts for:
 These are validated authoring inputs only. The boundary-condition contract does not yet represent elastic support stiffness, contact, joint behavior or solver matrix constraints. The load-combination contract does not prescribe a classification standard, generate distributed/pressure/thermal/inertial loads, or calculate response. Neither contract proves that a model is stable, sufficiently restrained or structurally adequate.
 
 Before a structural solve can be meaningful, the model needs:
-1. Explicit coordinate-frame transforms and units.
+1. Explicit coordinate-frame transforms and units. A pure frame-chain resolver and point-to-root conversion now exist; applying those conversions consistently to members, panels, nodal loads and boundary conditions remains an open gate.
 2. Member section resolution, local axes and orientation.
 3. Connection semantics (rigid, pinned, semi-rigid, bonded, contact, etc.) with degrees of freedom and constraints defined rather than inferred from coincident points.
 4. Boundary conditions and support models.
