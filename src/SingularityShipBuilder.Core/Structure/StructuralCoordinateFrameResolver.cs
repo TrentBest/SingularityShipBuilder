@@ -18,7 +18,10 @@ public sealed record StructuralRootPoint(decimal XMetres, decimal YMetres, decim
 
 /// <summary>
 /// Resolves authored local-to-parent frame definitions into the vessel-root frame
-/// and converts points between those frames. This does not alter the source model.
+/// and converts points between those frames. Call StructuralCoordinateFrameValidator
+/// against the associated StructuralModel before consuming results; this helper checks
+/// the requested chain but does not validate model revision pins or every unrelated frame.
+/// It does not alter the source model.
 /// </summary>
 public static class StructuralCoordinateFrameResolver
 {
