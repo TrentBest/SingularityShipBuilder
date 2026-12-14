@@ -79,3 +79,9 @@ The planner currently produces an estimate and blockers. It does not yet reserve
 ## Provenance
 
 Stable design identity and revision are carried into every construction plan. Future production orders and completed vessels must retain the exact design revision, component-definition revisions, resource lots, facility, and completion evidence used to create them.
+
+## Engineered assembly composition
+
+AssemblyDesign is a revisioned composition layer for vessels, orbital stations, facilities and megastructures. It contains stable module identities, a rooted parent/child hierarchy, module-local frame identifiers, typed module interfaces, explicit parent-child attachments and source references. It does not replace specialized vessel, hull, propulsion, interior or structural records. See [Engineered Assembly Design](ASSEMBLY_DESIGN.md).
+
+AssemblyDesignValidator checks identity/revision, module and interface uniqueness, root and parent resolution, hierarchy cycles/connectivity, interface ownership/frame consistency, attachment endpoint ownership and imported-source provenance. AssemblyDesignReadinessEvaluator separately reports modules without interfaces or parent attachments, candidate modules and imported sources without immutable commit pins. Readiness gaps are not silently filled. The model does not infer transforms, dimensions, geometry, joint stiffness, structural adequacy, resource quantities or buildability; it is not a construction order or completed world entity.
