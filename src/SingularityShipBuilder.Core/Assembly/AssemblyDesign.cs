@@ -142,6 +142,14 @@ public static class AssemblyDesignValidator
                     "Every module needs an id, name, kind, local frame identifier and valid status."));
         }
 
+        var duplicateFrames = design.Modules
+            .Where(module => module is not null && !string.IsNullOrWhiteSpace(module.CoordinateFrameId))
+            .GroupBy(module => module.CoordinateFrameId, StringComparer.Ordinal)
+            .Where(group => group.Count() > 1);
+        foreach (var duplicate in duplicateFrames)
+            issues.Add(new("assembly.module.frame.duplicate",
+                $"Module-local frame identifier '{duplicate.Key}' must be unique within the assembly."));
+
         if (string.IsNullOrWhiteSpace(design.RootModuleId) ||
             !modules.TryGetValue(design.RootModuleId, out var roots) || roots.Length != 1)
             issues.Add(new("assembly.root.unresolved",
@@ -248,11 +256,14 @@ public static class AssemblyDesignValidator
                 issues.Add(new("assembly.source.invalid",
                     "Source references need a repository, path and valid evidence classification."));
             else if (source.Evidence == AssemblyEvidence.Imported &&
-                     string.IsNullOrWhiteSpace(source.CommitSha))
-                issues.Add(new("assembly.source.commit.missing",
-                    $"Imported source '{source.Repository}/{source.Path}' must pin an immutable commit."));
+                     !IsImmutableCommitSha(source.CommitSha))
+                issues.Add(new("assembly.source.commit.invalid",
+                    $"Imported source '{source.Repository}/{source.Path}' must pin a 40- or 64-character hexadecimal commit SHA."));
         }
 
         return new(issues);
     }
+
+    private static bool IsImmutableCommitSha(string? value) =>
+        value is { Length: 40 or 64 } && value.All(Uri.IsHexDigit);
 }
