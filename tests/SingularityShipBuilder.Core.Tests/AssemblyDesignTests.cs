@@ -130,4 +130,52 @@ public sealed class AssemblyDesignTests
 
         Assert.Contains(result.Issues, issue => issue.Code == "assembly.attachment.provenance.missing");
     }
+    [Fact]
+    public void RejectsDuplicateModuleLocalFrameIdentifiers()
+    {
+        var design = ValidDesign() with
+        {
+            Modules = ValidDesign().Modules.Select(module =>
+                module with { CoordinateFrameId = "shared.frame" }).ToArray()
+        };
+
+        var result = AssemblyDesignValidator.Validate(design);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "assembly.module.frame.duplicate");
+    }
+
+    [Fact]
+    public void ReportsUnspecifiedAttachmentKindAsAnOpenDesignInput()
+    {
+        var design = ValidDesign() with
+        {
+            Attachments =
+            [
+                new("attachment.ring", "station.ring.interface", "ring.station.interface",
+                    AssemblyAttachmentKind.Unspecified, AssemblyEvidence.UserSpecified)
+            ]
+        };
+
+        var report = AssemblyDesignReadinessEvaluator.Evaluate(design);
+
+        Assert.Contains("attachment.ring", report.AttachmentsWithoutDefinedConnection);
+        Assert.True(report.HasUnresolvedDesignInputs);
+    }
+
+    [Fact]
+    public void RejectsNonImmutableImportedSourceRevision()
+    {
+        var design = ValidDesign() with
+        {
+            Sources =
+            [
+                new("TrentBest/raWWar", "data/starbase-01.json", "development", AssemblyEvidence.Imported)
+            ]
+        };
+
+        var result = AssemblyDesignValidator.Validate(design);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "assembly.source.commit.invalid");
+    }
+
 }
