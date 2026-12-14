@@ -27,9 +27,9 @@ These checks do not calculate geometry, infer dimensions, solve joints, prove st
 
 raWWar's data/starbase-01.json is a candidate world-instance manifest. It identifies the station and candidate module hierarchy, but its Visualize component IDs and procedural exterior blockout are presentation mappings, not engineering part identities or measured geometry.
 
-The first Ship Builder seed should import only stable candidate module identities and parent relationships. Each module receives a Ship Builder-owned engineering identity and a named local frame. Dimensions, frame placements, interface locations, structural topology, materials, masses, power loads, manufacturing quantities and processes remain unknown until authored or supported by source evidence. Attachments should be added only when an engineering interface is actually defined.
+Starbase01CandidateSeed now imports the 15 candidate module identities and parent relationships from raWWar development commit b31033b0b484c282bfd0f0dabaf113af71a39498. Each receives a Ship Builder engineering identity and a unique named local frame. The source pin is immutable and validator-checked. The seed deliberately imports no Visualize component IDs. Dimensions, frame placements, interface locations, structural topology, materials, masses, power loads, manufacturing quantities and processes remain unknown until authored or supported by engineering evidence. Interfaces and attachments remain empty until their semantics are actually defined; the readiness report exposes all 15 modules as lacking interfaces and all 14 child modules as lacking parent attachments.
 
-The current model is sufficient to validate the assembly hierarchy and expose missing connection/design inputs. It is not yet a complete Starbase 01 package: revision-pinned hull/interior/structural/propulsion references, explicit coordinate transforms, module geometry, system requirements and build lifecycle remain subsequent slices.
+The current seed validates the candidate assembly hierarchy and exposes missing connection/design inputs. It is not yet a complete Starbase 01 package: revision-pinned hull/interior/structural/propulsion references, explicit coordinate transforms, module geometry, system requirements and build lifecycle remain subsequent slices.
 
 ## Ownership and handoff
 
