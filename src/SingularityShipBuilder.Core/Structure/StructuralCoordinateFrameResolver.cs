@@ -16,6 +16,26 @@ public sealed record StructuralRootTransform(
 /// <summary>A point expressed in the vessel-root coordinate frame.</summary>
 public sealed record StructuralRootPoint(decimal XMetres, decimal YMetres, decimal ZMetres);
 
+/// <summary>A direction or free vector expressed in vessel-root axes; no translation is applied.</summary>
+public sealed record StructuralRootVector(decimal X, decimal Y, decimal Z);
+
+/// <summary>
+/// A nodal load with force and moment components expressed in vessel-root axes.
+/// The moment remains referenced to the same physical node; this conversion rotates
+/// components but does not shift the moment reference point.
+/// </summary>
+public sealed record StructuralRootLoad(
+    string NodeId,
+    string CoordinateFrameId,
+    decimal ForceXNewtons,
+    decimal ForceYNewtons,
+    decimal ForceZNewtons,
+    decimal MomentXNewtonMeters,
+    decimal MomentYNewtonMeters,
+    decimal MomentZNewtonMeters,
+    StructuralLoadEvidence Evidence,
+    string? EvidenceReference = null);
+
 /// <summary>
 /// Resolves authored local-to-parent frame definitions into the vessel-root frame
 /// and converts points between those frames. Call StructuralCoordinateFrameValidator
@@ -99,6 +119,54 @@ public static class StructuralCoordinateFrameResolver
             rotated.X + frame.TranslationXMetres,
             rotated.Y + frame.TranslationYMetres,
             rotated.Z + frame.TranslationZMetres);
+        return true;
+    }
+
+    /// <summary>
+    /// Rotates a free vector from its declared frame into vessel-root axes.
+    /// Translation is deliberately ignored because vectors are not points.
+    /// </summary>
+    public static bool TryTransformVectorToRoot(
+        StructuralCoordinateFrameSet frameSet,
+        string frameId,
+        decimal x,
+        decimal y,
+        decimal z,
+        out StructuralRootVector? transformed)
+    {
+        ArgumentNullException.ThrowIfNull(frameSet);
+        transformed = null;
+        if (!TryResolveToRoot(frameSet, frameId, out var frame) || frame is null)
+            return false;
+        var rotated = Rotate(frame, x, y, z);
+        transformed = new(rotated.X, rotated.Y, rotated.Z);
+        return true;
+    }
+
+    /// <summary>
+    /// Rotates a nodal force and moment into vessel-root axes. Because the load remains
+    /// applied at the same node, this does not introduce a moment-arm shift. Validate
+    /// the frame set against its StructuralModel before consuming this result.
+    /// </summary>
+    public static bool TryTransformLoadToRoot(
+        StructuralCoordinateFrameSet frameSet,
+        StructuralNodalLoad load,
+        out StructuralRootLoad? transformed)
+    {
+        ArgumentNullException.ThrowIfNull(frameSet);
+        ArgumentNullException.ThrowIfNull(load);
+        transformed = null;
+        if (!TryResolveToRoot(frameSet, load.CoordinateFrameId, out var frame) || frame is null)
+            return false;
+
+        var force = Rotate(frame, load.ForceXNewtons, load.ForceYNewtons, load.ForceZNewtons);
+        var moment = Rotate(frame, load.MomentXNewtonMeters, load.MomentYNewtonMeters,
+            load.MomentZNewtonMeters);
+        transformed = new StructuralRootLoad(
+            load.NodeId, frameSet.RootFrameId,
+            force.X, force.Y, force.Z,
+            moment.X, moment.Y, moment.Z,
+            load.Evidence, load.EvidenceReference);
         return true;
     }
 
