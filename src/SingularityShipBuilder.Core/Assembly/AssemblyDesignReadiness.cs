@@ -66,7 +66,7 @@ public static class AssemblyDesignReadinessEvaluator
         var unpinnedImportedSources = (design.Sources ?? [])
             .Where(source => source is not null &&
                 source.Evidence == AssemblyEvidence.Imported &&
-                string.IsNullOrWhiteSpace(source.CommitSha))
+                !IsImmutableCommitSha(source.CommitSha))
             .Select(source => $"{source.Repository}/{source.Path}")
             .OrderBy(path => path, StringComparer.Ordinal)
             .ToArray();
@@ -74,4 +74,7 @@ public static class AssemblyDesignReadinessEvaluator
         return new(modulesWithoutInterfaces, modulesWithoutParentAttachments,
             candidateModules, attachmentsWithoutDefinedConnection, unpinnedImportedSources);
     }
+
+    private static bool IsImmutableCommitSha(string? value) =>
+        value is { Length: 40 or 64 } && value.All(Uri.IsHexDigit);
 }
