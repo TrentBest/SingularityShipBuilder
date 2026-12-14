@@ -8,12 +8,14 @@ public sealed record AssemblyDesignReadinessReport(
     IReadOnlyList<string> ModulesWithoutInterfaces,
     IReadOnlyList<string> ModulesWithoutParentAttachments,
     IReadOnlyList<string> CandidateModules,
+    IReadOnlyList<string> AttachmentsWithoutDefinedConnection,
     IReadOnlyList<string> UnpinnedImportedSources)
 {
     public bool HasUnresolvedDesignInputs =>
         ModulesWithoutInterfaces.Count > 0 ||
         ModulesWithoutParentAttachments.Count > 0 ||
         CandidateModules.Count > 0 ||
+        AttachmentsWithoutDefinedConnection.Count > 0 ||
         UnpinnedImportedSources.Count > 0;
 }
 
@@ -54,6 +56,13 @@ public static class AssemblyDesignReadinessEvaluator
             .OrderBy(id => id, StringComparer.Ordinal)
             .ToArray();
 
+        var attachmentsWithoutDefinedConnection = attachments
+            .Where(attachment => attachment is not null &&
+                attachment.Kind == AssemblyAttachmentKind.Unspecified)
+            .Select(attachment => attachment.Id)
+            .OrderBy(id => id, StringComparer.Ordinal)
+            .ToArray();
+
         var unpinnedImportedSources = (design.Sources ?? [])
             .Where(source => source is not null &&
                 source.Evidence == AssemblyEvidence.Imported &&
@@ -63,6 +72,6 @@ public static class AssemblyDesignReadinessEvaluator
             .ToArray();
 
         return new(modulesWithoutInterfaces, modulesWithoutParentAttachments,
-            candidateModules, unpinnedImportedSources);
+            candidateModules, attachmentsWithoutDefinedConnection, unpinnedImportedSources);
     }
 }
