@@ -17,9 +17,9 @@ A module's ModuleKind is a domain classification, not a rendering component ID. 
 
 ## Validation and readiness
 
-AssemblyDesignValidator checks assembly identity and revision, unique module/interface/attachment IDs, one resolvable root, parent resolution, hierarchy cycles/connectivity, module-local interface frame ownership, attachment interface resolution, direct parent-child attachment ownership, and imported evidence references.
+AssemblyDesignValidator checks assembly identity and revision, unique module/interface/attachment IDs and module-local frame IDs, one resolvable root, parent resolution, hierarchy cycles/connectivity, module-local interface frame ownership, attachment interface resolution, direct parent-child attachment ownership, and imported evidence references.
 
-AssemblyDesignReadinessEvaluator reports gaps without filling them. A module without authored interfaces or a declared parent attachment is visible as incomplete. Candidate modules remain candidate. An imported source without an immutable commit is reported as unpinned by readiness and rejected by validation when classified as imported evidence.
+AssemblyDesignReadinessEvaluator reports gaps without filling them. A module without authored interfaces or a declared parent attachment is visible as incomplete. Candidate modules remain candidate. Attachments with an unspecified connection kind remain visible as open inputs. An imported source without a valid 40- or 64-character hexadecimal commit SHA is reported as unpinned by readiness and rejected by validation when classified as imported evidence.
 
 These checks do not calculate geometry, infer dimensions, solve joints, prove structural adequacy, calculate material quantities, establish pressure integrity, or declare an assembly buildable. The model is a revisioned design composition, not a build order, construction project, or completed persistent world entity.
 
