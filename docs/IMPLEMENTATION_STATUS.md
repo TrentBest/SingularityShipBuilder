@@ -8,6 +8,7 @@ This page reports verified source scope, not aspirational feature completion.
 - Stable ship-design identity and revisioning.
 - Revisioned generic assembly composition for vessels, orbital stations, facilities and megastructures: stable module IDs, rooted parent/child hierarchy, module-local frame identifiers, typed interfaces, explicit parent-child attachments and source provenance.
 - Assembly validation for unique identities, hierarchy connectivity/cycles, unique module-local frames, interface ownership/frame consistency, attachment endpoint ownership and imported evidence references. A separate readiness report exposes modules without interfaces/attachments, candidate modules, unspecified connection kinds and imported sources lacking immutable commit pins.
+- Source-pinned Starbase 01 candidate assembly seed from raWWar development commit `b31033b0b484c282bfd0f0dabaf113af71a39498`, preserving 15 candidate module identities and their parent hierarchy. It deliberately imports no Visualize component IDs, transforms, dimensions or unprovided engineering properties.
 - Installed components and engineering specifications with named units.
 - Component slots, required-slot checks, duplicate occupancy checks and compatible-slot checks.
 - Derived mass, electrical demand/generation, net power, thrust and declared component capabilities.
@@ -51,7 +52,7 @@ This page reports verified source scope, not aspirational feature completion.
 - The interactive design-room UI, shipyard manifestation and inhabitable multi-view walkthrough. The spatial concept is documented in [Orbital Shipyard Design Room](DESIGN_ROOM_EXPERIENCE.md); it is not yet implemented.
 - Showcase experience and GitHub Pages deployment.
 
-- A complete provenance-backed vessel or station package/manifest that binds assembly modules to exact hull, ship-design, interior, structural, propulsion and subsystem revisions is not yet implemented. Starbase 01 has a reusable assembly model foundation, but no source-pinned instance seed, module transforms, engineering interfaces, or linked discipline package yet. BLACKOUT PROTOCOL's player/hostile vessel pair remains a domain-integration gap; see [BLACKOUT PROTOCOL design gap](BLACKOUT_PROTOCOL_DESIGN_GAP.md).
+- A complete provenance-backed vessel or station package/manifest that binds assembly modules to exact hull, ship-design, interior, structural, propulsion and subsystem revisions is not yet implemented. Starbase 01 now has a source-pinned candidate identity seed, but no module transforms, engineering interfaces/attachments, linked hull/interior/structural/propulsion package, system requirements, or construction lifecycle yet. BLACKOUT PROTOCOL's player/hostile vessel pair remains a domain-integration gap; see [BLACKOUT PROTOCOL design gap](BLACKOUT_PROTOCOL_DESIGN_GAP.md).
 
 ## Verification
 
