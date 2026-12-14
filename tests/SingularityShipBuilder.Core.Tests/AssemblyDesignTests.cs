@@ -177,6 +177,8 @@ public sealed class AssemblyDesignTests
         var result = AssemblyDesignValidator.Validate(design);
 
         Assert.Contains(result.Issues, issue => issue.Code == "assembly.source.commit.invalid");
+        Assert.Contains("TrentBest/raWWar/data/starbase-01.json",
+            AssemblyDesignReadinessEvaluator.Evaluate(design).UnpinnedImportedSources);
     }
 
 }
