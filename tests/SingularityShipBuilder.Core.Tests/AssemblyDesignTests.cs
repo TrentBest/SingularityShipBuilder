@@ -1,0 +1,133 @@
+using SingularityShipBuilder.Core.Assembly;
+
+namespace SingularityShipBuilder.Core.Tests;
+
+public sealed class AssemblyDesignTests
+{
+    private static AssemblyDesign ValidDesign() =>
+        AssemblyDesign.Create(
+            "Test station",
+            AssemblyDesignKind.OrbitalStation,
+            "station",
+            [
+                new("station", "Station", "orbital-installation", null, "station.root",
+                    AssemblyModuleStatus.Defined),
+                new("ring", "Habitat ring", "habitat-ring", "station", "ring.local",
+                    AssemblyModuleStatus.Defined)
+            ],
+            [
+                new("station.ring.interface", "station", "module-mount", "structural-mount", "station.root"),
+                new("ring.station.interface", "ring", "root-mount", "structural-mount", "ring.local")
+            ],
+            [
+                new("attachment.ring", "station.ring.interface", "ring.station.interface",
+                    AssemblyAttachmentKind.Rigid, AssemblyEvidence.UserSpecified)
+            ]);
+
+    [Fact]
+    public void ValidatesARevisionedAssemblyWithExplicitModuleAttachment()
+    {
+        var result = AssemblyDesignValidator.Validate(ValidDesign());
+
+        Assert.True(result.IsValid);
+        Assert.Empty(result.Issues);
+    }
+
+    [Fact]
+    public void RejectsUnresolvedModuleParent()
+    {
+        var design = ValidDesign() with
+        {
+            Modules =
+            [
+                new("station", "Station", "orbital-installation", null, "station.root"),
+                new("ring", "Ring", "habitat-ring", "missing-parent", "ring.local")
+            ]
+        };
+
+        var result = AssemblyDesignValidator.Validate(design);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "assembly.module.parent.unresolved");
+    }
+
+    [Fact]
+    public void RejectsModuleHierarchyCycles()
+    {
+        var design = ValidDesign() with
+        {
+            Modules =
+            [
+                new("station", "Station", "orbital-installation", null, "station.root"),
+                new("ring", "Ring", "habitat-ring", "spoke", "ring.local"),
+                new("spoke", "Spoke", "habitat-spoke", "ring", "spoke.local")
+            ]
+        };
+
+        var result = AssemblyDesignValidator.Validate(design);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "assembly.module.hierarchy.cycle");
+    }
+
+    [Fact]
+    public void RejectsAttachmentBetweenNonParentAndChildModules()
+    {
+        var design = ValidDesign() with
+        {
+            Modules = ValidDesign().Modules.Concat(
+                [new AssemblyModule("dock", "Dock", "docking-berth", "station", "dock.local")]).ToArray(),
+            Interfaces = ValidDesign().Interfaces.Concat(
+                [new AssemblyInterface("dock.interface", "dock", "root-mount", "structural-mount", "dock.local")]).ToArray(),
+            Attachments =
+            [
+                new("attachment.invalid", "station.ring.interface", "dock.interface",
+                    AssemblyAttachmentKind.Rigid, AssemblyEvidence.UserSpecified)
+            ]
+        };
+
+        var result = AssemblyDesignValidator.Validate(design);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "assembly.attachment.hierarchy.mismatch");
+    }
+
+    [Fact]
+    public void ReadinessReportsMissingInterfacesAndAttachmentsWithoutInventingThem()
+    {
+        var design = AssemblyDesign.Create(
+            "Candidate station",
+            AssemblyDesignKind.OrbitalStation,
+            "station",
+            [
+                new("station", "Station", "orbital-installation", null, "station.root"),
+                new("ring", "Ring", "habitat-ring", "station", "ring.local")
+            ],
+            sources:
+            [
+                new("TrentBest/raWWar", "data/starbase-01.json", null, AssemblyEvidence.Imported)
+            ]);
+
+        var report = AssemblyDesignReadinessEvaluator.Evaluate(design);
+
+        Assert.Contains("ring", report.ModulesWithoutInterfaces);
+        Assert.Contains("ring", report.ModulesWithoutParentAttachments);
+        Assert.Contains("ring", report.CandidateModules);
+        Assert.Contains("TrentBest/raWWar/data/starbase-01.json", report.UnpinnedImportedSources);
+        Assert.True(report.HasUnresolvedDesignInputs);
+    }
+
+    [Fact]
+    public void RejectsImportedAttachmentsWithoutEvidenceReference()
+    {
+        var design = ValidDesign() with
+        {
+            Attachments =
+            [
+                new("attachment.ring", "station.ring.interface", "ring.station.interface",
+                    AssemblyAttachmentKind.Rigid, AssemblyEvidence.Imported)
+            ]
+        };
+
+        var result = AssemblyDesignValidator.Validate(design);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "assembly.attachment.provenance.missing");
+    }
+}
