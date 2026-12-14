@@ -1,4 +1,5 @@
 using SingularityShipBuilder.Core.Assembly;
+using Xunit;
 
 namespace SingularityShipBuilder.Core.Tests;
 
