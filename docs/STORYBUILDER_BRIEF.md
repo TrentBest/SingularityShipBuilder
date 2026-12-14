@@ -91,3 +91,13 @@ Use the Workshop's Renderer/Visualize stack and semantic GUI contracts; do not b
 ## Coordination contract
 
 StoryBuilder coordinates narrative canon, continuity and the shared visitor journey. It does not implement vessel engineering or become a second source of design data. Ship Builder supplies source-linked domain records and evidence. Pages remain inactive until the owner explicitly activates public deployment.
+
+## Starbase 01 design-room narrative
+
+Starbase 01 is the first concrete orbital-assembly study. The visitor journey should begin with a distant orbital survey, then enter the Ship Builder engineering room where the candidate assembly hierarchy is inspectable. The central spatial projection may show the authored Visualize blockout, but its labels must distinguish presentation geometry from engineering records.
+
+The engineering console should expose the actual assembly tree (service spine, habitat ring, four docking berths, hangar, industrial modules, solar wings, communications and navigation systems), module status, declared interfaces/attachments, source revision and unresolved inputs. Selecting a module should open its engineering evidence and readiness gaps; it must not invent dimensions, placements, material properties, power values, structural connections or manufacturing quantities.
+
+The visitor can then inspect the buildability boundary: a design composition is not a build plan, an in-progress project or a completed persistent station. Only a later accepted engineering package and build lifecycle may hand off to raWWar's persistent world instance. This gives StoryBuilder a real dramatic arc—survey, inspect, resolve missing engineering, plan, construct, commission—without narrating future stages as already implemented.
+
+StoryBuilder owns the pacing, voice, transitions and shared Workshop continuity. Ship Builder supplies the assembly/readiness data. Visualize renders the read-only spatial projection. raWWar owns the eventual persistent station and construction gameplay. Keep the current scene clearly marked candidate until its canon status is changed by raWWar.
