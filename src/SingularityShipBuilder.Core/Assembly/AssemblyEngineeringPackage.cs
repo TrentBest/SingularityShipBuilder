@@ -140,7 +140,7 @@ public static class AssemblyEngineeringPackageValidator
         {
             if (!Enum.IsDefined(pin.Discipline) ||
                 string.IsNullOrWhiteSpace(pin.RecordId) || pin.Revision <= 0 ||
-                (pin.ModuleId is not null && !assembly.Modules.Any(module => module.Id == pin.ModuleId)) ||
+                (pin.ModuleId is not null && !(assembly.Modules ?? []).Any(module => module is not null && module.Id == pin.ModuleId)) ||
                 string.IsNullOrWhiteSpace(pin.SourceRepository) ||
                 string.IsNullOrWhiteSpace(pin.SourcePath) ||
                 !IsImmutableCommitSha(pin.SourceCommitSha))
