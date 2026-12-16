@@ -30,6 +30,7 @@ public sealed record AssemblyDisciplineRevisionPin(
     string SourceRepository,
     string SourcePath,
     string SourceCommitSha,
+    string? ModuleId = null,
     Guid? OwnerDesignId = null,
     int? OwnerDesignRevision = null);
 
@@ -129,14 +130,17 @@ public static class AssemblyEngineeringPackageValidator
                 "Discipline pin collections cannot contain null entries."));
 
         var validPins = pins.Where(pin => pin is not null).ToArray();
-        foreach (var duplicate in validPins.GroupBy(pin => pin.Discipline).Where(group => group.Count() > 1))
+        foreach (var duplicate in validPins
+            .GroupBy(pin => (pin.Discipline, pin.ModuleId))
+            .Where(group => group.Count() > 1))
             issues.Add(new("assembly.package.pin.duplicate",
-                $"Discipline '{duplicate.Key}' has more than one revision pin."));
+                $"Discipline '{duplicate.Key.Discipline}' has more than one revision pin for module '{duplicate.Key.ModuleId ?? "<assembly>"}'."));
 
         foreach (var pin in validPins)
         {
             if (!Enum.IsDefined(pin.Discipline) ||
                 string.IsNullOrWhiteSpace(pin.RecordId) || pin.Revision <= 0 ||
+                (pin.ModuleId is not null && !assembly.Modules.Any(module => module.Id == pin.ModuleId)) ||
                 string.IsNullOrWhiteSpace(pin.SourceRepository) ||
                 string.IsNullOrWhiteSpace(pin.SourcePath) ||
                 !IsImmutableCommitSha(pin.SourceCommitSha))
@@ -149,16 +153,18 @@ public static class AssemblyEngineeringPackageValidator
                 issues.Add(new("assembly.package.pin.owner.invalid",
                     $"The '{pin.Discipline}' pin must provide a valid owner design identity and revision together, or omit both."));
 
-            if (pin.OwnerDesignId.HasValue && pin.OwnerDesignRevision.HasValue)
-            {
-                var otherOwnerPins = validPins.Where(other =>
-                    other.OwnerDesignId.HasValue && other.OwnerDesignRevision.HasValue);
-                if (otherOwnerPins.Any(other =>
-                    other.OwnerDesignId != pin.OwnerDesignId ||
-                    other.OwnerDesignRevision != pin.OwnerDesignRevision))
-                    issues.Add(new("assembly.package.pin.owner.mismatch",
-                        "Discipline pins associated with a shared vessel design must use the same design identity and revision."));
-            }
+        }
+
+        foreach (var ownerGroup in validPins
+            .Where(pin => pin.OwnerDesignId.HasValue && pin.OwnerDesignRevision.HasValue)
+            .GroupBy(pin => pin.ModuleId, StringComparer.Ordinal))
+        {
+            var first = ownerGroup.First();
+            if (ownerGroup.Any(pin =>
+                pin.OwnerDesignId != first.OwnerDesignId ||
+                pin.OwnerDesignRevision != first.OwnerDesignRevision))
+                issues.Add(new("assembly.package.pin.owner.mismatch",
+                    $"Discipline pins for module '{ownerGroup.Key ?? "<assembly>"}' must use the same owner-design identity and revision."));
         }
 
         return new(issues);
