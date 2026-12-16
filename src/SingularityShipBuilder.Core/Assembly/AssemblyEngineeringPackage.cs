@@ -108,6 +108,10 @@ public static class AssemblyEngineeringPackageValidator
             issues.Add(new("assembly.package.assembly.pin.mismatch",
                 "The package must pin the exact supplied assembly identity and revision."));
 
+        if (!AssemblyDesignValidator.Validate(assembly).IsValid)
+            issues.Add(new("assembly.package.assembly.invalid",
+                "The referenced assembly must pass assembly identity and relationship validation."));
+
         var required = package.RequiredDisciplines ?? [];
         var pins = package.DisciplinePins ?? [];
 
@@ -119,6 +123,10 @@ public static class AssemblyEngineeringPackageValidator
         foreach (var duplicate in required.GroupBy(x => x).Where(x => x.Count() > 1))
             issues.Add(new("assembly.package.discipline.required.duplicate",
                 $"Required discipline '{duplicate.Key}' is listed more than once."));
+
+        if (pins.Any(pin => pin is null))
+            issues.Add(new("assembly.package.pin.missing",
+                "Discipline pin collections cannot contain null entries."));
 
         var validPins = pins.Where(pin => pin is not null).ToArray();
         foreach (var duplicate in validPins.GroupBy(pin => pin.Discipline).Where(group => group.Count() > 1))
