@@ -57,7 +57,7 @@ This page reports verified source scope, not aspirational feature completion.
 
 ## Verification
 
-The workflow is configured to restore, build and test the .NET 10 test project on pushes and pull requests to development and master. The latest inspected run for the prior head, [Actions run #194](https://github.com/TrentBest/SingularityShipBuilder/actions/runs/49210129767), failed before runner assignment: its build-and-test job had no steps, so Restore, Build and Test did not execute. This is a runner-allocation/infrastructure failure, not a source-code verdict. The current assembly/package implementation and tests require a new runner-backed result. No local .NET SDK/compiler is available in the current work environment.
+The workflow is configured to restore, build and test the .NET 10 test project on pushes and pull requests to development and master. Per-ref concurrency now cancels superseded runs so the latest branch state receives the validation slot rather than accumulating obsolete queued pushes. The latest inspected run for the prior head, [Actions run #194](https://github.com/TrentBest/SingularityShipBuilder/actions/runs/49210129767), failed before runner assignment: its build-and-test job had no steps, so Restore, Build and Test did not execute. This is a runner-allocation/infrastructure failure, not a source-code verdict. The current assembly/package implementation and tests require a new runner-backed result. No local .NET SDK/compiler is available in the current work environment.
 
 ## Release boundary
 
