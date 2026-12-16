@@ -45,7 +45,7 @@ A future read-only projection must pin the exact assembly and child engineering 
 
 ## Revision-pinned engineering package
 
-`AssemblyEngineeringPackage` is the aggregate manifest layer above an assembly. It pins the exact `AssemblyDesign` identity and revision, declares which engineering disciplines are required at the selected design depth, and records one immutable revision pin for each supplied discipline.
+`AssemblyEngineeringPackage` is the aggregate manifest layer above an assembly. It pins the exact `AssemblyDesign` identity and revision, declares which engineering disciplines are required at the selected design depth, and records immutable revision pins for each supplied discipline/module pair.
 
 A discipline pin contains:
 - discipline kind (ship design, hull, interior arrangement, structure, propulsion, mission systems, electrical, controls/autonomy, manufacturing or operations);
