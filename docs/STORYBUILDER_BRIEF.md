@@ -90,7 +90,7 @@ Use the Workshop's Renderer/Visualize stack and semantic GUI contracts; do not b
 
 ## Coordination contract
 
-StoryBuilder coordinates narrative canon, continuity and the shared visitor journey. It does not implement vessel engineering or become a second source of design data. Ship Builder supplies source-linked domain records and evidence. The owner has authorized Pages deployment once the experience genuinely meets its readiness bar. No deployment has been made; the experience must first show the real source-pinned assembly, evidence gaps, interactive authoring path and truthful integration status.
+StoryBuilder coordinates narrative canon, continuity and the shared visitor journey. It does not implement vessel engineering or become a second source of design data. Ship Builder supplies source-linked domain records and evidence. The owner has authorized preparation for Pages deployment once the experience genuinely meets its readiness bar. The repository remains private until the owner makes it public and configures Pages; no deployment has been made. The experience must first show the real source-pinned assembly, revision-pinned package/readiness gaps, interactive authoring path and truthful integration status.
 
 ## Starbase 01 design-room narrative
 
