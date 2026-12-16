@@ -76,7 +76,7 @@ public sealed class AssemblyEngineeringPackageTests
         var readiness = AssemblyEngineeringPackageReadinessEvaluator.Evaluate(package);
 
         Assert.Equal(
-            [AssemblyDisciplineKind.Hull, AssemblyDisciplineKind.Propulsion],
+            new[] { AssemblyDisciplineKind.Hull, AssemblyDisciplineKind.Propulsion },
             readiness.MissingRequiredDisciplines);
         Assert.True(readiness.HasUnresolvedDisciplines);
     }
