@@ -51,8 +51,9 @@ A discipline pin contains:
 - discipline kind (ship design, hull, interior arrangement, structure, propulsion, mission systems, electrical, controls/autonomy, manufacturing or operations);
 - stable record identity and positive record revision;
 - source repository, source path and a 40- or 64-character hexadecimal commit SHA;
-- optional owner vessel-design identity and revision. When supplied across multiple discipline pins, those owner pins must agree exactly.
+- optional assembly module ID, allowing the same discipline to be pinned for different child vessels/modules;
+- optional owner vessel-design identity and revision. Owner pins must agree within the same module, while different modules may correctly reference different vessel designs.
 
-The validator checks the package-to-assembly identity/revision, assembly validity, unique discipline pins, pin shape, immutable source revisions and consistency of shared owner-design pins. It does not fetch external records, prove that a path contains the claimed record, or run each discipline's specialized validator. Consumers must resolve the exact records and invoke their domain validators before claiming an integrated package is valid.
+The validator checks the package-to-assembly identity/revision, assembly validity, unique discipline/module pins, module ownership, pin shape, immutable source revisions and consistency of owner-design pins within each module. It does not fetch external records, prove that a path contains the claimed record, or run each discipline's specialized validator. Consumers must resolve the exact records and invoke their domain validators before claiming an integrated package is valid.
 
 The readiness evaluator compares required disciplines with supplied pins and reports missing disciplines without creating placeholder records. A candidate Starbase 01 package can therefore require hull, interior, structure and propulsion while honestly reporting that none are pinned yet. A package manifest is not a solver input, construction plan or buildability result.
