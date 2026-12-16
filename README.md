@@ -87,7 +87,7 @@ The hull analyzer reports a geometric length-to-beam ratio only. The structural 
 
 The intended Pages experience is an orbital shipyard and vessel-design proving ground: arrive by shuttle, inspect the source-pinned Starbase 01 candidate assembly, walk through focused builder stations, compare reference vessels, and see which engineering claims are supported by executable evidence. The current Starbase seed is an inspectable identity hierarchy, not yet a complete buildable station design. The eventual experience should let visitors explore, configure and operate a vessel rather than merely view a static render.
 
-StoryBuilder coordinates the world and narrative. Ship Builder supplies the authoritative domain records and capability evidence. The owner has authorized Pages deployment once the experience meets its readiness bar; no deployment has been made. The experience must first demonstrate the source-pinned assembly, revision-pinned engineering package/readiness gaps, and an honest interactive authoring path.
+StoryBuilder coordinates the world and narrative. Ship Builder supplies the authoritative domain records and capability evidence. The owner has authorized preparation for Pages deployment once the experience meets its readiness bar. The repository will remain private until the owner makes it public and configures the Pages deployment path. No deployment has been made. The experience must first demonstrate the source-pinned assembly, revision-pinned engineering package/readiness gaps, and an honest interactive authoring path.
 
 ## Development and release policy
 
