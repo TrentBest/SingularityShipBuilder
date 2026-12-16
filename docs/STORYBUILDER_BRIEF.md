@@ -101,3 +101,9 @@ The engineering console should expose the actual assembly tree (service spine, h
 The visitor can then inspect the buildability boundary: a design composition is not a build plan, an in-progress project or a completed persistent station. Only a later accepted engineering package and build lifecycle may hand off to raWWar's persistent world instance. This gives StoryBuilder a real dramatic arc—survey, inspect, resolve missing engineering, plan, construct, commission—without narrating future stages as already implemented.
 
 StoryBuilder owns the pacing, voice, transitions and shared Workshop continuity. Ship Builder supplies the assembly/readiness data. Visualize renders the read-only spatial projection. raWWar owns the eventual persistent station and construction gameplay. Keep the current scene clearly marked candidate until its canon status is changed by raWWar.
+
+## Engineering package / readiness console
+
+The design room can now describe an `AssemblyEngineeringPackage` as a real manifest concept: exact assembly revision, required disciplines, and source-pinned record revisions for each supplied discipline. For Starbase 01, the visitor-facing console should distinguish the source-backed candidate module tree from the still-unpopulated engineering package. The current package contract can report required hull, interior, structure and propulsion pins as missing; it must not display invented records or claim cross-discipline validation.
+
+The package validator checks reference shape and consistency, not the contents of remote records. A future integrated validation station must resolve each exact source revision, invoke the owning discipline validator and display the resulting evidence independently. Keep that limitation visible in the experience.
