@@ -70,3 +70,21 @@ A green status is never a substitute for evidence. Input consistency is not stru
 6. Require runner-backed build/test evidence and a working visitor path before public release.
 
 Pages remain inactive until the repository owner makes the repository public and enables the deployment path.
+
+## Orbital assembly mode — Starbase 01
+
+The generic assembly domain adds a second design-room context beyond a single vessel. Starbase 01 should appear as an orbital assembly inspection scene with a source-pinned candidate hierarchy, not as a marine hull form. The current `HullDefinition` is explicitly marine principal-dimension data and must not be repurposed as a station-envelope model.
+
+The assembly console can inspect:
+- the exact assembly identity and revision;
+- candidate module identity, parent relationship and module-local frame name;
+- declared module interfaces and parent-child attachments, when authored;
+- source repository/path/commit for imported hierarchy facts;
+- the `AssemblyEngineeringPackage` required-discipline list and immutable pins actually supplied;
+- missing interfaces, attachments and required discipline references.
+
+The current Starbase 01 seed has 15 source-backed candidate module identities. It does not contain engineering placements, dimensions, envelope geometry, interface locations, structural connections, materials, masses, power budgets or manufacturing quantities. The current readiness view must show those gaps; it must not infer them from the Visualize blockout.
+
+Package validation checks assembly and reference consistency. It does not retrieve the referenced files, prove that a path contains the declared record revision, or run the hull/interior/structure/propulsion validators. A future integrated evidence station must resolve each pin and invoke the owning domain validator before showing cross-discipline validation. The design-room scene should distinguish a source-backed assembly tree, a package manifest with missing pins, and a completed engineering package as three different states.
+
+For module-scoped pins, the same discipline may be represented on multiple child modules (for example, multiple craft in a station hangar). Owner-vessel identity/revision pins must agree within each module but may differ between modules. The manifest is an engineering reference map, not a persistent station entity or construction order.
