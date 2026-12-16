@@ -16,12 +16,13 @@ public sealed class AssemblyEngineeringPackageTests
         AssemblyDisciplineKind discipline,
         string recordId = "record-01",
         int revision = 1,
+        string? moduleId = null,
         Guid? ownerId = null,
         int? ownerRevision = null) =>
         new(discipline, recordId, revision, "TrentBest/SingularityShipBuilder",
             "engineering/records.json",
             "0123456789abcdef0123456789abcdef01234567",
-            ownerId, ownerRevision);
+            moduleId, ownerId, ownerRevision);
 
     [Fact]
     public void ValidatesPackageWhenAssemblyAndDisciplinePinsAreExact()
@@ -118,6 +119,48 @@ public sealed class AssemblyEngineeringPackageTests
         var result = AssemblyEngineeringPackageValidator.Validate(package, assembly);
 
         Assert.Contains(result.Issues, issue => issue.Code == "assembly.package.pin.duplicate");
+        Assert.Contains(result.Issues, issue => issue.Code == "assembly.package.pin.invalid");
+    }
+
+    [Fact]
+    public void AllowsSameDisciplineForDifferentModulesWithIndependentOwnerDesigns()
+    {
+        var root = Assembly();
+        var assembly = root.Revise(
+            [
+                new AssemblyModule("station", "Station", "orbital-installation", null, "station.root"),
+                new AssemblyModule("shuttle-a", "Shuttle A", "spacecraft", "station", "shuttle-a.local"),
+                new AssemblyModule("shuttle-b", "Shuttle B", "spacecraft", "station", "shuttle-b.local")
+            ],
+            root.Interfaces, root.Attachments, root.Sources);
+        var package = AssemblyEngineeringPackage.Create(
+            "Station fleet package",
+            assembly,
+            [AssemblyDisciplineKind.ShipDesign],
+            [
+                Pin(AssemblyDisciplineKind.ShipDesign, "design-a", moduleId: "shuttle-a",
+                    ownerId: Guid.NewGuid(), ownerRevision: 1),
+                Pin(AssemblyDisciplineKind.ShipDesign, "design-b", moduleId: "shuttle-b",
+                    ownerId: Guid.NewGuid(), ownerRevision: 4)
+            ]);
+
+        var result = AssemblyEngineeringPackageValidator.Validate(package, assembly);
+
+        Assert.True(result.IsValid);
+    }
+
+    [Fact]
+    public void RejectsDisciplinePinForUnknownAssemblyModule()
+    {
+        var assembly = Assembly();
+        var package = AssemblyEngineeringPackage.Create(
+            "Station package",
+            assembly,
+            [AssemblyDisciplineKind.Structure],
+            [Pin(AssemblyDisciplineKind.Structure, moduleId: "missing-module")]);
+
+        var result = AssemblyEngineeringPackageValidator.Validate(package, assembly);
+
         Assert.Contains(result.Issues, issue => issue.Code == "assembly.package.pin.invalid");
     }
 
