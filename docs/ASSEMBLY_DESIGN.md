@@ -42,3 +42,17 @@ The current seed validates the candidate assembly hierarchy and exposes missing 
 - StoryBuilder owns canon continuity and the visitor journey.
 
 A future read-only projection must pin the exact assembly and child engineering revisions. It must not transfer source-of-truth ownership to raWWar, Visualize or StoryBuilder. No consumer DTO is treated as a public integration contract until the owning repositories agree its version and semantics.
+
+## Revision-pinned engineering package
+
+`AssemblyEngineeringPackage` is the aggregate manifest layer above an assembly. It pins the exact `AssemblyDesign` identity and revision, declares which engineering disciplines are required at the selected design depth, and records one immutable revision pin for each supplied discipline.
+
+A discipline pin contains:
+- discipline kind (ship design, hull, interior arrangement, structure, propulsion, mission systems, electrical, controls/autonomy, manufacturing or operations);
+- stable record identity and positive record revision;
+- source repository, source path and a 40- or 64-character hexadecimal commit SHA;
+- optional owner vessel-design identity and revision. When supplied across multiple discipline pins, those owner pins must agree exactly.
+
+The validator checks the package-to-assembly identity/revision, assembly validity, unique discipline pins, pin shape, immutable source revisions and consistency of shared owner-design pins. It does not fetch external records, prove that a path contains the claimed record, or run each discipline's specialized validator. Consumers must resolve the exact records and invoke their domain validators before claiming an integrated package is valid.
+
+The readiness evaluator compares required disciplines with supplied pins and reports missing disciplines without creating placeholder records. A candidate Starbase 01 package can therefore require hull, interior, structure and propulsion while honestly reporting that none are pinned yet. A package manifest is not a solver input, construction plan or buildability result.
