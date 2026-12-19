@@ -67,7 +67,7 @@ A green status is never a substitute for evidence. Input consistency is not stru
 3. Establish the GUI editor interaction and property-control contract without duplicating host state.
 4. Coordinate Renderer/Visualize for a coherent shipyard, central vessel view and human-scale walkthrough.
 5. Have StoryBuilder stage the visitor journey around actual interactions and label conceptual scenes.
-6. Require runner-backed build/test evidence and a working visitor path before public release.
+6. Require runner-backed build/test evidence and a working visitor path before public release.\n\nThe immersive interaction and deployment acceptance bar is defined in [Pages Showcase Parity](PAGES_SHOWCASE_PARITY.md), using SingularityBunnies as the Workshop benchmark for first-person navigation, diegetic instruments, inspectable entities, responsive access, browser smoke tests and post-deployment verification. Reuse the experience standard, not Bunnies' Three.js implementation; Ship Builder remains on the Workshop GUI/Renderer/Visualize stack.
 
 Pages remain inactive until the repository owner makes the repository public and enables the deployment path.
 
