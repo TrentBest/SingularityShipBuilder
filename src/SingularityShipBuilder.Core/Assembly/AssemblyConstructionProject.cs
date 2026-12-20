@@ -149,7 +149,7 @@ public static class AssemblyConstructionProjectValidator
 
         if (project.Status >= AssemblyConstructionProjectStatus.Planned &&
             (string.IsNullOrWhiteSpace(project.FacilityId) ||
-             project.ConstructionPlanId is null or { } id && id == Guid.Empty ||
+             !project.ConstructionPlanId.HasValue || project.ConstructionPlanId.Value == Guid.Empty ||
              project.ConstructionPlanRevision is null or <= 0))
             issues.Add(new("assembly.project.plan.missing",
                 "A planned project must pin a facility and a positive construction-plan revision."));
