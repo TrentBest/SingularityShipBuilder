@@ -27,7 +27,7 @@ public sealed class DesignIntentTests
 
         Assert.True(concept.IsReadyForRequestedDepth);
         Assert.False(preliminary.IsReadyForRequestedDepth);
-        Assert.Contains("operating-water", preliminary.MissingRequiredQuestionKeys);
+        Assert.Contains("length", preliminary.MissingRequiredQuestionKeys);
         Assert.Equal(1m, concept.CompletionRatio);
     }
 
