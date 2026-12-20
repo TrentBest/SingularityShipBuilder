@@ -57,3 +57,10 @@ A discipline pin contains:
 The validator checks the package-to-assembly identity/revision, assembly validity, unique discipline/module pins, module ownership, pin shape, immutable source revisions and consistency of owner-design pins within each module. It does not fetch external records, prove that a path contains the claimed record, or run each discipline's specialized validator. Consumers must resolve the exact records and invoke their domain validators before claiming an integrated package is valid.
 
 The readiness evaluator compares required disciplines with supplied pins and reports missing disciplines without creating placeholder records. A candidate Starbase 01 package can therefore require hull, interior, structure and propulsion while honestly reporting that none are pinned yet. A package manifest is not a solver input, construction plan or buildability result.
+
+
+## Construction-project lifecycle
+
+`AssemblyConstructionProject` now records a revision-pinned lifecycle from **Proposed** to **Planned**, **UnderConstruction** and **Commissioned**. It pins the exact assembly and engineering-package revisions throughout. Planning records a facility identity and an exact construction-plan identity/revision; beginning work requires an authorization evidence reference; commissioning requires both completion and acceptance evidence. Every transition advances the project revision, and invalid out-of-order transitions are rejected.
+
+This is a lifecycle/evidence record, not a construction execution engine. It does not reserve or consume inventory, schedule work, track task progress, verify a facility's capabilities, fetch or validate the referenced construction plan, or instantiate a persistent raWWar world entity. Those responsibilities remain separate gates. A commissioned project means the project record contains the declared completion and acceptance references; it does not independently prove the real-world work or confer engineering certification.
