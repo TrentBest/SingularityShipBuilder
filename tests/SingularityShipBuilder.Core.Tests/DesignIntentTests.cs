@@ -1,4 +1,5 @@
 using SingularityShipBuilder.Core.DesignIntent;
+using DesignIntentModel = SingularityShipBuilder.Core.DesignIntent.DesignIntent;
 using Xunit;
 
 namespace SingularityShipBuilder.Core.Tests;
@@ -17,7 +18,7 @@ public sealed class DesignIntentTests
     [Fact]
     public void ReadinessIsEvaluatedAtTheRequestedDepth()
     {
-        var intent = DesignIntent.Create("A small sailboat")
+        var intent = DesignIntentModel.Create("A small sailboat")
             .Answer(new("vessel-purpose", "Coastal day sailing"));
 
         var concept = IntentCoverageEvaluator.Evaluate(intent, Questions, IntentDepth.Concept);
@@ -65,6 +66,8 @@ public sealed class DesignIntentTests
         };
 
         Assert.Throws<ArgumentException>(() =>
-            IntentCoverageEvaluator.Evaluate(intent, questions, IntentDepth.Concept));
+        {
+            _ = IntentCoverageEvaluator.Evaluate(intent, questions, IntentDepth.Concept);
+        });
     }
 }
