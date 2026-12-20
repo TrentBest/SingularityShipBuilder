@@ -75,7 +75,7 @@ public sealed class AssemblyDesignTests
         var design = ValidDesign() with
         {
             Modules = ValidDesign().Modules.Concat(
-                [new AssemblyModule("dock", "Dock", "docking-berth", "station", "dock.local")]).ToArray(),
+                [new AssemblyModule("dock", "Dock", "docking-berth", "ring", "dock.local")]).ToArray(),
             Interfaces = ValidDesign().Interfaces.Concat(
                 [new AssemblyInterface("dock.interface", "dock", "root-mount", "structural-mount", "dock.local")]).ToArray(),
             Attachments =
