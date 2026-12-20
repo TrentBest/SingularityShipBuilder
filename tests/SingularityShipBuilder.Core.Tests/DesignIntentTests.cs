@@ -33,7 +33,7 @@ public sealed class DesignIntentTests
     [Fact]
     public void AnsweringAQuestionCreatesANewRevisionWithoutChangingThePreviousIntent()
     {
-        var original = DesignIntent.Create("Autonomous catamaran");
+        var original = DesignIntentModel.Create("Autonomous catamaran");
         var revised = original.Answer(new("vessel-purpose", "Autonomous electric cruising"));
 
         Assert.Equal(1, original.Revision);
@@ -45,7 +45,7 @@ public sealed class DesignIntentTests
     [Fact]
     public void OptionalQuestionsDoNotBlockReadiness()
     {
-        var intent = DesignIntent.Create("Sailboat")
+        var intent = DesignIntentModel.Create("Sailboat")
             .Answer(new("vessel-purpose", "Sailing"))
             .Answer(new("operating-water", "Protected coastal waters"));
 
@@ -58,7 +58,7 @@ public sealed class DesignIntentTests
     [Fact]
     public void DuplicateQuestionKeysAreRejected()
     {
-        var intent = DesignIntent.Create("Test");
+        var intent = DesignIntentModel.Create("Test");
         var questions = new[]
         {
             new IntentQuestion("purpose", "Purpose?", IntentDepth.Seed, true),
