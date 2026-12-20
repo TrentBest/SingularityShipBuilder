@@ -91,7 +91,7 @@ StoryBuilder coordinates the world and narrative. Ship Builder supplies the auth
 
 ## Development and release policy
 
-development is the active implementation line. master is reserved for published immutable state under the Workshop's Sith policy. Pages deployment is authorized by the owner once the experience genuinely meets its readiness bar; no deployment has been made. Package publication, release, branch deletion and public visibility changes remain outside this work's authorization.
+development is the active implementation line. master is reserved for published immutable state under the Workshop's Sith policy. Owner direction is to publish meaningful immersive preview slices frequently from development as soon as a real runnable visitor path and Pages deployment path exist; no deployment has been made yet. Package publication, release, branch deletion and public visibility changes remain outside this work's authorization.
 
 No build or test result is claimed until a GitHub Actions run completes successfully.
 
