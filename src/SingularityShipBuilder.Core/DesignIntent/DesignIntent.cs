@@ -41,10 +41,8 @@ public sealed record DesignIntent(
         ArgumentException.ThrowIfNullOrWhiteSpace(answer.QuestionKey);
         ArgumentException.ThrowIfNullOrWhiteSpace(answer.Value);
 
-        var answers = Answers.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal)
-        {
-            [answer.QuestionKey] = answer
-        };
+        var answers = Answers.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
+        answers[answer.QuestionKey] = answer;
         return this with { Revision = checked(Revision + 1), Answers = answers };
     }
 
