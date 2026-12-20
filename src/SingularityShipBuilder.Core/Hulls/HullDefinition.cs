@@ -100,7 +100,7 @@ public static class HullDefinitionAnalyzer
             issues.Add(new("hull.count.incompatible",
                 $"Hull count {hull.HullCount} is incompatible with arrangement '{hull.Arrangement}'."));
 
-        var ratio = hull.LengthOverallMeters > 0 && hull.BeamOverallMeters > 0
+        decimal? ratio = hull.LengthOverallMeters > 0 && hull.BeamOverallMeters > 0
             ? hull.LengthOverallMeters / hull.BeamOverallMeters
             : null;
 
