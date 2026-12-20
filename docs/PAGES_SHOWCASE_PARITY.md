@@ -54,4 +54,4 @@ A workflow file, scene brief, screenshot, or successful static HTML check alone 
 
 ## Deployment boundary
 
-This document authorizes preparation only. The repository remains private and Pages remains inactive until the owner makes the repository public and configures/authorizes Pages. Do not deploy, change visibility, promote development to master, publish packages, or delete branches as part of showcase preparation.
+Owner direction (2026-12-19): use `development` as the active preview line and publish the immersive experience to GitHub Pages frequently as meaningful slices become runnable. Keep `master` immutable and NuGet frozen. This direction does not authorize changing repository visibility or inventing a deployment target. At the current source state the repository is private and has no showcase site or Pages workflow, so there is not yet a real experience to publish. Establish the Workshop-native visitor path and a working Pages deployment path on `development`; verify each deployed revision and URL. Do not deploy an empty/static placeholder or claim a deployment before GitHub confirms it.
