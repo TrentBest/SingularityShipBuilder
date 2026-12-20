@@ -74,7 +74,7 @@ A design can be structurally valid but not buildable at a particular shipyard. C
 
 Construction duration is calculated from manufacturing work and the facility's available work-hours per simulation-hour. The planner is deterministic: it accepts explicit inputs and does not read wall-clock time.
 
-The planner currently produces an estimate and blockers. It does not yet reserve/consume resources, schedule work packages, model workforce shifts, or create a completed vessel. Those are explicit next implementation gates, not implied capabilities.
+The planner currently produces an estimate and blockers. A separate AssemblyConstructionProject record now tracks Proposed, Planned, UnderConstruction and Commissioned lifecycle states against exact assembly/package revisions, with explicit plan, authorization, completion and acceptance evidence references. It does not reserve/consume resources, schedule work packages, model workforce shifts, verify referenced plans or facilities, or create a completed vessel/world entity. Those remain explicit execution and integration gates, not implied capabilities.
 
 ## Provenance
 
