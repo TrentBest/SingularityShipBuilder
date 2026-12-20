@@ -294,6 +294,26 @@ public static class InteriorArrangementValidator
                     return true;
             }
         }
+        for (var i = 0; i < first.Count; i++)
+        {
+            var a = first[i];
+            var b = first[(i + 1) % first.Count];
+            var midpoint = new ArrangementPoint(a.CoordinateSpaceId,
+                (a.X + b.X) / 2m, (a.Y + b.Y) / 2m);
+            if (IsStrictlyInside(midpoint, second))
+                return true;
+        }
+
+        for (var i = 0; i < second.Count; i++)
+        {
+            var a = second[i];
+            var b = second[(i + 1) % second.Count];
+            var midpoint = new ArrangementPoint(a.CoordinateSpaceId,
+                (a.X + b.X) / 2m, (a.Y + b.Y) / 2m);
+            if (IsStrictlyInside(midpoint, first))
+                return true;
+        }
+
         return IsStrictlyInside(first[0], second) || IsStrictlyInside(second[0], first);
     }
 
