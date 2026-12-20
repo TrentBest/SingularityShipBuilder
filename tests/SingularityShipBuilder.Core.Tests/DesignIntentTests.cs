@@ -19,7 +19,8 @@ public sealed class DesignIntentTests
     public void ReadinessIsEvaluatedAtTheRequestedDepth()
     {
         var intent = DesignIntentModel.Create("A small sailboat")
-            .Answer(new("vessel-purpose", "Coastal day sailing"));
+            .Answer(new("vessel-purpose", "Coastal day sailing"))
+            .Answer(new("operating-water", "Protected coastal waters"));
 
         var concept = IntentCoverageEvaluator.Evaluate(intent, Questions, IntentDepth.Concept);
         var preliminary = IntentCoverageEvaluator.Evaluate(intent, Questions, IntentDepth.Preliminary);
@@ -49,7 +50,8 @@ public sealed class DesignIntentTests
             .Answer(new("vessel-purpose", "Sailing"))
             .Answer(new("operating-water", "Protected coastal waters"));
 
-        var coverage = IntentCoverageEvaluator.Evaluate(intent, Questions, IntentDepth.Concept);
+        var optionalQuestions = new[] { Questions[0], Questions[1], Questions[3] };
+        var coverage = IntentCoverageEvaluator.Evaluate(intent, optionalQuestions, IntentDepth.Preliminary);
 
         Assert.True(coverage.IsReadyForRequestedDepth);
         Assert.Equal("comfort", Assert.Single(coverage.UnansweredOptionalQuestionKeys));
