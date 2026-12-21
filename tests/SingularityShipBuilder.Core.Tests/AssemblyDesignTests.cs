@@ -131,6 +131,7 @@ public sealed class AssemblyDesignTests
 
         Assert.Contains(result.Issues, issue => issue.Code == "assembly.attachment.provenance.missing");
     }
+
     [Fact]
     public void RejectsDuplicateModuleLocalFrameIdentifiers()
     {
@@ -181,4 +182,68 @@ public sealed class AssemblyDesignTests
             AssemblyDesignReadinessEvaluator.Evaluate(design).UnpinnedImportedSources);
     }
 
+    [Fact]
+    public void AcceptsAnExplicitFiniteNormalizedModulePlacement()
+    {
+        var design = ValidDesign() with
+        {
+            Placements =
+            [
+                new("ring", "station.root", 0, 12.5, -3, 0, 0, 0, 1,
+                    AssemblyLengthUnit.Metre, AssemblyEvidence.UserSpecified)
+            ]
+        };
+
+        var result = AssemblyDesignValidator.Validate(design);
+
+        Assert.DoesNotContain(result.Issues, issue => issue.Code.StartsWith("assembly.placement.", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void RejectsPlacementWithUnresolvedParentFrame()
+    {
+        var design = ValidDesign() with
+        {
+            Placements =
+            [
+                new("ring", "unknown.frame", 0, 0, 0, 0, 0, 0, 1,
+                    AssemblyLengthUnit.Metre, AssemblyEvidence.UserSpecified)
+            ]
+        };
+
+        var result = AssemblyDesignValidator.Validate(design);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "assembly.placement.parent-frame.unresolved");
+    }
+
+    [Fact]
+    public void RejectsNonFiniteTranslationAndNonNormalizedOrientation()
+    {
+        var design = ValidDesign() with
+        {
+            Placements =
+            [
+                new("ring", "station.root", double.NaN, 0, 0, 0, 0, 0, 2,
+                    AssemblyLengthUnit.Metre, AssemblyEvidence.UserSpecified)
+            ]
+        };
+
+        var result = AssemblyDesignValidator.Validate(design);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "assembly.placement.translation.invalid");
+        Assert.Contains(result.Issues, issue => issue.Code == "assembly.placement.orientation.invalid");
+    }
+
+    [Fact]
+    public void RejectsDuplicateAndRootModulePlacements()
+    {
+        var placement = new AssemblyPlacement("station", "station.root", 0, 0, 0, 0, 0, 0, 1,
+            AssemblyLengthUnit.Metre, AssemblyEvidence.UserSpecified);
+        var design = ValidDesign() with { Placements = [placement, placement] };
+
+        var result = AssemblyDesignValidator.Validate(design);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "assembly.placement.module.duplicate");
+        Assert.Contains(result.Issues, issue => issue.Code == "assembly.placement.root.invalid");
+    }
 }

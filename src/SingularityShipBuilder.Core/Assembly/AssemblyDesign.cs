@@ -15,6 +15,12 @@ public sealed record AssemblyDesign(
     IReadOnlyList<AssemblyAttachment> Attachments,
     IReadOnlyList<AssemblySourceReference> Sources)
 {
+    /// <summary>
+    /// Optional authored module-to-parent placements. Absence means placement is
+    /// unknown, not that the module is located at the origin.
+    /// </summary>
+    public IReadOnlyList<AssemblyPlacement> Placements { get; init; } = [];
+
     public static AssemblyDesign Create(
         string name,
         AssemblyDesignKind kind,
@@ -22,28 +28,32 @@ public sealed record AssemblyDesign(
         IEnumerable<AssemblyModule> modules,
         IEnumerable<AssemblyInterface>? interfaces = null,
         IEnumerable<AssemblyAttachment>? attachments = null,
-        IEnumerable<AssemblySourceReference>? sources = null)
+        IEnumerable<AssemblySourceReference>? sources = null,
+        IEnumerable<AssemblyPlacement>? placements = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(rootModuleId);
         ArgumentNullException.ThrowIfNull(modules);
         return new(Guid.NewGuid(), name.Trim(), 1, kind, rootModuleId,
             modules.ToArray(), (interfaces ?? []).ToArray(),
-            (attachments ?? []).ToArray(), (sources ?? []).ToArray());
+            (attachments ?? []).ToArray(), (sources ?? []).ToArray())
+        { Placements = (placements ?? []).ToArray() };
     }
 
     public AssemblyDesign Revise(
         IEnumerable<AssemblyModule> modules,
         IEnumerable<AssemblyInterface> interfaces,
         IEnumerable<AssemblyAttachment> attachments,
-        IEnumerable<AssemblySourceReference> sources) =>
+        IEnumerable<AssemblySourceReference> sources,
+        IEnumerable<AssemblyPlacement>? placements = null) =>
         this with
         {
             Revision = checked(Revision + 1),
             Modules = modules.ToArray(),
             Interfaces = interfaces.ToArray(),
             Attachments = attachments.ToArray(),
-            Sources = sources.ToArray()
+            Sources = sources.ToArray(),
+            Placements = (placements ?? Placements).ToArray()
         };
 }
 
@@ -249,6 +259,7 @@ public static class AssemblyDesignValidator
                     $"Imported attachment '{attachment.Id}' needs an evidence reference."));
         }
 
+        issues.AddRange(AssemblyPlacementValidator.Validate(design).Issues);
         foreach (var source in design.Sources ?? [])
         {
             if (source is null || string.IsNullOrWhiteSpace(source.Repository) ||
