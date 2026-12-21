@@ -139,7 +139,7 @@ public sealed class VesselCommissioningController : IDisposable
                 return;
 
             var builder = FsmApi.Create.CreateFiniteStateMachine(
-                DefinitionName, processRate: 0, processingGroup: ProcessingGroup);
+                DefinitionName, processRate: -1, processingGroup: ProcessingGroup);
 
             foreach (var state in Enum.GetNames<CommissioningState>())
             {
