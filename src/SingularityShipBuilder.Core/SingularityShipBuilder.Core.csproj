@@ -9,5 +9,12 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="TheSingularityWorkshop.GUI.Core" Version="0.1.0-alpha.4" />
+    <!-- CI checks out the pinned sibling source under fsm-serialization; local Workshop source trees keep it as a sibling repository. -->
+    <ProjectReference
+      Include="../../fsm-serialization/TheSingularityWorkshop.FSM_Serialization.csproj"
+      Condition="Exists('../../fsm-serialization/TheSingularityWorkshop.FSM_Serialization.csproj')" />
+    <ProjectReference
+      Include="../../../TheSingularityWorkshop.FSM_Serialization/TheSingularityWorkshop.FSM_Serialization.csproj"
+      Condition="!Exists('../../fsm-serialization/TheSingularityWorkshop.FSM_Serialization.csproj') and Exists('../../../TheSingularityWorkshop.FSM_Serialization/TheSingularityWorkshop.FSM_Serialization.csproj')" />
   </ItemGroup>
 </Project>
