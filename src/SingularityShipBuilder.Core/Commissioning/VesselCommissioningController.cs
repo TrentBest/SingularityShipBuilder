@@ -100,8 +100,14 @@ public sealed class VesselCommissioningController : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentException.ThrowIfNullOrWhiteSpace(command.ActorId);
-        if (command.EvidenceReference is not null)
+        var requiresEvidence = command.Kind is not (
+            CommissioningEventKind.SessionStarted or
+            CommissioningEventKind.CaptainApprovedCommissioning or
+            CommissioningEventKind.CaptainDeclinedCommissioning);
+        if (requiresEvidence)
             ArgumentException.ThrowIfNullOrWhiteSpace(command.EvidenceReference);
+        else if (command.EvidenceReference is not null)
+            throw new ArgumentException("This commissioning command does not accept an evidence reference.", nameof(command));
         if (_context.PendingCommand is not null)
             throw new InvalidOperationException("A commissioning command is already being evaluated.");
 
