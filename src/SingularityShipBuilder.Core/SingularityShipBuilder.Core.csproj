@@ -9,7 +9,14 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="TheSingularityWorkshop.GUI.Core" Version="0.1.0-alpha.4" />
-    <!-- CI checks out the pinned sibling source under fsm-serialization; local Workshop source trees keep it as a sibling repository. -->
+    <!-- Development verification compiles against pinned sibling source, never a newly published NuGet package. -->
+    <ProjectReference
+      Include="../../fsm-api/FSM_API/FSM_API.csproj"
+      Condition="Exists('../../fsm-api/FSM_API/FSM_API.csproj')" />
+    <ProjectReference
+      Include="../../../FSM_API/FSM_API/FSM_API.csproj"
+      Condition="!Exists('../../fsm-api/FSM_API/FSM_API.csproj') and Exists('../../../FSM_API/FSM_API/FSM_API.csproj')" />
+    <!-- FSM_Serialization supplies byte-stream primitives; ShipBuilder owns its event format. -->
     <ProjectReference
       Include="../../fsm-serialization/TheSingularityWorkshop.FSM_Serialization.csproj"
       Condition="Exists('../../fsm-serialization/TheSingularityWorkshop.FSM_Serialization.csproj')" />
