@@ -71,6 +71,7 @@ These numeric tags are protocol constants. C# enum ordinal values are not a wire
 - Require event 1 to be SessionStarted. Reject SessionStarted in later positions.
 - Reject any event kind that is not legal after the preceding event; validation replays the documented commissioning protocol without performing external side effects.
 - Reject events after terminal states (Aborted, PermissionDenied, TransferRejected, Departed).
+- Unpack requires a seekable `IBinaryStream` because the current primitive contract exposes `Position` and `Length` but no `CanSeek` capability. It checks the remaining length before parsing and rejects trailing bytes.
 - Unpack must parse into temporary local values, validate the complete payload and event sequence, then replace the receiver's state. A failed unpack must not leave a partially replaced event log.
 - No implicit repair, defaulting, unknown-field skipping, enum coercion, or migration occurs in v1.
 - No checksum, signature, encryption, compression, persistence, or transport is implied. Those belong to higher layers and require their own threat model.
