@@ -19,21 +19,22 @@ public sealed class VesselCommissioningEventLogTests
             SingularityShipBuilder.Core.Assembly.AssemblyDesignKind.Vessel,
             "hull",
             [new("hull", "Hull", "hull", null, "hull.frame")]);
-        var session = VesselCommissioningSession.Start(ship, propulsion, assembly, Epoch);
-        session.RecordCaptainDecision(true, "captain-01", Epoch.AddMinutes(1));
-        session.RecordStationPermission(true, "station-control", "permission-42", Epoch.AddMinutes(2));
-        session.OrderClampAuthorityTransfer("captain-01", "order-transfer", Epoch.AddMinutes(3));
-        session.AcknowledgeClampAuthorityTransfer(
+        using var commissioning = VesselCommissioningController.Start(
+            ship, propulsion, assembly, Epoch);
+        commissioning.RecordCaptainDecision(true, "captain-01", Epoch.AddMinutes(1));
+        commissioning.RecordStationPermission(true, "station-control", "permission-42", Epoch.AddMinutes(2));
+        commissioning.OrderClampAuthorityTransfer("captain-01", "order-transfer", Epoch.AddMinutes(3));
+        commissioning.AcknowledgeClampAuthorityTransfer(
             ClampAuthorityParty.Station, true, "station-control", "station-transfer-ack", Epoch.AddMinutes(4));
-        session.AcknowledgeClampAuthorityTransfer(
+        commissioning.AcknowledgeClampAuthorityTransfer(
             ClampAuthorityParty.Vessel, true, "ship-control", "vessel-transfer-ack", Epoch.AddMinutes(5));
-        session.OrderClampRelease("captain-01", "order-release", Epoch.AddMinutes(6));
-        session.AcknowledgeClampRelease(
+        commissioning.OrderClampRelease("captain-01", "order-release", Epoch.AddMinutes(6));
+        commissioning.AcknowledgeClampRelease(
             ClampAuthorityParty.Station, "station-control", "station-release", Epoch.AddMinutes(7));
-        session.AcknowledgeClampRelease(
+        commissioning.AcknowledgeClampRelease(
             ClampAuthorityParty.Vessel, "ship-control", "vessel-release", Epoch.AddMinutes(8));
-        session.RecordHelmDeparture("helm", "departure-execution-1", Epoch.AddMinutes(9));
-        return session;
+        commissioning.RecordHelmDeparture("helm", "departure-execution-1", Epoch.AddMinutes(9));
+        return commissioning.Session;
     }
 
     private static byte[] Pack(VesselCommissioningEventLog log)
