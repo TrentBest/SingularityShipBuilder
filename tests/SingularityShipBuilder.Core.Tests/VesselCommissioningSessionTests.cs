@@ -30,12 +30,11 @@ public sealed class VesselCommissioningSessionTests
         Assert.Equal(CommissioningState.AwaitingCaptainDecision, session.State);
         session.RecordCaptainDecision(true, "captain-01", Epoch.AddMinutes(1));
         Assert.Equal(CommissioningState.AwaitingStationPermission, session.State);
+        Assert.Throws<InvalidOperationException>(() =>
+            session.OrderClampAuthorityTransfer("captain-01", "order-transfer", Epoch.AddMinutes(2)));
 
         session.RecordStationPermission(true, "station-control", "permission-42", Epoch.AddMinutes(2));
         Assert.Equal(CommissioningState.AwaitingCaptainTransferOrder, session.State);
-        Assert.Throws<InvalidOperationException>(() =>
-            session.OrderClampAuthorityTransfer("captain-01", "order-transfer", Epoch.AddMinutes(3)));
-
         session.OrderClampAuthorityTransfer("captain-01", "order-transfer", Epoch.AddMinutes(3));
         session.AcknowledgeClampAuthorityTransfer(
             ClampAuthorityParty.Station, true, "station-control", "station-transfer-ack", Epoch.AddMinutes(4));
