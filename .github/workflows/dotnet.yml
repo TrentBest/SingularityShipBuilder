@@ -19,6 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check out pinned FSM_API development source
+        uses: actions/checkout@v4
+        with:
+          repository: TrentBest/FSM_API
+          ref: cee81bdc095edd940334d6e229f01e145a63d905
+          path: fsm-api
+          persist-credentials: false
       - name: Check out pinned FSM_Serialization development source
         uses: actions/checkout@v4
         with:
