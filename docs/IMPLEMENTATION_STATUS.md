@@ -49,7 +49,7 @@ This page reports verified source scope, not aspirational feature completion.
 - Component catalog persistence, component-definition revision provenance and unit conversion contracts.
 - Resource reservation/consumption, inventory transactions, construction orders, work-package scheduling, progress, cancellation and completion.
 - Civilization manifests, manufacturing recipes, stations, shuttles and inter-facility logistics.
-- FSM_API orchestration, MicroBundle contracts, FSM_COS composition, host adapters, multiplayer and NPC crew simulation.
+- FSM_API orchestration beyond the vessel-commissioning lifecycle, MicroBundle contracts, FSM_COS composition, AnyApp/WebApp/MyVR/ServerApp/ConsoleApp host adapters, multiplayer and NPC crew simulation.
 - Vessel operating simulation: 6-DOF rigid-body dynamics, environment coupling, propulsion/energy/control integration, creator pilot controls, AI/autopilot authority handoff, replay and telemetry. The target progression is documented in [Structural Compute and Vessel Operations Roadmap](STRUCTURAL_COMPUTE_AND_OPERATIONS_ROADMAP.md).
 - The interactive design-room UI, shipyard manifestation and inhabitable multi-view walkthrough. The spatial concept is documented in [Orbital Shipyard Design Room](DESIGN_ROOM_EXPERIENCE.md); it is not yet implemented.
 - Showcase experience and GitHub Pages deployment. The immersive benchmark and acceptance gates are recorded in [Pages Showcase Parity](PAGES_SHOWCASE_PARITY.md); no Ship Builder site or Pages deployment workflow exists yet.
