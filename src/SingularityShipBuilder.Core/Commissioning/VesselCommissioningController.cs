@@ -259,8 +259,9 @@ public sealed class VesselCommissioningController : IDisposable
 
         public void CommitPending()
         {
-            var command = PendingCommand ??
-                throw new InvalidOperationException("FSM_API entered a transition without a commissioning command.");
+            var command = PendingCommand;
+            if (command is null)
+                return;
             session.AppendFromFsm(command.Kind, command.OccurredAt, command.ActorId, command.EvidenceReference);
             PendingCommand = null;
         }
