@@ -123,10 +123,11 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
             throw new InvalidDataException("Commissioning event count is outside the supported range.");
 
         var events = new List<CommissioningEvent>(checked((int)eventCount));
+        Span<byte> tag = stackalloc byte[1];
+        Span<byte> evidenceFlag = stackalloc byte[1];
         for (var index = 0; index < eventCount; index++)
         {
             var sequence = ReadInt32(stream);
-            Span<byte> tag = stackalloc byte[1];
             ReadExactly(stream, tag);
             var kind = GetKind(tag[0]);
             var ticks = ReadInt64(stream);
@@ -134,7 +135,6 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
                 throw new InvalidDataException("Commissioning event timestamp is outside the valid UTC tick range.");
             var occurredAt = new DateTimeOffset(ticks, TimeSpan.Zero);
             var actorId = ReadString(stream, MaximumActorBytes);
-            Span<byte> evidenceFlag = stackalloc byte[1];
             ReadExactly(stream, evidenceFlag);
             string? evidence = evidenceFlag[0] switch
             {
