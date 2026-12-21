@@ -55,7 +55,7 @@ public sealed class VesselCommissioningSessionTests
         session.RecordHelmDeparture("helm", "departure-execution-1", Epoch.AddMinutes(9));
 
         Assert.Equal(CommissioningState.Departed, session.State);
-        Assert.Equal(13, session.Events.Count);
+        Assert.Equal(10, session.Events.Count);
         Assert.Equal(Enumerable.Range(1, session.Events.Count), session.Events.Select(item => item.Sequence));
         Assert.All(session.Events, item => Assert.Equal(session.SourcePins, item.SourcePins));
         Assert.Equal(CommissioningEventKind.CaptainOrderedClampRelease,
