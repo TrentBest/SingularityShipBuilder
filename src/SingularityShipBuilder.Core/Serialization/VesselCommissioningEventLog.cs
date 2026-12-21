@@ -55,7 +55,7 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
         ArgumentNullException.ThrowIfNull(stream);
         Validate(SessionId, SourcePins, _events);
 
-        var estimatedBytes = 4 + 2 + 2 + 36 + 36 + 4 + 4 + 36 + 4;
+        var estimatedBytes = 4 + 2 + 2 + 36 + 36 + 4 + 4 + 36 + 4 + 4;
         foreach (var item in _events)
         {
             estimatedBytes = checked(estimatedBytes + 4 + 1 + 8 + 2 +
@@ -164,6 +164,9 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
             throw new InvalidDataException("Commissioning session identity and all source revisions must be valid.");
         if (events.Count is 0 or > MaximumEvents)
             throw new InvalidDataException("Commissioning event count is outside the supported range.");
+
+        if (events[0].Kind != CommissioningEventKind.SessionStarted)
+            throw new InvalidDataException("The first commissioning event must be SessionStarted.");
 
         var state = CommissioningState.AwaitingCaptainDecision;
         var stationTransfer = false;
