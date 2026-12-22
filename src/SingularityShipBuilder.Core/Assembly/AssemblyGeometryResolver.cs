@@ -83,6 +83,8 @@ public static class AssemblyGeometryResolver
                 continue;
 
             if (!modules.ContainsKey(definition.ModuleId) ||
+                !IsNormalized(definition.RotationX, definition.RotationY,
+                    definition.RotationZ, definition.RotationW) ||
                 !TryResolveModuleTransform(definition.ModuleId, assembly.RootModuleId,
                     modules, placements, moduleTransforms, new HashSet<string>(StringComparer.Ordinal),
                     out var moduleTransform))
@@ -137,6 +139,12 @@ public static class AssemblyGeometryResolver
         if (string.IsNullOrWhiteSpace(module.ParentModuleId) ||
             !modules.ContainsKey(module.ParentModuleId) ||
             !placements.TryGetValue(moduleId, out var placement) ||
+            !IsNormalized(placement.RotationX, placement.RotationY,
+                placement.RotationZ, placement.RotationW) ||
+            !double.IsFinite(placement.TranslationX) ||
+            !double.IsFinite(placement.TranslationY) ||
+            !double.IsFinite(placement.TranslationZ) ||
+            !Enum.IsDefined(placement.TranslationUnit) ||
             !TryResolveModuleTransform(module.ParentModuleId, rootModuleId,
                 modules, placements, cache, visiting, out var parentTransform))
         {
@@ -157,6 +165,13 @@ public static class AssemblyGeometryResolver
         cache[moduleId] = transform;
         visiting.Remove(moduleId);
         return true;
+    }
+
+    private static bool IsNormalized(double x, double y, double z, double w)
+    {
+        var normSquared = x * x + y * y + z * z + w * w;
+        return double.IsFinite(normSquared) &&
+            Math.Abs(normSquared - 1d) <= QuaternionNormTolerance;
     }
 
     private static double ToMetres(double value, AssemblyLengthUnit unit) =>
