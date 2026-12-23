@@ -35,6 +35,15 @@ public sealed record AssemblyGeometryResolution(
 /// All resolved centers are returned in assembly-root metres. This is not a
 /// collision, clearance, fit, structural or physical simulation solver.
 /// </summary>
+public sealed record ResolvedAssemblyPose(
+    double XMetres,
+    double YMetres,
+    double ZMetres,
+    double RotationX,
+    double RotationY,
+    double RotationZ,
+    double RotationW);
+
 public static class AssemblyGeometryResolver
 {
     private const double QuaternionNormTolerance = 1e-6;
@@ -109,6 +118,63 @@ public static class AssemblyGeometryResolver
 
         return new(assembly.Id, assembly.Revision, geometry.GeometryRevision,
             resolved, unresolved.Order(StringComparer.Ordinal).ToArray(), issueCodes);
+    }
+
+
+    /// <summary>
+    /// Resolves one authored module-local pose into assembly-root coordinates.
+    /// Returns false when the module chain is incomplete or the assembly/placement
+    /// declarations are invalid; missing placement is never interpreted as origin.
+    /// </summary>
+    public static bool TryResolveModuleLocalPose(
+        AssemblyDesign assembly,
+        string moduleId,
+        double x,
+        double y,
+        double z,
+        double rotationX,
+        double rotationY,
+        double rotationZ,
+        double rotationW,
+        AssemblyLengthUnit lengthUnit,
+        out ResolvedAssemblyPose pose)
+    {
+        ArgumentNullException.ThrowIfNull(assembly);
+        pose = new(0, 0, 0, 0, 0, 0, 0, 1);
+        if (string.IsNullOrWhiteSpace(moduleId) ||
+            !double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(z) ||
+            !Enum.IsDefined(lengthUnit) ||
+            !IsNormalized(rotationX, rotationY, rotationZ, rotationW) ||
+            !AssemblyDesignValidator.Validate(assembly).IsValid ||
+            !AssemblyPlacementValidator.Validate(assembly).IsValid)
+            return false;
+
+        var moduleGroups = (assembly.Modules ?? [])
+            .Where(module => module is not null && !string.IsNullOrWhiteSpace(module.Id))
+            .GroupBy(module => module.Id, StringComparer.Ordinal)
+            .Where(group => group.Count() == 1)
+            .ToDictionary(group => group.Key, group => group.Single(), StringComparer.Ordinal);
+        var placements = (assembly.Placements ?? [])
+            .Where(item => item is not null && !string.IsNullOrWhiteSpace(item.ModuleId))
+            .GroupBy(item => item.ModuleId, StringComparer.Ordinal)
+            .Where(group => group.Count() == 1)
+            .ToDictionary(group => group.Key, group => group.Single(), StringComparer.Ordinal);
+
+        if (!moduleGroups.ContainsKey(moduleId) ||
+            !TryResolveModuleTransform(moduleId, assembly.RootModuleId,
+                moduleGroups, placements, new Dictionary<string, Transform>(StringComparer.Ordinal),
+                new HashSet<string>(StringComparer.Ordinal), out var moduleTransform))
+            return false;
+
+        var localPosition = new Vector3(ToMetres(x, lengthUnit),
+            ToMetres(y, lengthUnit), ToMetres(z, lengthUnit));
+        var rootPosition = Add(moduleTransform.Translation,
+            Rotate(moduleTransform.Rotation, localPosition));
+        var rootRotation = Normalize(Multiply(moduleTransform.Rotation,
+            new Quaternion(rotationX, rotationY, rotationZ, rotationW)));
+        pose = new(rootPosition.X, rootPosition.Y, rootPosition.Z,
+            rootRotation.X, rootRotation.Y, rootRotation.Z, rootRotation.W);
+        return true;
     }
 
     private static bool TryResolveModuleTransform(
