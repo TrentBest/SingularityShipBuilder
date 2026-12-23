@@ -140,7 +140,7 @@ public static class AssemblyGeometryResolver
         out ResolvedAssemblyPose pose)
     {
         ArgumentNullException.ThrowIfNull(assembly);
-        pose = new(0, 0, 0, 0, 0, 0, 0, 1);
+        pose = new(0, 0, 0, 0, 0, 0, 1);
         if (string.IsNullOrWhiteSpace(moduleId) ||
             !double.IsFinite(x) || !double.IsFinite(y) || !double.IsFinite(z) ||
             !Enum.IsDefined(lengthUnit) ||
