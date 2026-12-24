@@ -44,8 +44,20 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Restore
-        run: dotnet restore tests/SingularityShipBuilder.Core.Tests/SingularityShipBuilder.Core.Tests.csproj
+        run: |
+          dotnet restore tests/SingularityShipBuilder.Core.Tests/SingularityShipBuilder.Core.Tests.csproj
+          dotnet restore samples/VesselSpaceTrialReplayExport/VesselSpaceTrialReplayExport.csproj
       - name: Build
-        run: dotnet build tests/SingularityShipBuilder.Core.Tests/SingularityShipBuilder.Core.Tests.csproj --configuration Release --no-restore
+        run: |
+          dotnet build tests/SingularityShipBuilder.Core.Tests/SingularityShipBuilder.Core.Tests.csproj --configuration Release --no-restore
+          dotnet build samples/VesselSpaceTrialReplayExport/VesselSpaceTrialReplayExport.csproj --configuration Release --no-restore
       - name: Test
         run: dotnet test tests/SingularityShipBuilder.Core.Tests/SingularityShipBuilder.Core.Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=tests.trx"
+      - name: Generate deterministic Physics-backed replay fixture
+        run: dotnet run --project samples/VesselSpaceTrialReplayExport/VesselSpaceTrialReplayExport.csproj --configuration Release --no-build -- artifacts/vessel-space-trial-replay.json
+      - name: Upload versioned replay fixture
+        uses: actions/upload-artifact@v4
+        with:
+          name: vessel-space-trial-replay
+          path: artifacts/vessel-space-trial-replay.json
+          if-no-files-found: error
