@@ -43,6 +43,8 @@ This page reports verified source scope, not aspirational feature completion.
 
 - Work-cell attachment proposals now receive a stable attachment ID at proposal time. A revision-pinned mating preflight combines analytic-geometry coverage, resolved interface datum position/orientation comparison, and authored aligned/opposed mating-axis checks; only an evaluator-issued successful receipt for that exact proposal and assembly revision can be passed to `Accept`. This is datum-level evidence only, not a contact, clearance, collision, strength or joint solver.
 
+- Revision-pinned vessel space-trial authoring profile: exact design/propulsion revision pins; explicit total mass composition, centre of mass and diagonal inertia; selected fixed-axis propulsion units and alignment evidence; drag inputs; world/body frames; initial state; gravity/environment selection; fixed timestep and bounded step count. Validation reuses the design and propulsion analyzers and fails closed on stale pins or incomplete assumptions. This is a validated input/readiness profile only; no Physics runtime adapter, achieved flight state, replay record or cockpit flight experience is implemented yet. Exact-head .NET 10 Restore/Build/Test passed in [Actions run #310](https://github.com/TrentBest/SingularityShipBuilder/actions/runs/51489891886) on commit `fdfaa99e359af9e9a9bc477654ac039e131e7b73`.
+
 ## Not implemented yet
 
 - A complete question library or interactive progressive builder UI.
