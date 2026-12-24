@@ -140,4 +140,26 @@ public sealed class VesselCommissioningSessionTests
         Assert.Throws<InvalidOperationException>(() =>
             VesselCommissioningController.Start(ship, stalePropulsion, assembly, Epoch));
     }
+
+    [Fact]
+    public void CommandsAdvanceOnlyTheirOwnCommissioningSession()
+    {
+        using var first = Start();
+        using var second = Start();
+
+        first.RecordCaptainDecision(true, "captain-first", Epoch.AddMinutes(1));
+
+        Assert.Equal(CommissioningState.AwaitingStationPermission, first.State);
+        Assert.Equal(CommissioningState.AwaitingCaptainDecision, second.State);
+        Assert.Equal(2, first.Events.Count);
+        Assert.Single(second.Events);
+
+        second.RecordCaptainDecision(false, "captain-second", Epoch.AddMinutes(1));
+
+        Assert.Equal(CommissioningState.AwaitingStationPermission, first.State);
+        Assert.Equal(CommissioningState.Aborted, second.State);
+        Assert.Equal(2, first.Events.Count);
+        Assert.Equal(2, second.Events.Count);
+    }
+
 }
