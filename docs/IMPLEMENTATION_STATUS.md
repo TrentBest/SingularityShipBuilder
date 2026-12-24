@@ -45,6 +45,30 @@ This page reports verified source scope, not aspirational feature completion.
 
 - Revision-pinned vessel space-trial profile and executable first-slice runner: exact design/propulsion/profile pins; explicit total mass composition, body-frame centre of mass and diagonal inertia; selected fixed-axis propulsion units and alignment evidence; drag inputs; world/body frames; initial body-origin state; gravity/environment selection; fixed timestep and bounded step count. `VesselSpaceTrialRunner` consumes the pinned Physics sibling source through `FlightDynamicsWrenchStepper` and `NewtonianGravityField.Sample`; it does not duplicate force or integration equations. It maps body-origin position and velocity to the COM reference point (including the angular-velocity cross-offset term), advances Physics, then maps each achieved state back. The immutable run records source pins, throttle, every achieved step, force/torque breakdown and replay states; zero, uniform and point-mass gravity use Physics-owned paths. Replay capture is capped at 100,000 steps. `VesselSpaceTrialReplaySerializer` exports the run as the versioned `singularity.shipbuilder.space-trial-replay.v1` neutral JSON handoff, including exact source pins, environment, propulsion selection and component identities explicitly marked `geometryStatus: not-provided`; stale/mismatched runs are rejected. The exact-head .NET 10 Restore/Build/Test passed in [Actions run #319](https://github.com/TrentBest/SingularityShipBuilder/actions/runs/51493628352) on commit `c6b59143835a5efdda410d0fce1cd73b2aaf59c5`. CI also builds and executes the deterministic .NET 10 sample at [VesselSpaceTrialReplayExport](../samples/VesselSpaceTrialReplayExport/README.md), then uploads the generated JSON as the `vessel-space-trial-replay` artifact. The artifact was verified present on run #319 (13,276 bytes). This is a bounded headless space-trial consumer, not yet pilot controls, an operational spacecraft simulator, or a rendered/cockpit visitor experience.
 
+
+## Cross-repository fighter visitor handoff
+
+The first visitor-facing fighter replay is implemented in Visualize at
+[\`samples/ShipBuilderSpaceTrial\`](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/tree/development/samples/ShipBuilderSpaceTrial).
+It consumes the bundled proof excerpt extracted from the actual 250-step ShipBuilder CI artifact
+([run #319](https://github.com/TrentBest/SingularityShipBuilder/actions/runs/51493628352))
+and can also load the full replay JSON. The scene currently uses explicitly authored preview
+geometry, exterior/cockpit observers, recorded-state playback and replay-derived telemetry.
+It does not infer geometry from ShipBuilder component identities or re-run flight physics.
+
+Visualize has also implemented a provenance-preserving C# Renderer-to-Visualize export bridge
+([commit 358b6c5](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/commit/358b6c56719f47fc868261a5e972fed82887b379)).
+That bridge is not yet the source of frames for the fighter browser page; the page still builds
+its Visualize submission envelope in the browser. Wiring the fighter visitor through the C#
+Renderer frame producer and the existing exporter remains the next cross-repository integration.
+
+The visitor is committed but **not yet verified live on Pages**. The latest observed Visualize
+Pages run [#748](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/actions/runs/51499234691)
+failed its "Test cinematic beats, instrument routing, and visitor handoff" gate, so deployment
+was skipped. This is a Visualize-side publication gate, not a ShipBuilder simulation failure.
+ShipBuilder's own Pages site/workflow remains intentionally absent; its responsibility is the
+source-backed replay and reproducible CI artifact consumed by Visualize.
+
 ## Not implemented yet
 
 - A complete question library or interactive progressive builder UI.
@@ -61,7 +85,7 @@ This page reports verified source scope, not aspirational feature completion.
 - FSM_API orchestration beyond the vessel-commissioning lifecycle, MicroBundle contracts, FSM_COS composition, AnyApp/WebApp/MyVR/ServerApp/ConsoleApp host adapters, multiplayer and NPC crew simulation.
 - Full vessel operating simulation: pilot/cockpit controls, attitude-control torque and actuator authority, propulsion/energy integration, propellant depletion, aerodynamic lift/control surfaces, per-engine placement moments, collisions/docking/landing, AI/autopilot authority handoff and production telemetry. The current bounded runner has fixed-axis thrust, constant-coefficient drag, zero/uniform/point-mass gravity, diagonal inertia and deterministic replay only. The target progression is documented in [Structural Compute and Vessel Operations Roadmap](STRUCTURAL_COMPUTE_AND_OPERATIONS_ROADMAP.md).
 - The interactive design-room UI, shipyard manifestation and inhabitable multi-view walkthrough. The spatial concept is documented in [Orbital Shipyard Design Room](DESIGN_ROOM_EXPERIENCE.md); it is not yet implemented.
-- Showcase experience and GitHub Pages deployment. The immersive benchmark and acceptance gates are recorded in [Pages Showcase Parity](PAGES_SHOWCASE_PARITY.md); no Ship Builder site or Pages deployment workflow exists yet. The Renderer-backed fighter scene and replay consumer are coordinated in [Visualize issue #70](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/70); do not deploy a static placeholder before the runnable visitor path and browser smoke tests exist.
+- A ShipBuilder-owned Pages site/workflow and an interactive ShipBuilder design-room experience. The fighter replay visitor is implemented in Visualize (see the cross-repository status above), but its live Pages deployment is not yet verified; the latest Pages gate failed before deployment. The Renderer C# export bridge exists, but the fighter browser page has not yet switched to that source-side frame path. Continue coordination through [Visualize issue #70](https://github.com/TrentBest/TheSingularityWorkshop.Visualize/issues/70); do not duplicate the Visualize visitor or publish a static ShipBuilder placeholder.
 
 - The package manifest contract exists, but no complete source-backed Starbase 01 package has been populated with actual hull, interior, structural, propulsion and subsystem records. The seed still has no authored module transforms or interfaces/attachments, and no system requirements or construction lifecycle. The manifest validator does not retrieve external records or execute each discipline validator. BLACKOUT PROTOCOL's player/hostile vessel pair remains a domain-integration gap; see [BLACKOUT PROTOCOL design gap](BLACKOUT_PROTOCOL_DESIGN_GAP.md).
 
