@@ -41,6 +41,8 @@ This page reports verified source scope, not aspirational feature completion.
 - Interior-arrangement validation for identities, revisions, duplicate IDs, deck/compartment references, coordinate-space consistency for compartment boundaries and opening endpoints, boundary point count, non-zero floor-boundary area, proper self-intersection, same-deck interior overlap, opening boundary anchoring and positive clear dimensions.
 - Compartment connectivity analysis over authored openings, reporting which compartments are topologically connected to an exterior opening and which are not; this is graph reachability only, not access/egress or escape adequacy.
 
+- Work-cell attachment proposals now receive a stable attachment ID at proposal time. A revision-pinned mating preflight combines analytic-geometry coverage, resolved interface datum position/orientation comparison, and authored aligned/opposed mating-axis checks; only an evaluator-issued successful receipt for that exact proposal and assembly revision can be passed to `Accept`. This is datum-level evidence only, not a contact, clearance, collision, strength or joint solver.
+
 ## Not implemented yet
 
 - A complete question library or interactive progressive builder UI.
