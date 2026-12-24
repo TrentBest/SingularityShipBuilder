@@ -101,6 +101,8 @@ The event log proves what this session recorded. It does not prove that an exter
 
 The event log is durable domain history; it is not a serialization of the FSM runtime. ShipBuilder may use FSM_API to execute the commissioning lifecycle, with a caller-owned context and host-selected update cadence. FSM_API owns definitions, handles, transition evaluation, and supported lifecycle operations. ShipBuilder owns commissioning facts and the event-log format. No FSM_API runtime object is persisted by this contract.
 
+Command-driven commissioning sessions use an FSM definition with manual process rate `0` and advance only their own `FSMHandle.Update(...)` after a validated command is staged. They must not call `FsmApi.Interaction.Update(processingGroup)` for this path: that operation advances every live instance in the shared group, allowing unrelated sessions to consume each other's pending commands. This is an instance-isolation requirement, not merely a test convenience.
+
 See also:
 - [FSM_Serialization domain inventory](https://github.com/TrentBest/TheSingularityWorkshop.FSM_Serialization/blob/development/docs/SERIALIZATION_DOMAIN.md)
 - [FSM_Serialization test matrix](https://github.com/TrentBest/TheSingularityWorkshop.FSM_Serialization/blob/development/docs/TEST_MATRIX.md)
