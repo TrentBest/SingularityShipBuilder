@@ -23,5 +23,12 @@
     <ProjectReference
       Include="../../../TheSingularityWorkshop.FSM_Serialization/TheSingularityWorkshop.FSM_Serialization.csproj"
       Condition="!Exists('../../fsm-serialization/TheSingularityWorkshop.FSM_Serialization.csproj') and Exists('../../../TheSingularityWorkshop.FSM_Serialization/TheSingularityWorkshop.FSM_Serialization.csproj')" />
+    <!-- Physics is consumed from the exact sibling source revision validated by CI; no package version moves. -->
+    <ProjectReference
+      Include="../../physics/TheSingularityWorkshop.Physics.csproj"
+      Condition="Exists('../../physics/TheSingularityWorkshop.Physics.csproj')" />
+    <ProjectReference
+      Include="../../../TheSingularityWorkshop.Physics/TheSingularityWorkshop.Physics.csproj"
+      Condition="!Exists('../../physics/TheSingularityWorkshop.Physics.csproj') and Exists('../../../TheSingularityWorkshop.Physics/TheSingularityWorkshop.Physics.csproj')" />
   </ItemGroup>
 </Project>
