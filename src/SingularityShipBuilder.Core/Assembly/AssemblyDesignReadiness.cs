@@ -11,9 +11,16 @@ public sealed record AssemblyDesignReadinessReport(
     IReadOnlyList<string> AttachmentsWithoutDefinedConnection,
     IReadOnlyList<string> UnpinnedImportedSources)
 {
+    /// <summary>
+    /// Non-root modules whose transform into the direct parent's frame has not
+    /// been authored. A missing placement is unknown, not an origin placement.
+    /// </summary>
+    public IReadOnlyList<string> ModulesWithoutPlacements { get; init; } = [];
+
     public bool HasUnresolvedDesignInputs =>
         ModulesWithoutInterfaces.Count > 0 ||
         ModulesWithoutParentAttachments.Count > 0 ||
+        ModulesWithoutPlacements.Count > 0 ||
         CandidateModules.Count > 0 ||
         AttachmentsWithoutDefinedConnection.Count > 0 ||
         UnpinnedImportedSources.Count > 0;
@@ -27,6 +34,7 @@ public static class AssemblyDesignReadinessEvaluator
         var interfaces = design.Interfaces ?? [];
         var attachments = design.Attachments ?? [];
         var modules = design.Modules ?? [];
+        var placements = design.Placements ?? [];
 
         var modulesWithoutInterfaces = modules
             .Where(module => module is not null &&
@@ -46,6 +54,19 @@ public static class AssemblyDesignReadinessEvaluator
             .Where(module => module is not null &&
                 module.Id != design.RootModuleId &&
                 !attachedChildModules.Contains(module.Id))
+            .Select(module => module.Id)
+            .OrderBy(id => id, StringComparer.Ordinal)
+            .ToArray();
+
+        var placedModules = placements
+            .Where(placement => placement is not null)
+            .Select(placement => placement.ModuleId)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var modulesWithoutPlacements = modules
+            .Where(module => module is not null &&
+                module.Id != design.RootModuleId &&
+                !placedModules.Contains(module.Id))
             .Select(module => module.Id)
             .OrderBy(id => id, StringComparer.Ordinal)
             .ToArray();
@@ -72,7 +93,10 @@ public static class AssemblyDesignReadinessEvaluator
             .ToArray();
 
         return new(modulesWithoutInterfaces, modulesWithoutParentAttachments,
-            candidateModules, attachmentsWithoutDefinedConnection, unpinnedImportedSources);
+            candidateModules, attachmentsWithoutDefinedConnection, unpinnedImportedSources)
+        {
+            ModulesWithoutPlacements = modulesWithoutPlacements
+        };
     }
 
     private static bool IsImmutableCommitSha(string? value) =>
