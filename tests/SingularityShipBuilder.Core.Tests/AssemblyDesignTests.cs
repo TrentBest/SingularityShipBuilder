@@ -116,6 +116,36 @@ public sealed class AssemblyDesignTests
     }
 
     [Fact]
+    public void ReadinessReportsMissingModulePlacementsSeparatelyFromAttachments()
+    {
+        var design = ValidDesign();
+
+        var report = AssemblyDesignReadinessEvaluator.Evaluate(design);
+
+        Assert.Equal(["ring"], report.ModulesWithoutPlacements);
+        Assert.Contains("ring", report.ModulesWithoutParentAttachments);
+        Assert.True(report.HasUnresolvedDesignInputs);
+    }
+
+    [Fact]
+    public void AuthoredPlacementClearsOnlyThePlacementReadinessGap()
+    {
+        var design = ValidDesign() with
+        {
+            Placements =
+            [
+                new("ring", "station.root", 0, 12.5, -3, 0, 0, 0, 1,
+                    AssemblyLengthUnit.Metre, AssemblyEvidence.UserSpecified)
+            ]
+        };
+
+        var report = AssemblyDesignReadinessEvaluator.Evaluate(design);
+
+        Assert.Empty(report.ModulesWithoutPlacements);
+        Assert.Contains("ring", report.ModulesWithoutParentAttachments);
+    }
+
+    [Fact]
     public void RejectsImportedAttachmentsWithoutEvidenceReference()
     {
         var design = ValidDesign() with
