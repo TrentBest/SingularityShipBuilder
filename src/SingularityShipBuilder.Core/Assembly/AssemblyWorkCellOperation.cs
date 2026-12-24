@@ -9,7 +9,8 @@ public sealed record AssemblyWorkCellOperation(
     int AssemblyDesignRevision,
     string ParentInterfaceId,
     string ChildInterfaceId,
-    AssemblyAttachmentKind AttachmentKind)
+    AssemblyAttachmentKind AttachmentKind,
+    string ProposedAttachmentId)
 {
     public static AssemblyWorkCellOperation Propose(
         AssemblyDesign assembly,
@@ -24,7 +25,7 @@ public sealed record AssemblyWorkCellOperation(
             throw new ArgumentOutOfRangeException(nameof(attachmentKind),
                 "A work-cell operation requires an explicitly declared attachment kind.");
         return new(assembly.Id, assembly.Revision, parentInterfaceId.Trim(),
-            childInterfaceId.Trim(), attachmentKind);
+            childInterfaceId.Trim(), attachmentKind, $"workcell.{Guid.NewGuid():N}");
     }
 
     /// <summary>
@@ -64,8 +65,13 @@ public sealed record AssemblyWorkCellOperation(
                 item.ChildInterfaceId == ChildInterfaceId))
             throw new InvalidOperationException("The proposed interface relationship already exists.");
 
+        if (string.IsNullOrWhiteSpace(ProposedAttachmentId) ||
+            assembly.Attachments.Any(item => item.Id == ProposedAttachmentId))
+            throw new InvalidOperationException(
+                "The proposed attachment identity is missing or already in use.");
+
         var attachment = new AssemblyAttachment(
-            $"workcell.{Guid.NewGuid():N}", ParentInterfaceId, ChildInterfaceId,
+            ProposedAttachmentId, ParentInterfaceId, ChildInterfaceId,
             AttachmentKind, AssemblyEvidence.UserSpecified, acceptanceEvidenceReference.Trim());
 
         var revised = assembly.Revise(assembly.Modules, assembly.Interfaces,
