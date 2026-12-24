@@ -28,11 +28,13 @@ public sealed class AssemblyWorkCellOperationTests
         var proposal = AssemblyWorkCellOperation.Propose(
             design, "station.mount", "ring.mount", AssemblyAttachmentKind.Rigid);
 
+        var proposedAttachmentId = proposal.ProposedAttachmentId;
         var revised = proposal.Accept(design, "operator-acceptance-001");
 
         Assert.Equal(design.Id, revised.Id);
         Assert.Equal(design.Revision + 1, revised.Revision);
         var attachment = Assert.Single(revised.Attachments);
+        Assert.Equal(proposedAttachmentId, attachment.Id);
         Assert.Equal("station.mount", attachment.ParentInterfaceId);
         Assert.Equal("ring.mount", attachment.ChildInterfaceId);
         Assert.Equal(AssemblyEvidence.UserSpecified, attachment.Evidence);
