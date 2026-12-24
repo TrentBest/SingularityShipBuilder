@@ -48,7 +48,24 @@ public static class AssemblyMatingAxisConventionValidator
     public static AssemblyMatingAxisConventionValidation Validate(
         AssemblyDesign assembly,
         AssemblyInterfaceAnchorSet anchors,
-        AssemblyMatingAxisConventionSet conventions)
+        AssemblyMatingAxisConventionSet conventions) =>
+        ValidateCore(assembly, anchors, conventions, null);
+
+    public static AssemblyMatingAxisConventionValidation ValidateForProposal(
+        AssemblyDesign assembly,
+        AssemblyInterfaceAnchorSet anchors,
+        AssemblyMatingAxisConventionSet conventions,
+        AssemblyWorkCellOperation operation)
+    {
+        ArgumentNullException.ThrowIfNull(operation);
+        return ValidateCore(assembly, anchors, conventions, operation);
+    }
+
+    private static AssemblyMatingAxisConventionValidation ValidateCore(
+        AssemblyDesign assembly,
+        AssemblyInterfaceAnchorSet anchors,
+        AssemblyMatingAxisConventionSet conventions,
+        AssemblyWorkCellOperation? operation)
     {
         ArgumentNullException.ThrowIfNull(assembly);
         ArgumentNullException.ThrowIfNull(anchors);
@@ -85,12 +102,19 @@ public static class AssemblyMatingAxisConventionValidator
                 continue;
             }
 
-            if (!attachments.TryGetValue(item.AttachmentId, out var matches) ||
-                matches.Length != 1 ||
-                matches[0].ParentInterfaceId != item.ParentInterfaceId ||
-                matches[0].ChildInterfaceId != item.ChildInterfaceId)
+            var committedMatch = attachments.TryGetValue(item.AttachmentId, out var matches) &&
+                matches.Length == 1 &&
+                matches[0].ParentInterfaceId == item.ParentInterfaceId &&
+                matches[0].ChildInterfaceId == item.ChildInterfaceId;
+            var proposedMatch = operation is not null &&
+                operation.ProposedAttachmentId == item.AttachmentId &&
+                operation.ParentInterfaceId == item.ParentInterfaceId &&
+                operation.ChildInterfaceId == item.ChildInterfaceId &&
+                operation.AssemblyDesignId == assembly.Id &&
+                operation.AssemblyDesignRevision == assembly.Revision;
+            if (!committedMatch && !proposedMatch)
                 issues.Add(new("assembly.mating-axis.attachment.unresolved",
-                    $"Convention '{item.AttachmentId}' must match exactly one declared attachment and its interface pair."));
+                    $"Convention '{item.AttachmentId}' must match exactly one committed attachment or the exact revision-pinned work-cell proposal."));
 
             if (!ValidUnitAxis(item.ParentAxisX, item.ParentAxisY, item.ParentAxisZ) ||
                 !ValidUnitAxis(item.ChildAxisX, item.ChildAxisY, item.ChildAxisZ))
@@ -131,15 +155,42 @@ public static class AssemblyMatingAxisAssessor
         string attachmentId,
         double maximumAngularDeviationRadians)
     {
+        return AssessCore(assembly, anchors, conventions, resolution,
+            attachmentId, maximumAngularDeviationRadians, null);
+    }
+
+    public static AssemblyMatingAxisAssessment AssessProposal(
+        AssemblyDesign assembly,
+        AssemblyInterfaceAnchorSet anchors,
+        AssemblyMatingAxisConventionSet conventions,
+        AssemblyInterfaceAnchorResolution resolution,
+        AssemblyWorkCellOperation operation,
+        double maximumAngularDeviationRadians)
+    {
+        ArgumentNullException.ThrowIfNull(operation);
+        return AssessCore(assembly, anchors, conventions, resolution,
+            operation.ProposedAttachmentId, maximumAngularDeviationRadians, operation);
+    }
+
+    private static AssemblyMatingAxisAssessment AssessCore(
+        AssemblyDesign assembly,
+        AssemblyInterfaceAnchorSet anchors,
+        AssemblyMatingAxisConventionSet conventions,
+        AssemblyInterfaceAnchorResolution resolution,
+        string attachmentId,
+        double maximumAngularDeviationRadians,
+        AssemblyWorkCellOperation? operation)
+    {
         ArgumentNullException.ThrowIfNull(assembly);
         ArgumentNullException.ThrowIfNull(anchors);
         ArgumentNullException.ThrowIfNull(conventions);
         ArgumentNullException.ThrowIfNull(resolution);
         ArgumentException.ThrowIfNullOrWhiteSpace(attachmentId);
 
-        var issues = AssemblyMatingAxisConventionValidator
-            .Validate(assembly, anchors, conventions).Issues
-            .Select(issue => issue.Code).ToList();
+        var validation = operation is null
+            ? AssemblyMatingAxisConventionValidator.Validate(assembly, anchors, conventions)
+            : AssemblyMatingAxisConventionValidator.ValidateForProposal(assembly, anchors, conventions, operation);
+        var issues = validation.Issues.Select(issue => issue.Code).ToList();
 
         if (resolution.AssemblyId != assembly.Id ||
             resolution.AssemblyRevision != assembly.Revision ||
