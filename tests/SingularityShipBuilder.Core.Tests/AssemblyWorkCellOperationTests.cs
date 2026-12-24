@@ -58,7 +58,7 @@ public sealed class AssemblyWorkCellOperationTests
                 AssemblyMatingAxisRelationship.Opposed, AssemblyEvidence.UserSpecified)
         ]);
         return AssemblyWorkCellMatingPreflight.Evaluate(proposal, design, geometry,
-            anchors, conventions, new AssemblyMatingCriteria(0, 0), 0.001);
+            anchors, conventions, new AssemblyMatingCriteria(0, Math.PI), 0.001);
     }
 
     [Fact]
