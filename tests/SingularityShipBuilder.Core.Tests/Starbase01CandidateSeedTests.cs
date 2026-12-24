@@ -32,6 +32,7 @@ public sealed class Starbase01CandidateSeedTests
 
         Assert.Equal(15, readiness.ModulesWithoutInterfaces.Count);
         Assert.Equal(14, readiness.ModulesWithoutParentAttachments.Count);
+        Assert.Equal(14, readiness.ModulesWithoutPlacements.Count);
         Assert.Empty(readiness.UnpinnedImportedSources);
         Assert.True(readiness.HasUnresolvedDesignInputs);
     }
