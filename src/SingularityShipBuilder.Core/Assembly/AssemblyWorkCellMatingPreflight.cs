@@ -8,7 +8,7 @@ public sealed class AssemblyWorkCellPreflight
 {
     internal AssemblyWorkCellPreflight(
         Guid assemblyId, int assemblyRevision, string proposedAttachmentId,
-        string parentInterfaceId, string childInterfaceId, int geometryRevision,
+        string parentInterfaceId, string childInterfaceId, AssemblyAttachmentKind attachmentKind, int geometryRevision,
         int anchorRevision, int conventionRevision,
         AssemblyWorkCellGeometryReadiness geometry,
         AssemblyMatingAssessment mating,
@@ -19,6 +19,7 @@ public sealed class AssemblyWorkCellPreflight
         ProposedAttachmentId = proposedAttachmentId;
         ParentInterfaceId = parentInterfaceId;
         ChildInterfaceId = childInterfaceId;
+        AttachmentKind = attachmentKind;
         GeometryRevision = geometryRevision;
         AnchorRevision = anchorRevision;
         ConventionRevision = conventionRevision;
@@ -32,6 +33,7 @@ public sealed class AssemblyWorkCellPreflight
     public string ProposedAttachmentId { get; }
     public string ParentInterfaceId { get; }
     public string ChildInterfaceId { get; }
+    public AssemblyAttachmentKind AttachmentKind { get; }
     public int GeometryRevision { get; }
     public int AnchorRevision { get; }
     public int ConventionRevision { get; }
@@ -75,7 +77,7 @@ public static class AssemblyWorkCellMatingPreflight
 
         return new(assembly.Id, assembly.Revision, operation.ProposedAttachmentId,
             operation.ParentInterfaceId, operation.ChildInterfaceId,
-            geometry.GeometryRevision, anchors.AnchorRevision,
+            operation.AttachmentKind, geometry.GeometryRevision, anchors.AnchorRevision,
             conventions.ConventionRevision, geometryReadiness, mating, axis);
     }
 }
