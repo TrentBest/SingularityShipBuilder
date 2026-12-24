@@ -33,10 +33,22 @@ public sealed record AssemblyWorkCellOperation(
     /// The supplied evidence reference records operator acceptance; no geometric or
     /// physical alignment is inferred from the interface declarations.
     /// </summary>
-    public AssemblyDesign Accept(AssemblyDesign assembly, string acceptanceEvidenceReference)
+    public AssemblyDesign Accept(
+        AssemblyDesign assembly,
+        AssemblyWorkCellPreflight preflight,
+        string acceptanceEvidenceReference)
     {
         ArgumentNullException.ThrowIfNull(assembly);
+        ArgumentNullException.ThrowIfNull(preflight);
         ArgumentException.ThrowIfNullOrWhiteSpace(acceptanceEvidenceReference);
+        if (!preflight.IsReady ||
+            preflight.AssemblyId != AssemblyDesignId ||
+            preflight.AssemblyRevision != AssemblyDesignRevision ||
+            preflight.ProposedAttachmentId != ProposedAttachmentId ||
+            preflight.ParentInterfaceId != ParentInterfaceId ||
+            preflight.ChildInterfaceId != ChildInterfaceId)
+            throw new InvalidOperationException(
+                "A successful preflight for this exact proposal and assembly revision is required.");
         if (assembly.Id != AssemblyDesignId || assembly.Revision != AssemblyDesignRevision)
             throw new InvalidOperationException(
                 "The work-cell proposal is stale or belongs to a different assembly.");
