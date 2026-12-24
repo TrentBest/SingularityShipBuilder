@@ -182,4 +182,40 @@ public sealed class AssemblyEngineeringPackageTests
         Assert.Equal(revisedAssembly.Revision, revised.AssemblyDesignRevision);
         Assert.Equal(revisedAssembly.Id, revised.AssemblyDesignId);
     }
+
+    [Fact]
+    public void AssemblyAwareReadinessCombinesDisciplineCoverageAndStarbaseDesignGaps()
+    {
+        var assembly = Starbase01CandidateSeed.Create();
+        var package = AssemblyEngineeringPackage.Create(
+            "Starbase 01 engineering package",
+            assembly,
+            [
+                AssemblyDisciplineKind.Hull,
+                AssemblyDisciplineKind.InteriorArrangement,
+                AssemblyDisciplineKind.Structure,
+                AssemblyDisciplineKind.Propulsion
+            ]);
+
+        var readiness = AssemblyEngineeringPackageReadinessEvaluator.Evaluate(package, assembly);
+
+        Assert.Equal(
+            new[]
+            {
+                AssemblyDisciplineKind.Hull,
+                AssemblyDisciplineKind.InteriorArrangement,
+                AssemblyDisciplineKind.Structure,
+                AssemblyDisciplineKind.Propulsion
+            },
+            readiness.MissingRequiredDisciplines);
+        Assert.NotNull(readiness.AssemblyDesignReadiness);
+        Assert.Equal(15, readiness.AssemblyDesignReadiness.ModulesWithoutInterfaces.Count);
+        Assert.Equal(14, readiness.AssemblyDesignReadiness.ModulesWithoutParentAttachments.Count);
+        Assert.Equal(14, readiness.AssemblyDesignReadiness.ModulesWithoutPlacements.Count);
+        Assert.Equal(15, readiness.AssemblyDesignReadiness.CandidateModules.Count);
+        Assert.True(readiness.HasUnresolvedDisciplines);
+        Assert.True(readiness.HasUnresolvedDesignInputs);
+        Assert.True(readiness.HasUnresolvedEngineeringInputs);
+    }
+
 }
