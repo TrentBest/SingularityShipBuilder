@@ -118,7 +118,7 @@ public sealed class AssemblyDesignTests
     [Fact]
     public void ReadinessReportsMissingModulePlacementsSeparatelyFromAttachments()
     {
-        var design = ValidDesign();
+        var design = ValidDesign() with { Attachments = [] };
 
         var report = AssemblyDesignReadinessEvaluator.Evaluate(design);
 
@@ -132,6 +132,7 @@ public sealed class AssemblyDesignTests
     {
         var design = ValidDesign() with
         {
+            Attachments = [],
             Placements =
             [
                 new("ring", "station.root", 0, 12.5, -3, 0, 0, 0, 1,
