@@ -100,12 +100,12 @@ public sealed class AssemblyWorkCellOperationTests
     }
 
     [Fact]
-    public void RejectsCommitWhenMatingAxisDoesNotMeetAuthoredConvention()
+    public void PreflightBindsMatingAxisToExactProposedAttachment()
     {
         var design = Design();
         var proposal = AssemblyWorkCellOperation.Propose(
             design, "station.mount", "ring.mount", AssemblyAttachmentKind.Rigid);
-        var preflight = Preflight(proposal, design) with { };
+        var preflight = Preflight(proposal, design);
         Assert.True(preflight.Mating.IsWithinCriteria);
         Assert.True(preflight.MatingAxis.IsWithinCriteria);
         Assert.Equal(proposal.ProposedAttachmentId, preflight.ProposedAttachmentId);
