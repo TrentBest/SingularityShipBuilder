@@ -115,7 +115,7 @@ public sealed class VesselCommissioningController : IDisposable
         _context.PendingCommand = command;
         try
         {
-            FsmApi.Interaction.Update(ProcessingGroup);
+            _handle.Update(ProcessingGroup);
             if (string.Equals(previousState, _handle.CurrentState, StringComparison.Ordinal) ||
                 _context.PendingCommand is not null)
             {
@@ -139,7 +139,7 @@ public sealed class VesselCommissioningController : IDisposable
                 return;
 
             var builder = FsmApi.Create.CreateFiniteStateMachine(
-                DefinitionName, processRate: -1, processingGroup: ProcessingGroup);
+                DefinitionName, processRate: 0, processingGroup: ProcessingGroup);
 
             foreach (var state in Enum.GetNames<CommissioningState>())
             {
