@@ -33,6 +33,13 @@ jobs:
           ref: c28adb80eebbe5c5e311a9a92f27579c179daed1
           path: fsm-serialization
           persist-credentials: false
+      - name: Check out pinned Physics development source
+        uses: actions/checkout@v4
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Physics
+          ref: d97b09d96b12a8b4ec4398e0dca21ed6f0d5f120
+          path: physics
+          persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
