@@ -178,7 +178,19 @@ public static class AssemblyEngineeringPackageValidator
 public sealed record AssemblyEngineeringPackageReadiness(
     IReadOnlyList<AssemblyDisciplineKind> MissingRequiredDisciplines)
 {
+    /// <summary>
+    /// Optional assembly-design gaps included by the assembly-aware evaluator.
+    /// Discipline-only evaluation leaves this null.
+    /// </summary>
+    public AssemblyDesignReadinessReport? AssemblyDesignReadiness { get; init; }
+
     public bool HasUnresolvedDisciplines => MissingRequiredDisciplines.Count > 0;
+
+    public bool HasUnresolvedDesignInputs =>
+        AssemblyDesignReadiness?.HasUnresolvedDesignInputs ?? false;
+
+    public bool HasUnresolvedEngineeringInputs =>
+        HasUnresolvedDisciplines || HasUnresolvedDesignInputs;
 }
 
 public static class AssemblyEngineeringPackageReadinessEvaluator
@@ -195,5 +207,21 @@ public static class AssemblyEngineeringPackageReadinessEvaluator
             .Distinct()
             .OrderBy(discipline => discipline)
             .ToArray());
+    }
+
+    /// <summary>
+    /// Combines package discipline coverage with the referenced assembly's design
+    /// completeness report. This is a readiness summary, not a solver or buildability
+    /// verdict; external discipline records still require their own resolution/validation.
+    /// </summary>
+    public static AssemblyEngineeringPackageReadiness Evaluate(
+        AssemblyEngineeringPackage package,
+        AssemblyDesign assembly)
+    {
+        ArgumentNullException.ThrowIfNull(assembly);
+        return Evaluate(package) with
+        {
+            AssemblyDesignReadiness = AssemblyDesignReadinessEvaluator.Evaluate(assembly)
+        };
     }
 }
