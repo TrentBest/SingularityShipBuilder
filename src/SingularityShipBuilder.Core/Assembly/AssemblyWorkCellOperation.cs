@@ -46,7 +46,8 @@ public sealed record AssemblyWorkCellOperation(
             preflight.AssemblyRevision != AssemblyDesignRevision ||
             preflight.ProposedAttachmentId != ProposedAttachmentId ||
             preflight.ParentInterfaceId != ParentInterfaceId ||
-            preflight.ChildInterfaceId != ChildInterfaceId)
+            preflight.ChildInterfaceId != ChildInterfaceId ||
+            preflight.AttachmentKind != AttachmentKind)
             throw new InvalidOperationException(
                 "A successful preflight for this exact proposal and assembly revision is required.");
         if (assembly.Id != AssemblyDesignId || assembly.Revision != AssemblyDesignRevision)
