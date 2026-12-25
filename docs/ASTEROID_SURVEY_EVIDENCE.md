@@ -36,3 +36,23 @@ AsteroidSurveySerializer emits the schema singularity.shipbuilder.asteroid-surve
 This is a domain evidence contract, not a sensor simulator, Physics query implementation, asteroid material model, valuation engine or wallet. It does not generate scan results or mint fictional currency. Physics remains authoritative for asteroid state and supported physical observations; Visualize presents the result; Economy owns quotes and settlement. A scan may support a discovery quote, but recovery payout requires accepted delivered material under Economy's rules.
 
 The sample values in AsteroidSurveyEvidenceTests are explicitly test fixtures, not measured asteroid data.
+
+## Revisioned sensor-suite declarations
+
+A vessel's asteroid-survey sensor suite is represented by a revisioned
+`AsteroidSurveySensorConfiguration`. It pins the configuration identity and
+revision to the exact vessel-design identity and revision that installs it.
+
+Each declared capability identifies a stable signal, its output unit, and a
+capability-evidence reference. Validation rejects duplicate or incomplete
+capabilities. A current-design check rejects a suite when the vessel design has
+advanced beyond the revision against which it was configured.
+
+`AsteroidSurveySensorConfigurationValidator.ValidateSurvey` verifies that a
+survey uses the exact configuration identity/revision and that every reported
+signal and unit is declared by that suite. Unsupported signals, mismatched
+units, and stale configuration pins fail closed.
+
+This is a declaration and compatibility contract only. It does not simulate
+sensor hardware, generate readings, infer composition, or establish that a
+capability is physically realized beyond its referenced evidence.
