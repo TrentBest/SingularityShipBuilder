@@ -179,6 +179,58 @@ public static class AsteroidSurveyEvidenceValidator
         return new AsteroidSurveyValidationResult(issues.AsReadOnly());
     }
 
+    /// <summary>
+    /// Validates evidence and rejects it when the currently selected asteroid geometry or
+    /// sensor configuration has advanced beyond the exact revisions observed by the scan.
+    /// </summary>
+    public static AsteroidSurveyValidationResult ValidateAgainstCurrentSource(
+        AsteroidSurveyEvidence evidence,
+        AsteroidSurveySourcePin currentSource,
+        AsteroidSurveySensorPin currentSensor)
+    {
+        ArgumentNullException.ThrowIfNull(evidence);
+        ArgumentNullException.ThrowIfNull(currentSource);
+        ArgumentNullException.ThrowIfNull(currentSensor);
+
+        var issues = Validate(evidence).Issues.ToList();
+        if (evidence.Source is not null)
+        {
+            if (evidence.Source.AsteroidId != currentSource.AsteroidId)
+                issues.Add(new("survey.source.asteroid.identity.stale",
+                    "The survey belongs to a different asteroid than the currently selected target."));
+            if (evidence.Source.AsteroidRevision != currentSource.AsteroidRevision)
+                issues.Add(new("survey.source.asteroid.revision.stale",
+                    "The asteroid changed after this survey was acquired."));
+            if (evidence.Source.GeometryRevision != currentSource.GeometryRevision)
+                issues.Add(new("survey.source.geometry.revision.stale",
+                    "The asteroid geometry changed after this survey was acquired."));
+            if (!StringComparer.Ordinal.Equals(
+                    evidence.Source.PhysicsSourceRevision, currentSource.PhysicsSourceRevision))
+                issues.Add(new("survey.source.physics.revision.stale",
+                    "The Physics source revision differs from the survey source."));
+            if (!StringComparer.Ordinal.Equals(
+                    evidence.Source.CoordinateFrameId, currentSource.CoordinateFrameId))
+                issues.Add(new("survey.source.frame.stale",
+                    "The current asteroid source uses a different coordinate frame."));
+            if (!StringComparer.Ordinal.Equals(
+                    evidence.Source.SpatialUnit, currentSource.SpatialUnit))
+                issues.Add(new("survey.source.unit.stale",
+                    "The current asteroid source uses a different spatial unit."));
+        }
+
+        if (evidence.Sensor is not null)
+        {
+            if (evidence.Sensor.SensorConfigurationId != currentSensor.SensorConfigurationId)
+                issues.Add(new("survey.sensor.identity.stale",
+                    "The survey was acquired with a different sensor configuration."));
+            if (evidence.Sensor.SensorConfigurationRevision != currentSensor.SensorConfigurationRevision)
+                issues.Add(new("survey.sensor.revision.stale",
+                    "The sensor configuration changed after this survey was acquired."));
+        }
+
+        return new AsteroidSurveyValidationResult(issues.AsReadOnly());
+    }
+
     private static bool IsCommitSha(string? value) =>
         value is { Length: 40 } && value.All(Uri.IsHexDigit);
 }
