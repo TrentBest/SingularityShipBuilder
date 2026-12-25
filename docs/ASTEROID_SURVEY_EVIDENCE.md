@@ -15,7 +15,7 @@ Each survey identifies:
 - Sensor-configuration identity and revision.
 - UTC start and completion timestamps.
 
-A survey is stale when its asteroid or geometry revision no longer matches the current target. Consumers must compare these pins with the current source state before accepting the result.
+A survey is stale when its asteroid, geometry, Physics source, coordinate frame, spatial unit or sensor-configuration revision no longer matches the current target. `AsteroidSurveyEvidenceValidator.ValidateAgainstCurrentSource` performs that comparison and rejects stale evidence before a consumer accepts it.
 
 ## Reading semantics
 
