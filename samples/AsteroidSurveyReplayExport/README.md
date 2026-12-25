@@ -1,25 +1,29 @@
 # Asteroid Survey Replay Export
 
-This .NET 10 sample runs the actual ShipBuilder scan-acquisition boundary and exports a versioned JSON survey document:
+This .NET 10 sample runs two distinct paths against the exact Physics source revision pinned by CI:
 
-`singularity.shipbuilder.asteroid-survey.v1`.
+1. ShipBuilder's deterministic scan-acquisition boundary exports a versioned survey document:
+   `singularity.shipbuilder.asteroid-survey.v1`.
+2. ShipBuilder's Physics material probe calls the Physics-owned `GeologicalVoxelVolumeRevision3d.QueryMaterialAt` API and exports direct world-state observations.
 
 ## Run
 
 ```sh
-dotnet run --project samples/AsteroidSurveyReplayExport/AsteroidSurveyReplayExport.csproj -- artifacts/asteroid-survey-replay.json
+dotnet run --project samples/AsteroidSurveyReplayExport/AsteroidSurveyReplayExport.csproj -- artifacts/asteroid-survey-replay.json artifacts/asteroid-physics-material-observations.json
 ```
 
-The fixture deliberately includes all three reading dispositions:
+The survey fixture deliberately includes all three reading dispositions:
 
 - **Measured** reflectance with a declared unit and evidence reference.
 - **Estimated** resource signature with explicit confidence.
 - **Unknown** bulk density with no numeric value or confidence.
 
-The export pins asteroid identity/revision, geometry revision, the Physics source commit, coordinate frame and spatial unit, vessel design and sensor configuration revisions, operation/survey identities and UTC acquisition interval. The scan operation validates the installed sensor declaration and rejects stale source/design pins before serialization.
+The Physics observation fixture creates one occupied voxel with caller-defined material ID 17 and geological provenance, then queries both that voxel and an adjacent absent voxel. The output preserves Physics dataset/revision, source commit, coordinate frame, units, material-catalogue identity, query status, material ID and formation provenance. The absent voxel remains **Unknown** because the revision declares no complete classification coverage.
 
-## Honest boundary
+## Provenance and honest boundaries
 
-Every reading and capability reference in this sample is synthetic and explicitly names the fixture. The Physics SHA is a source pin for the fixture's declared provenance; it does **not** mean Physics produced these sensor observations. This sample does not simulate a sensor, raycast, infer composition/density/mass/value, or mutate asteroid geometry. Replace the fixture observation producer with a supported host/Physics observation path before presenting readings as live measurements.
+The scan readings and Physics voxel volume are explicitly synthetic fixtures. Unlike the survey-reading references, the two material observations are produced by calling the actual Physics query API from the exact source commit pinned by CI. This proves the ShipBuilder-to-Physics source integration and preserves the Physics query's result; it does **not** simulate a sensor, perform a spectral assay, infer composition/density/mass/value, or establish physical properties from material ID 17.
+
+The explicit asteroid-to-Physics-volume binding is supplied by the world owner and validated against asteroid identity/revisions, Physics dataset/revision, source commit, coordinate frame and unit. It is not guessed from matching numbers or visual geometry.
 
 The sample adds no package dependencies and does not publish NuGet packages.
