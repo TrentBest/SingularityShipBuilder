@@ -47,14 +47,24 @@ jobs:
         run: |
           dotnet restore tests/SingularityShipBuilder.Core.Tests/SingularityShipBuilder.Core.Tests.csproj
           dotnet restore samples/VesselSpaceTrialReplayExport/VesselSpaceTrialReplayExport.csproj
+          dotnet restore samples/AsteroidSurveyReplayExport/AsteroidSurveyReplayExport.csproj
       - name: Build
         run: |
           dotnet build tests/SingularityShipBuilder.Core.Tests/SingularityShipBuilder.Core.Tests.csproj --configuration Release --no-restore
           dotnet build samples/VesselSpaceTrialReplayExport/VesselSpaceTrialReplayExport.csproj --configuration Release --no-restore
+          dotnet build samples/AsteroidSurveyReplayExport/AsteroidSurveyReplayExport.csproj --configuration Release --no-restore
       - name: Test
         run: dotnet test tests/SingularityShipBuilder.Core.Tests/SingularityShipBuilder.Core.Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=tests.trx"
       - name: Generate deterministic Physics-backed replay fixture
         run: dotnet run --project samples/VesselSpaceTrialReplayExport/VesselSpaceTrialReplayExport.csproj --configuration Release --no-build -- artifacts/vessel-space-trial-replay.json
+      - name: Generate deterministic asteroid survey replay fixture
+        run: dotnet run --project samples/AsteroidSurveyReplayExport/AsteroidSurveyReplayExport.csproj --configuration Release --no-build -- artifacts/asteroid-survey-replay.json
+      - name: Upload versioned asteroid survey replay fixture
+        uses: actions/upload-artifact@v4
+        with:
+          name: asteroid-survey-replay
+          path: artifacts/asteroid-survey-replay.json
+          if-no-files-found: error
       - name: Upload versioned replay fixture
         uses: actions/upload-artifact@v4
         with:
