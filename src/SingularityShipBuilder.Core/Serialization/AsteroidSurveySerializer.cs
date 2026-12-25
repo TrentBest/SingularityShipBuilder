@@ -29,7 +29,11 @@ public static class AsteroidSurveySerializer
                 "Only valid, revision-pinned asteroid survey evidence can be serialized.",
                 nameof(survey));
 
-        return new AsteroidSurveyDocument(Schema, survey);
+        var snapshot = survey with
+        {
+            Readings = Array.AsReadOnly(survey.Readings.ToArray())
+        };
+        return new AsteroidSurveyDocument(Schema, snapshot);
     }
 
     public static string Serialize(AsteroidSurveyEvidence survey) =>
