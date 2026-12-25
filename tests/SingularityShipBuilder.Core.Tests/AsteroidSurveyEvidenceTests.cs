@@ -61,6 +61,28 @@ public sealed class AsteroidSurveyEvidenceTests
     }
 
     [Fact]
+    public void ValidateAgainstCurrentSource_RejectsChangedAsteroidGeometryAndSensorConfiguration()
+    {
+        var survey = CreateFixture();
+        var currentSource = survey.Source with
+        {
+            AsteroidRevision = survey.Source.AsteroidRevision + 1,
+            GeometryRevision = survey.Source.GeometryRevision + 1
+        };
+        var currentSensor = survey.Sensor with
+        {
+            SensorConfigurationRevision = survey.Sensor.SensorConfigurationRevision + 1
+        };
+
+        var result = AsteroidSurveyEvidenceValidator.ValidateAgainstCurrentSource(
+            survey, currentSource, currentSensor);
+
+        Assert.Contains(result.Issues, issue => issue.Code == "survey.source.asteroid.revision.stale");
+        Assert.Contains(result.Issues, issue => issue.Code == "survey.source.geometry.revision.stale");
+        Assert.Contains(result.Issues, issue => issue.Code == "survey.sensor.revision.stale");
+    }
+
+    [Fact]
     public void Serialize_EmitsVersionedSourcePinsAndReadingDisposition()
     {
         var json = AsteroidSurveySerializer.Serialize(CreateFixture());
