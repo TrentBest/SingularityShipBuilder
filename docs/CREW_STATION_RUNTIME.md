@@ -47,3 +47,8 @@ A pinned opening's clear width is centered on its authored boundary anchor and r
 ## Explicit plan-coordinate unit scale
 
 A deck Physics frame must explicitly declare PlanUnitsToMetres, the positive number of metres represented by one arrangement-plan coordinate unit. The Physics mapping multiplies both plan coordinates by this value before applying the authored cardinal axes and world origin. The scale is never inferred from coordinate magnitudes, labels, or vessel dimensions. A missing, zero, or negative scale makes the frame invalid, and direct point conversion fails closed. Existing arrangements without a Physics frame remain valid design data, but cannot be projected into Physics until a complete frame—including scale—is authored.
+
+
+## Interior wall obstacle projection
+
+`InteriorWallObstacleSnapshotBuilder` now projects strictly orthogonal compartment boundaries into a revision-pinned immutable collection of Physics static AABBs. Shared edges are emitted once. The selected deck must have an explicit Physics frame/scale and wall thickness; every opening touching the deck must pin its exact edge endpoint(s), and cutouts are generated from the authored clear width/elevation/height. Angled edges, cross-deck openings, mismatched shared walls and overlapping cutouts fail closed. This is a wall-only geometry increment: floor/ceiling slabs, moving-vessel pose, actor locomotion and collision response are not generated here. See [Interior wall collision projection](INTERIOR_WALL_COLLISION_PROJECTION.md).
