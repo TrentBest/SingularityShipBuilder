@@ -74,7 +74,20 @@ public sealed record CompartmentOpening(
     decimal ClearWidthMeters,
     decimal ClearHeightMeters,
     string? FromCompartmentId,
-    string? ToCompartmentId);
+    string? ToCompartmentId)
+{
+    /// <summary>
+    /// Optional zero-based edge index on the From compartment floor boundary.
+    /// The indexed edge runs from FloorBoundary[index] to FloorBoundary[index + 1].
+    /// </summary>
+    public int? FromBoundaryEdgeIndex { get; init; }
+
+    /// <summary>
+    /// Optional zero-based edge index on the To compartment floor boundary.
+    /// The indexed edge runs from FloorBoundary[index] to FloorBoundary[index + 1].
+    /// </summary>
+    public int? ToBoundaryEdgeIndex { get; init; }
+}
 
 /// <summary>
 /// Revisioned interior arrangement tied to one exact vessel-design revision.
@@ -274,20 +287,49 @@ public static class InteriorArrangementValidator
             if (opening.ToCompartmentId is not null && !compartments.ContainsKey(opening.ToCompartmentId))
                 issues.Add(new("arrangement.opening.to.missing", $"Opening '{opening.Id}' references missing compartment '{opening.ToCompartmentId}'."));
 
-            foreach (var endpointId in new[] { opening.FromCompartmentId, opening.ToCompartmentId }
-                         .Where(id => id is not null))
+            if (opening.FromCompartmentId is null && opening.FromBoundaryEdgeIndex is not null)
+                issues.Add(new("arrangement.opening.from.edge.endpoint_missing",
+                    $"Opening '{opening.Id}' cannot identify a From boundary edge without a From compartment."));
+            if (opening.ToCompartmentId is null && opening.ToBoundaryEdgeIndex is not null)
+                issues.Add(new("arrangement.opening.to.edge.endpoint_missing",
+                    $"Opening '{opening.Id}' cannot identify a To boundary edge without a To compartment."));
+
+            foreach (var endpoint in new[]
+                     {
+                         (CompartmentId: opening.FromCompartmentId, BoundaryEdgeIndex: opening.FromBoundaryEdgeIndex, Side: "From"),
+                         (CompartmentId: opening.ToCompartmentId, BoundaryEdgeIndex: opening.ToBoundaryEdgeIndex, Side: "To")
+                     }.Where(item => item.CompartmentId is not null))
             {
-                if (compartments.TryGetValue(endpointId!, out var endpoint) &&
-                    decks.TryGetValue(endpoint.DeckId, out var endpointDeck) &&
+                if (!compartments.TryGetValue(endpoint.CompartmentId!, out var endpointCompartment))
+                    continue;
+
+                if (decks.TryGetValue(endpointCompartment.DeckId, out var endpointDeck) &&
                     opening.CoordinateSpaceId != endpointDeck.CoordinateSpaceId)
                     issues.Add(new("arrangement.opening.frame.mismatch",
-                        $"Opening '{opening.Id}' must use the coordinate space of connected compartment '{endpoint.Id}' until cross-deck transforms are defined."));
-                if (compartments.TryGetValue(endpointId!, out endpoint) &&
-                    endpoint.FloorBoundary.Count >= 3 &&
-                    endpoint.FloorBoundary.All(point => point.CoordinateSpaceId == opening.CoordinateSpaceId) &&
-                    !PointOnBoundary(opening.X, opening.Y, endpoint.FloorBoundary))
+                        $"Opening '{opening.Id}' must use the coordinate space of connected compartment '{endpointCompartment.Id}' until cross-deck transforms are defined."));
+
+                if (endpointCompartment.FloorBoundary.Count >= 3 &&
+                    endpointCompartment.FloorBoundary.All(point => point.CoordinateSpaceId == opening.CoordinateSpaceId) &&
+                    !PointOnBoundary(opening.X, opening.Y, endpointCompartment.FloorBoundary))
                     issues.Add(new("arrangement.opening.boundary.mismatch",
-                        $"Opening '{opening.Id}' must be anchored to the floor-boundary edge of connected compartment '{endpoint.Id}'."));
+                        $"Opening '{opening.Id}' must be anchored to the floor-boundary edge of connected compartment '{endpointCompartment.Id}'."));
+
+                if (endpoint.BoundaryEdgeIndex is int edgeIndex)
+                {
+                    var boundary = endpointCompartment.FloorBoundary;
+                    if (edgeIndex < 0 || edgeIndex >= boundary.Count)
+                    {
+                        issues.Add(new($"arrangement.opening.{endpoint.Side.ToLowerInvariant()}.edge.index.invalid",
+                            $"Opening '{opening.Id}' {endpoint.Side} boundary-edge index {edgeIndex} is outside compartment '{endpointCompartment.Id}' boundary."));
+                    }
+                    else
+                    {
+                        var anchor = new ArrangementPoint(opening.CoordinateSpaceId, opening.X, opening.Y);
+                        if (!IsOnSegment(boundary[edgeIndex], boundary[(edgeIndex + 1) % boundary.Count], anchor))
+                            issues.Add(new($"arrangement.opening.{endpoint.Side.ToLowerInvariant()}.edge.mismatch",
+                                $"Opening '{opening.Id}' anchor must lie on the explicitly selected {endpoint.Side} boundary edge of compartment '{endpointCompartment.Id}'."));
+                    }
+                }
             }
         }
 

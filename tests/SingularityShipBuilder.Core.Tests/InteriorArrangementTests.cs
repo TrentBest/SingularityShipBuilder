@@ -247,4 +247,46 @@ public sealed class InteriorArrangementTests
         Assert.Equal("pilot-seat", revised.Stations[0].Id);
     }
 
+    [Fact]
+    public void OpeningCanPinItsExactBoundaryEdgeForEachConnectedCompartment()
+    {
+        var opening = new CompartmentOpening("door", "Connecting door", OpeningKind.Door,
+            "vessel-local", 3m, 1m, 2.4m, 0.8m, 1.9m, "port", "starboard")
+        {
+            FromBoundaryEdgeIndex = 1,
+            ToBoundaryEdgeIndex = 3
+        };
+        var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 1,
+            [MainDeck()], [Cabin("port"), Cabin("starboard", 3m)], [opening]);
+
+        Assert.True(InteriorArrangementValidator.Validate(arrangement).IsValid);
+
+        var wrongFromEdge = opening with { FromBoundaryEdgeIndex = 0 };
+        var wrongFrom = arrangement.Revise([MainDeck()],
+            [Cabin("port"), Cabin("starboard", 3m)], [wrongFromEdge]);
+        Assert.Contains(InteriorArrangementValidator.Validate(wrongFrom).Issues,
+            issue => issue.Code == "arrangement.opening.from.edge.mismatch");
+
+        var invalidToEdge = opening with { ToBoundaryEdgeIndex = 4 };
+        var wrongTo = arrangement.Revise([MainDeck()],
+            [Cabin("port"), Cabin("starboard", 3m)], [invalidToEdge]);
+        Assert.Contains(InteriorArrangementValidator.Validate(wrongTo).Issues,
+            issue => issue.Code == "arrangement.opening.to.edge.index.invalid");
+    }
+
+    [Fact]
+    public void ExteriorOpeningCannotDeclareAnEdgeForItsExteriorEndpoint()
+    {
+        var opening = new CompartmentOpening("airlock", "Airlock hatch", OpeningKind.Hatch,
+            "vessel-local", 0m, 1m, 2.4m, 0.8m, 1.9m, null, "port")
+        {
+            FromBoundaryEdgeIndex = 0
+        };
+        var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 1,
+            [MainDeck()], [Cabin("port")], [opening]);
+
+        Assert.Contains(InteriorArrangementValidator.Validate(arrangement).Issues,
+            issue => issue.Code == "arrangement.opening.from.edge.endpoint_missing");
+    }
+
 }
