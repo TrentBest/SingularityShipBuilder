@@ -342,9 +342,14 @@ public static class InteriorArrangementValidator
                     else
                     {
                         var anchor = new ArrangementPoint(opening.CoordinateSpaceId, opening.X, opening.Y);
-                        if (!IsOnSegment(boundary[edgeIndex], boundary[(edgeIndex + 1) % boundary.Count], anchor))
+                        var edgeStart = boundary[edgeIndex];
+                        var edgeEnd = boundary[(edgeIndex + 1) % boundary.Count];
+                        if (!IsOnSegment(edgeStart, edgeEnd, anchor))
                             issues.Add(new($"arrangement.opening.{endpoint.Side.ToLowerInvariant()}.edge.mismatch",
                                 $"Opening '{opening.Id}' anchor must lie on the explicitly selected {endpoint.Side} boundary edge of compartment '{endpointCompartment.Id}'."));
+                        else if (!OpeningSpanFitsBoundaryEdge(edgeStart, edgeEnd, anchor, opening.ClearWidthMeters))
+                            issues.Add(new($"arrangement.opening.{endpoint.Side.ToLowerInvariant()}.edge.width.exceeds",
+                                $"Opening '{opening.Id}' clear width must fit entirely within the explicitly selected {endpoint.Side} boundary edge of compartment '{endpointCompartment.Id}'."));
                     }
                 }
             }
@@ -419,6 +424,30 @@ public static class InteriorArrangementValidator
         }
 
         return IsStrictlyInside(first[0], second) || IsStrictlyInside(second[0], first);
+    }
+
+    private static bool OpeningSpanFitsBoundaryEdge(
+        ArrangementPoint edgeStart,
+        ArrangementPoint edgeEnd,
+        ArrangementPoint anchor,
+        decimal clearWidthMeters)
+    {
+        var deltaX = edgeEnd.X - edgeStart.X;
+        var deltaY = edgeEnd.Y - edgeStart.Y;
+        var lengthSquared = deltaX * deltaX + deltaY * deltaY;
+        if (lengthSquared <= 0m)
+            return false;
+
+        var anchorX = anchor.X - edgeStart.X;
+        var anchorY = anchor.Y - edgeStart.Y;
+        var projection = anchorX * deltaX + anchorY * deltaY;
+        if (projection < 0m || projection > lengthSquared)
+            return false;
+
+        // Compare squared distances to avoid floating-point square roots in exact-decimal plan geometry.
+        var halfWidthSquared = clearWidthMeters * clearWidthMeters / 4m;
+        return projection * projection >= halfWidthSquared * lengthSquared &&
+               (lengthSquared - projection) * (lengthSquared - projection) >= halfWidthSquared * lengthSquared;
     }
 
     private static bool PointOnBoundary(decimal x, decimal y, IReadOnlyList<ArrangementPoint> polygon)

@@ -275,6 +275,30 @@ public sealed class InteriorArrangementTests
     }
 
     [Fact]
+    public void PinnedOpeningClearWidthMustFitWithinTheSelectedBoundaryEdge()
+    {
+        var centered = new CompartmentOpening("door", "Door", OpeningKind.Door,
+            "vessel-local", 3m, 1m, 2.4m, 0.8m, 1.9m, "port", null)
+        {
+            FromBoundaryEdgeIndex = 1
+        };
+        var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 1,
+            [MainDeck()], [Cabin("port")], [centered]);
+
+        Assert.True(InteriorArrangementValidator.Validate(arrangement).IsValid);
+
+        var tooCloseToCorner = centered with { Y = 0.2m };
+        var cornerArrangement = arrangement.Revise([MainDeck()], [Cabin("port")], [tooCloseToCorner]);
+        Assert.Contains(InteriorArrangementValidator.Validate(cornerArrangement).Issues,
+            issue => issue.Code == "arrangement.opening.from.edge.width.exceeds");
+
+        var widerThanEdge = centered with { ClearWidthMeters = 2.1m };
+        var wideArrangement = arrangement.Revise([MainDeck()], [Cabin("port")], [widerThanEdge]);
+        Assert.Contains(InteriorArrangementValidator.Validate(wideArrangement).Issues,
+            issue => issue.Code == "arrangement.opening.from.edge.width.exceeds");
+    }
+
+    [Fact]
     public void ExteriorOpeningCannotDeclareAnEdgeForItsExteriorEndpoint()
     {
         var opening = new CompartmentOpening("airlock", "Airlock hatch", OpeningKind.Hatch,

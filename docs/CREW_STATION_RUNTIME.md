@@ -33,3 +33,6 @@ A compartment opening may now pin the zero-based floor-boundary edge used by eac
 Each deck may now carry an optional `DeckPhysicsFrame`. It names the exact plan coordinate space, an authored world X/Z origin, and the cardinal Physics-world direction of each positive plan axis. Deck elevation maps to Physics world Y. The v1 transform permits axis-aligned rotations and reflections only; it rejects non-orthogonal mappings and points from another coordinate space.
 
 The frame is optional to preserve existing arrangement data. A collision adapter must require it and fail closed when absent. This transform is not a vessel pose, a wall-thickness policy, or collision geometry. Angled boundaries, moving-vessel transforms, wall/floor construction profiles, and opening cut-outs remain explicit future gates rather than guessed defaults.
+
+
+A pinned opening's clear width is centered on its authored boundary anchor and runs along the selected boundary edge. Validation now requires the entire width to fit on that edge; an opening cannot silently overrun a compartment corner or exceed the edge length. This is a plan-geometry constraint only: it does not generate wall solids or collision cut-outs.
