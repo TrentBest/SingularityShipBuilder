@@ -317,7 +317,10 @@ public sealed class InteriorArrangementTests
     public void DeckPhysicsFrameMapsPlanAxesAndElevationIntoExplicitWorldFrame()
     {
         var frame = new DeckPhysicsFrame("vessel-local", 100m, -20m,
-            DeckPlanAxisDirection.PositiveZ, DeckPlanAxisDirection.NegativeX);
+            DeckPlanAxisDirection.PositiveZ, DeckPlanAxisDirection.NegativeX)
+        {
+            PlanUnitsToMetres = 1m
+        };
         var point = frame.ToPhysicsPoint(new ArrangementPoint("vessel-local", 3m, 4m), 2.4m);
 
         Assert.Equal(new PhysicsFramePoint(96m, 2.4m, -17m), point);
@@ -327,10 +330,38 @@ public sealed class InteriorArrangementTests
     public void DeckPhysicsFrameRejectsPointsFromAnotherCoordinateSpace()
     {
         var frame = new DeckPhysicsFrame("vessel-local", 0m, 0m,
-            DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ);
+            DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ)
+        {
+            PlanUnitsToMetres = 1m
+        };
 
         Assert.Throws<ArgumentException>(() =>
             frame.ToPhysicsPoint(new ArrangementPoint("other-space", 1m, 2m), 0m));
+    }
+
+
+    [Fact]
+    public void DeckPhysicsFrameAppliesExplicitPlanUnitScale()
+    {
+        var frame = new DeckPhysicsFrame("vessel-local", 10m, 20m,
+            DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ)
+        {
+            PlanUnitsToMetres = 0.5m
+        };
+        var point = frame.ToPhysicsPoint(new ArrangementPoint("vessel-local", 6m, 8m), 2.4m);
+        Assert.Equal(new PhysicsFramePoint(13m, 2.4m, 24m), point);
+    }
+
+    [Fact]
+    public void DeckPhysicsFrameRequiresPositiveExplicitPlanUnitScale()
+    {
+        var frame = new DeckPhysicsFrame("vessel-local", 0m, 0m,
+            DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ);
+        Assert.Throws<InvalidOperationException>(() =>
+            frame.ToPhysicsPoint(new ArrangementPoint("vessel-local", 1m, 2m), 0m));
+        Assert.Throws<InvalidOperationException>(() =>
+            (frame with { PlanUnitsToMetres = 0m })
+                .ToPhysicsPoint(new ArrangementPoint("vessel-local", 1m, 2m), 0m));
     }
 
     [Fact]
@@ -340,11 +371,17 @@ public sealed class InteriorArrangementTests
         {
             PhysicsFrame = new DeckPhysicsFrame("other-space", 0m, 0m,
                 DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ)
+            {
+                PlanUnitsToMetres = 1m
+            }
         };
         var nonOrthogonal = MainDeck() with
         {
             PhysicsFrame = new DeckPhysicsFrame("vessel-local", 0m, 0m,
                 DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.NegativeX)
+            {
+                PlanUnitsToMetres = 1m
+            }
         };
 
         var mismatchIssues = InteriorArrangementValidator.Validate(
@@ -356,6 +393,26 @@ public sealed class InteriorArrangementTests
             issue => issue.Code == "arrangement.deck.physics_frame.coordinate_space_mismatch");
         Assert.Contains(axisIssues,
             issue => issue.Code == "arrangement.deck.physics_frame.axes.not_orthogonal");
+
+        var missingScale = MainDeck() with
+        {
+            PhysicsFrame = new DeckPhysicsFrame("vessel-local", 0m, 0m,
+                DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ)
+        };
+        var invalidScale = MainDeck() with
+        {
+            PhysicsFrame = new DeckPhysicsFrame("vessel-local", 0m, 0m,
+                DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ)
+            {
+                PlanUnitsToMetres = 0m
+            }
+        };
+        Assert.Contains(InteriorArrangementValidator.Validate(
+            InteriorArrangement.Create(Guid.NewGuid(), 1, [missingScale])).Issues,
+            issue => issue.Code == "arrangement.deck.physics_frame.scale.invalid");
+        Assert.Contains(InteriorArrangementValidator.Validate(
+            InteriorArrangement.Create(Guid.NewGuid(), 1, [invalidScale])).Issues,
+            issue => issue.Code == "arrangement.deck.physics_frame.scale.invalid");
     }
 
 }

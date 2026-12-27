@@ -18,7 +18,7 @@ public readonly record struct PhysicsFramePoint(decimal X, decimal Y, decimal Z)
 /// </summary>
 /// <remarks>
 /// This v1 mapping supports only cardinal rotations/reflections. It deliberately does not
-/// approximate angled geometry, apply vessel pose, infer units, or create collision obstacles.
+/// approximate angled geometry, apply vessel pose, create collision obstacles. Plan units are converted to metres using the explicit positive PlanUnitsToMetres scale.
 /// </remarks>
 public sealed record DeckPhysicsFrame(
     string CoordinateSpaceId,
@@ -27,20 +27,25 @@ public sealed record DeckPhysicsFrame(
     DeckPlanAxisDirection PlanXAxisDirection,
     DeckPlanAxisDirection PlanYAxisDirection)
 {
+    /// <summary>Explicit conversion from one plan-coordinate unit to metres; required for Physics mapping.</summary>
+    public decimal? PlanUnitsToMetres { get; init; }
+
     /// <summary>Maps a point and deck elevation into the Physics world frame.</summary>
     public PhysicsFramePoint ToPhysicsPoint(ArrangementPoint point, decimal deckElevationMetres)
     {
         ArgumentNullException.ThrowIfNull(point);
         if (point.CoordinateSpaceId != CoordinateSpaceId)
             throw new ArgumentException("The plan point must use this frame's coordinate-space identity.", nameof(point));
+        if (PlanUnitsToMetres is not > 0m)
+            throw new InvalidOperationException("The deck Physics frame requires an explicitly authored positive plan-units-to-metres scale.");
         if (!Enum.IsDefined(PlanXAxisDirection) || !Enum.IsDefined(PlanYAxisDirection) ||
             UsesSameWorldAxis(PlanXAxisDirection, PlanYAxisDirection))
             throw new InvalidOperationException("The deck Physics frame must use two orthogonal cardinal plan axes.");
 
         var x = OriginXMetres;
         var z = OriginZMetres;
-        ApplyAxis(PlanXAxisDirection, point.X, ref x, ref z);
-        ApplyAxis(PlanYAxisDirection, point.Y, ref x, ref z);
+        ApplyAxis(PlanXAxisDirection, point.X * PlanUnitsToMetres.Value, ref x, ref z);
+        ApplyAxis(PlanYAxisDirection, point.Y * PlanUnitsToMetres.Value, ref x, ref z);
         return new PhysicsFramePoint(x, deckElevationMetres, z);
     }
 

@@ -36,3 +36,8 @@ The frame is optional to preserve existing arrangement data. A collision adapter
 
 
 A pinned opening's clear width is centered on its authored boundary anchor and runs along the selected boundary edge. Validation now requires the entire width to fit on that edge; an opening cannot silently overrun a compartment corner or exceed the edge length. This is a plan-geometry constraint only: it does not generate wall solids or collision cut-outs.
+
+
+## Explicit plan-coordinate unit scale
+
+A deck Physics frame must explicitly declare PlanUnitsToMetres, the positive number of metres represented by one arrangement-plan coordinate unit. The Physics mapping multiplies both plan coordinates by this value before applying the authored cardinal axes and world origin. The scale is never inferred from coordinate magnitudes, labels, or vessel dimensions. A missing, zero, or negative scale makes the frame invalid, and direct point conversion fails closed. Existing arrangements without a Physics frame remain valid design data, but cannot be projected into Physics until a complete frame—including scale—is authored.

@@ -198,6 +198,9 @@ public static class InteriorArrangementValidator
                 issues.Add(new("arrangement.deck.identity.invalid", $"Deck '{deck.Id}' needs an id, name and coordinate-space identity."));
             if (deck.PhysicsFrame is { } frame)
             {
+                if (frame.PlanUnitsToMetres is not > 0m)
+                    issues.Add(new("arrangement.deck.physics_frame.scale.invalid",
+                        $"Deck '{deck.Id}' Physics frame requires an explicitly authored positive plan-units-to-metres scale."));
                 if (string.IsNullOrWhiteSpace(frame.CoordinateSpaceId) ||
                     frame.CoordinateSpaceId != deck.CoordinateSpaceId)
                     issues.Add(new("arrangement.deck.physics_frame.coordinate_space_mismatch",
