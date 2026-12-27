@@ -45,8 +45,11 @@ public static class AsteroidSurveyPhysicsMaterialProbeBatch
         if (samples.Count == 0)
             Add("survey.physics.batch.samples.empty", "At least one explicit sample point is required.");
         if (samples.Count > MaximumSamples)
+        {
             Add("survey.physics.batch.samples.limit",
                 $"A batch cannot exceed {MaximumSamples} sample points.");
+            return new AsteroidSurveyPhysicsProbeBatchResult(null, issues.AsReadOnly());
+        }
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (var index = 0; index < samples.Count; index++)
