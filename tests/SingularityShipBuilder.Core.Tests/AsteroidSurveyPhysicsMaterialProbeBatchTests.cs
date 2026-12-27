@@ -10,7 +10,7 @@ public sealed class AsteroidSurveyPhysicsMaterialProbeBatchTests
     private const string PhysicsSha = "d97b09d96b12a8b4ec4398e0dca21ed6f0d5f120";
 
     [Fact]
-    public void Query_PreservesSampleOrderAndUnknownOccupancyAcrossOnePinnedVolume()
+    public void Query_PreservesSampleIdentityOrderAndUnknownOccupancyAcrossOnePinnedVolume()
     {
         var fixture = CreateFixture();
         AsteroidSurveyPhysicsProbeSample[] samples =
@@ -24,13 +24,13 @@ public sealed class AsteroidSurveyPhysicsMaterialProbeBatchTests
 
         Assert.True(result.IsSuccess);
         Assert.Equal(["supported", "unknown"],
-            result.Observations!.Select(observation =>
-                observation.Status == GeologicalVoxelMaterialQueryStatus3d.Supported
-                    ? "supported" : "unknown"));
-        Assert.Equal(GeologicalVoxelMaterialQueryStatus3d.Supported, result.Observations[0].Status);
-        Assert.Equal(17, result.Observations[0].MaterialId);
-        Assert.Equal(GeologicalVoxelMaterialQueryStatus3d.Unknown, result.Observations[1].Status);
-        Assert.Null(result.Observations[1].MaterialId);
+            result.Observations!.Select(observation => observation.SampleId));
+        Assert.Equal(GeologicalVoxelMaterialQueryStatus3d.Supported,
+            result.Observations[0].Observation.Status);
+        Assert.Equal(17, result.Observations[0].Observation.MaterialId);
+        Assert.Equal(GeologicalVoxelMaterialQueryStatus3d.Unknown,
+            result.Observations[1].Observation.Status);
+        Assert.Null(result.Observations[1].Observation.MaterialId);
     }
 
     [Fact]
