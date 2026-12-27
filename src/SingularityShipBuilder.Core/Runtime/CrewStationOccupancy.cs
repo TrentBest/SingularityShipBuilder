@@ -73,6 +73,8 @@ public static class CrewStationOccupancy
         ArgumentNullException.ThrowIfNull(access);
 
         var issues = ValidateSnapshot(current, arrangement, expectedOccupancyRevision);
+        if (current.Occupants is null)
+            return Failure(issues);
         if (string.IsNullOrWhiteSpace(access.EvidenceId) ||
             string.IsNullOrWhiteSpace(access.CrewMemberId) ||
             string.IsNullOrWhiteSpace(access.StationId))
@@ -117,6 +119,8 @@ public static class CrewStationOccupancy
         ArgumentNullException.ThrowIfNull(arrangement);
 
         var issues = ValidateSnapshot(current, arrangement, expectedOccupancyRevision);
+        if (current.Occupants is null)
+            return Failure(issues);
         if (string.IsNullOrWhiteSpace(crewMemberId) || string.IsNullOrWhiteSpace(stationId))
             issues.Add(new("occupancy.release.identity.invalid",
                 "Crew-member identity and station identity are required."));
@@ -147,6 +151,10 @@ public static class CrewStationOccupancy
         int expectedRevision)
     {
         var issues = new List<CrewStationOccupancyIssue>();
+        var arrangementValidation = InteriorArrangementValidator.Validate(arrangement);
+        if (!arrangementValidation.IsValid)
+            issues.Add(new("occupancy.arrangement.invalid",
+                "The supplied interior arrangement does not pass current validation."));
         if (current.VesselDesignId != arrangement.VesselDesignId ||
             current.VesselDesignRevision != arrangement.VesselDesignRevision ||
             current.ArrangementRevision != arrangement.Revision)
