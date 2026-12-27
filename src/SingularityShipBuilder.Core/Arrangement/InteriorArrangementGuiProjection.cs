@@ -46,14 +46,20 @@ public static class InteriorArrangementGuiProjection
             {
                 var boundary = string.Join("; ", compartment.FloorBoundary.Select(point =>
                     $"({point.X.ToString(CultureInfo.InvariantCulture)}, {point.Y.ToString(CultureInfo.InvariantCulture)})"));
-                deckNode.Child(GuiBuilders.Panel($"compartment-{compartment.Id}")
+                var compartmentNode = GuiBuilders.Panel($"compartment-{compartment.Id}")
                     .Child(GuiBuilders.Text($"compartment-name-{compartment.Id}", compartment.Name))
                     .Child(GuiBuilders.Text($"compartment-purpose-{compartment.Id}",
                         $"Purpose: {compartment.Purpose}"))
                     .Child(GuiBuilders.Text($"compartment-height-{compartment.Id}",
                         $"Clear height: {compartment.ClearHeightMeters.ToString(CultureInfo.InvariantCulture)} m"))
                     .Child(GuiBuilders.Text($"compartment-boundary-{compartment.Id}",
-                        $"Floor boundary ({compartment.FloorBoundary.Count} points): {boundary}")));
+                        $"Floor boundary ({compartment.FloorBoundary.Count} points): {boundary}"));
+
+                foreach (var station in arrangement.Stations.Where(item => item.CompartmentId == compartment.Id))
+                    compartmentNode.Child(GuiBuilders.Text($"crew-station-{station.Id}",
+                        $"{station.Name} · {station.Role} · interaction radius {station.InteractionRadiusMeters.ToString(CultureInfo.InvariantCulture)} m"));
+
+                deckNode.Child(compartmentNode);
             }
 
             root.Child(deckNode);
