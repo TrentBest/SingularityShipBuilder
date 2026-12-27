@@ -32,7 +32,13 @@ A compartment opening may now pin the zero-based floor-boundary edge used by eac
 
 Each deck may now carry an optional `DeckPhysicsFrame`. It names the exact plan coordinate space, an authored world X/Z origin, and the cardinal Physics-world direction of each positive plan axis. Deck elevation maps to Physics world Y. The v1 transform permits axis-aligned rotations and reflections only; it rejects non-orthogonal mappings and points from another coordinate space.
 
-The frame is optional to preserve existing arrangement data. A collision adapter must require it and fail closed when absent. This transform is not a vessel pose, a wall-thickness policy, or collision geometry. Angled boundaries, moving-vessel transforms, wall/floor construction profiles, and opening cut-outs remain explicit future gates rather than guessed defaults.
+The frame is optional to preserve existing arrangement data. A collision adapter must require it and fail closed when absent. This transform is not a vessel pose or collision geometry. Angled boundaries, moving-vessel transforms and opening cut-outs remain explicit future gates rather than guessed defaults.
+
+## Explicit deck collision construction profile
+
+A deck may now declare a `DeckCollisionProfile` with positive wall, floor-slab and ceiling-slab thicknesses, all in metres. The profile is optional so legacy descriptive arrangements remain valid, but a future collision projection must require it alongside the complete Physics frame and fail closed when it is absent or invalid. No thickness is inferred from compartment dimensions or visual appearance.
+
+The first profile is deliberately uniform across one deck. It establishes an explicit physical-construction contract for the initial orthogonal shell projection; it is not a detailed shipyard specification. Per-boundary construction variation, shared-wall ownership, structural framing and non-orthogonal geometry remain separate work. This profile does not yet emit Physics obstacles or cut opening geometry.
 
 
 A pinned opening's clear width is centered on its authored boundary anchor and runs along the selected boundary edge. Validation now requires the entire width to fit on that edge; an opening cannot silently overrun a compartment corner or exceed the edge length. This is a plan-geometry constraint only: it does not generate wall solids or collision cut-outs.

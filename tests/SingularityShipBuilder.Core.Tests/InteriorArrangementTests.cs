@@ -18,6 +18,32 @@ public sealed class InteriorArrangementTests
             ], 2.1m);
 
     [Fact]
+    public void DeckCollisionProfileRequiresExplicitPositiveConstructionDimensions()
+    {
+        var validDeck = MainDeck() with
+        {
+            CollisionProfile = new DeckCollisionProfile(0.08m, 0.12m, 0.10m)
+        };
+        var invalidDeck = MainDeck() with
+        {
+            CollisionProfile = new DeckCollisionProfile(0m, -0.1m, 0.10m)
+        };
+
+        Assert.True(InteriorArrangementValidator.Validate(
+            InteriorArrangement.Create(Guid.NewGuid(), 1, [validDeck])).IsValid);
+        Assert.Contains(InteriorArrangementValidator.Validate(
+            InteriorArrangement.Create(Guid.NewGuid(), 1, [invalidDeck])).Issues,
+            issue => issue.Code == "arrangement.deck.collision_profile.dimensions.invalid");
+    }
+
+    [Fact]
+    public void LegacyDeckWithoutCollisionProfileRemainsValidDesignData()
+    {
+        Assert.True(InteriorArrangementValidator.Validate(
+            InteriorArrangement.Create(Guid.NewGuid(), 1, [MainDeck()])).IsValid);
+    }
+
+    [Fact]
     public void ValidDeckCompartmentsAndAccessOpeningAreAccepted()
     {
         var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 3,

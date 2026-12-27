@@ -7,7 +7,19 @@ public sealed record DeckDefinition(string Id, string Name, string CoordinateSpa
 {
     /// <summary>Explicit arrangement-plan to Physics world-frame mapping; absent on legacy arrangements.</summary>
     public DeckPhysicsFrame? PhysicsFrame { get; init; }
+
+    /// <summary>Authored physical construction dimensions required before this deck can produce collision geometry.</summary>
+    public DeckCollisionProfile? CollisionProfile { get; init; }
 }
+
+/// <summary>
+/// Explicit first-pass collision construction dimensions for one deck. These values are authored,
+/// never inferred. This uniform deck profile is a v1 boundary; per-boundary construction remains future work.
+/// </summary>
+public sealed record DeckCollisionProfile(
+    decimal WallThicknessMeters,
+    decimal FloorSlabThicknessMeters,
+    decimal CeilingSlabThicknessMeters);
 
 /// <summary>A two-dimensional point in a named vessel arrangement coordinate space.</summary>
 public sealed record ArrangementPoint(string CoordinateSpaceId, decimal X, decimal Y);
@@ -196,6 +208,13 @@ public static class InteriorArrangementValidator
             if (string.IsNullOrWhiteSpace(deck.Id) || string.IsNullOrWhiteSpace(deck.Name) ||
                 string.IsNullOrWhiteSpace(deck.CoordinateSpaceId))
                 issues.Add(new("arrangement.deck.identity.invalid", $"Deck '{deck.Id}' needs an id, name and coordinate-space identity."));
+            if (deck.CollisionProfile is { } collisionProfile &&
+                (collisionProfile.WallThicknessMeters <= 0m ||
+                 collisionProfile.FloorSlabThicknessMeters <= 0m ||
+                 collisionProfile.CeilingSlabThicknessMeters <= 0m))
+                issues.Add(new("arrangement.deck.collision_profile.dimensions.invalid",
+                    $"Deck '{deck.Id}' collision profile requires positive wall, floor-slab and ceiling-slab thicknesses."));
+
             if (deck.PhysicsFrame is { } frame)
             {
                 if (frame.PlanUnitsToMetres is not > 0m)
