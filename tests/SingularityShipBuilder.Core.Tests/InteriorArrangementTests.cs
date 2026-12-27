@@ -289,4 +289,49 @@ public sealed class InteriorArrangementTests
             issue => issue.Code == "arrangement.opening.from.edge.endpoint_missing");
     }
 
+    [Fact]
+    public void DeckPhysicsFrameMapsPlanAxesAndElevationIntoExplicitWorldFrame()
+    {
+        var frame = new DeckPhysicsFrame("vessel-local", 100m, -20m,
+            DeckPlanAxisDirection.PositiveZ, DeckPlanAxisDirection.NegativeX);
+        var point = frame.ToPhysicsPoint(new ArrangementPoint("vessel-local", 3m, 4m), 2.4m);
+
+        Assert.Equal(new PhysicsFramePoint(96m, 2.4m, -17m), point);
+    }
+
+    [Fact]
+    public void DeckPhysicsFrameRejectsPointsFromAnotherCoordinateSpace()
+    {
+        var frame = new DeckPhysicsFrame("vessel-local", 0m, 0m,
+            DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ);
+
+        Assert.Throws<ArgumentException>(() =>
+            frame.ToPhysicsPoint(new ArrangementPoint("other-space", 1m, 2m), 0m));
+    }
+
+    [Fact]
+    public void ArrangementRequiresDeckPhysicsFrameToMatchPlanSpaceAndUseOrthogonalAxes()
+    {
+        var mismatched = MainDeck() with
+        {
+            PhysicsFrame = new DeckPhysicsFrame("other-space", 0m, 0m,
+                DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ)
+        };
+        var nonOrthogonal = MainDeck() with
+        {
+            PhysicsFrame = new DeckPhysicsFrame("vessel-local", 0m, 0m,
+                DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.NegativeX)
+        };
+
+        var mismatchIssues = InteriorArrangementValidator.Validate(
+            InteriorArrangement.Create(Guid.NewGuid(), 1, [mismatched])).Issues;
+        var axisIssues = InteriorArrangementValidator.Validate(
+            InteriorArrangement.Create(Guid.NewGuid(), 1, [nonOrthogonal])).Issues;
+
+        Assert.Contains(mismatchIssues,
+            issue => issue.Code == "arrangement.deck.physics_frame.coordinate_space_mismatch");
+        Assert.Contains(axisIssues,
+            issue => issue.Code == "arrangement.deck.physics_frame.axes.not_orthogonal");
+    }
+
 }

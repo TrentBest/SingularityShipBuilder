@@ -3,7 +3,11 @@ using SingularityShipBuilder.Core.Domain;
 namespace SingularityShipBuilder.Core.Arrangement;
 
 /// <summary>A named deck-level reference plane in a vessel's local arrangement space.</summary>
-public sealed record DeckDefinition(string Id, string Name, string CoordinateSpaceId, decimal ElevationMeters);
+public sealed record DeckDefinition(string Id, string Name, string CoordinateSpaceId, decimal ElevationMeters)
+{
+    /// <summary>Explicit arrangement-plan to Physics world-frame mapping; absent on legacy arrangements.</summary>
+    public DeckPhysicsFrame? PhysicsFrame { get; init; }
+}
 
 /// <summary>A two-dimensional point in a named vessel arrangement coordinate space.</summary>
 public sealed record ArrangementPoint(string CoordinateSpaceId, decimal X, decimal Y);
@@ -192,6 +196,19 @@ public static class InteriorArrangementValidator
             if (string.IsNullOrWhiteSpace(deck.Id) || string.IsNullOrWhiteSpace(deck.Name) ||
                 string.IsNullOrWhiteSpace(deck.CoordinateSpaceId))
                 issues.Add(new("arrangement.deck.identity.invalid", $"Deck '{deck.Id}' needs an id, name and coordinate-space identity."));
+            if (deck.PhysicsFrame is { } frame)
+            {
+                if (string.IsNullOrWhiteSpace(frame.CoordinateSpaceId) ||
+                    frame.CoordinateSpaceId != deck.CoordinateSpaceId)
+                    issues.Add(new("arrangement.deck.physics_frame.coordinate_space_mismatch",
+                        $"Deck '{deck.Id}' Physics frame must identify coordinate space '{deck.CoordinateSpaceId}'."));
+                if (!Enum.IsDefined(frame.PlanXAxisDirection) || !Enum.IsDefined(frame.PlanYAxisDirection))
+                    issues.Add(new("arrangement.deck.physics_frame.axis.invalid",
+                        $"Deck '{deck.Id}' Physics frame uses an unknown plan-axis direction."));
+                else if (DeckPhysicsFrame.UsesSameWorldAxis(frame.PlanXAxisDirection, frame.PlanYAxisDirection))
+                    issues.Add(new("arrangement.deck.physics_frame.axes.not_orthogonal",
+                        $"Deck '{deck.Id}' plan X and Y axes must map to different Physics world axes."));
+            }
         }
 
         foreach (var compartment in arrangement.Compartments)

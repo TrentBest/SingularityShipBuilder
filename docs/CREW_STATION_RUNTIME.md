@@ -27,3 +27,9 @@ This is an occupancy ledger boundary only. It does not yet implement walking, co
 ## Traversal geometry handoff
 
 A compartment opening may now pin the zero-based floor-boundary edge used by each connected compartment through `FromBoundaryEdgeIndex` and `ToBoundaryEdgeIndex`. Validation checks that each supplied index exists and that the opening anchor lies on that exact edge. These fields remain optional for compatibility with existing authored arrangements; a future collision-geometry adapter must fail closed when it needs an edge identity that an arrangement has not supplied. This metadata does not yet generate Physics obstacles or define a deck-plan-to-Physics-frame transform.
+
+## Explicit deck-to-Physics frame
+
+Each deck may now carry an optional `DeckPhysicsFrame`. It names the exact plan coordinate space, an authored world X/Z origin, and the cardinal Physics-world direction of each positive plan axis. Deck elevation maps to Physics world Y. The v1 transform permits axis-aligned rotations and reflections only; it rejects non-orthogonal mappings and points from another coordinate space.
+
+The frame is optional to preserve existing arrangement data. A collision adapter must require it and fail closed when absent. This transform is not a vessel pose, a wall-thickness policy, or collision geometry. Angled boundaries, moving-vessel transforms, wall/floor construction profiles, and opening cut-outs remain explicit future gates rather than guessed defaults.
