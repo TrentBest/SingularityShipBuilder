@@ -352,16 +352,42 @@ public sealed class InteriorArrangementTests
         Assert.Equal(new PhysicsFramePoint(13m, 2.4m, 24m), point);
     }
 
+    [Theory]
+    [InlineData(DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ, 1m, 1.5m)]
+    [InlineData(DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.NegativeZ, 1m, -1.5m)]
+    [InlineData(DeckPlanAxisDirection.NegativeX, DeckPlanAxisDirection.PositiveZ, -1m, 1.5m)]
+    [InlineData(DeckPlanAxisDirection.NegativeX, DeckPlanAxisDirection.NegativeZ, -1m, -1.5m)]
+    [InlineData(DeckPlanAxisDirection.PositiveZ, DeckPlanAxisDirection.PositiveX, 1.5m, 1m)]
+    [InlineData(DeckPlanAxisDirection.PositiveZ, DeckPlanAxisDirection.NegativeX, -1.5m, 1m)]
+    [InlineData(DeckPlanAxisDirection.NegativeZ, DeckPlanAxisDirection.PositiveX, 1.5m, -1m)]
+    [InlineData(DeckPlanAxisDirection.NegativeZ, DeckPlanAxisDirection.NegativeX, -1.5m, -1m)]
+    public void DeckPhysicsFrameMapsAllCardinalOrientationsAndReflections(
+        DeckPlanAxisDirection planXAxis,
+        DeckPlanAxisDirection planYAxis,
+        decimal expectedWorldX,
+        decimal expectedWorldZ)
+    {
+        var frame = new DeckPhysicsFrame("vessel-local", 0m, 0m, planXAxis, planYAxis)
+        {
+            PlanUnitsToMetres = 0.5m
+        };
+
+        var point = frame.ToPhysicsPoint(new ArrangementPoint("vessel-local", 2m, 3m), 2.4m);
+
+        Assert.Equal(new PhysicsFramePoint(expectedWorldX, 2.4m, expectedWorldZ), point);
+    }
+
     [Fact]
     public void DeckPhysicsFrameRequiresPositiveExplicitPlanUnitScale()
     {
         var frame = new DeckPhysicsFrame("vessel-local", 0m, 0m,
             DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ);
+        var point = new ArrangementPoint("vessel-local", 1m, 2m);
+        Assert.Throws<InvalidOperationException>(() => frame.ToPhysicsPoint(point, 0m));
         Assert.Throws<InvalidOperationException>(() =>
-            frame.ToPhysicsPoint(new ArrangementPoint("vessel-local", 1m, 2m), 0m));
+            (frame with { PlanUnitsToMetres = 0m }).ToPhysicsPoint(point, 0m));
         Assert.Throws<InvalidOperationException>(() =>
-            (frame with { PlanUnitsToMetres = 0m })
-                .ToPhysicsPoint(new ArrangementPoint("vessel-local", 1m, 2m), 0m));
+            (frame with { PlanUnitsToMetres = -1m }).ToPhysicsPoint(point, 0m));
     }
 
     [Fact]
