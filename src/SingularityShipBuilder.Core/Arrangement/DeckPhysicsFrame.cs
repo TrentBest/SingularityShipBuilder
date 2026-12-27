@@ -18,7 +18,7 @@ public readonly record struct PhysicsFramePoint(decimal X, decimal Y, decimal Z)
 /// </summary>
 /// <remarks>
 /// This v1 mapping supports only cardinal rotations/reflections. It deliberately does not
-/// approximate angled geometry, apply vessel pose, create collision obstacles. Plan units are converted to metres using the explicit positive PlanUnitsToMetres scale.
+/// approximate angled geometry, apply a vessel pose, or create collision obstacles. Plan units are converted to metres using the explicit positive PlanUnitsToMetres scale.
 /// </remarks>
 public sealed record DeckPhysicsFrame(
     string CoordinateSpaceId,
