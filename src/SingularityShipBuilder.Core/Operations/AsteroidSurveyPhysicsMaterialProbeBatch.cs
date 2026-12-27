@@ -3,29 +3,26 @@ using TheSingularityWorkshop.Physics.Spatial;
 
 namespace SingularityShipBuilder.Core.Operations;
 
-/// <summary>
-/// One explicitly identified world-space sample requested from a pinned asteroid volume.
-/// The identity is caller-owned and is preserved in the returned observation batch.
-/// </summary>
-public sealed record AsteroidSurveyPhysicsProbeSample(
-    string SampleId,
-    Vector3d WorldPosition);
+/// <summary>One explicitly identified world-space sample requested from a pinned asteroid volume.</summary>
+public sealed record AsteroidSurveyPhysicsProbeSample(string SampleId, Vector3d WorldPosition);
 
-/// <summary>
-/// Result of one bounded, deterministic material-observation sweep. A failed batch never
-/// exposes a partial observation list.
-/// </summary>
+/// <summary>A direct Physics observation paired with the stable identity of its requested sample.</summary>
+public sealed record AsteroidSurveyPhysicsProbeSampleObservation(
+    string SampleId,
+    AsteroidSurveyPhysicsMaterialObservation Observation);
+
+/// <summary>Result of one bounded, deterministic material-observation sweep.</summary>
 public sealed record AsteroidSurveyPhysicsProbeBatchResult(
-    IReadOnlyList<AsteroidSurveyPhysicsMaterialObservation>? Observations,
+    IReadOnlyList<AsteroidSurveyPhysicsProbeSampleObservation>? Observations,
     IReadOnlyList<AsteroidSurveyPhysicsProbeIssue> Issues)
 {
     public bool IsSuccess => Observations is not null && Issues.Count == 0;
 }
 
 /// <summary>
-/// Executes a bounded set of direct Physics voxel queries against one immutable, revision-pinned
+/// Executes bounded direct Physics voxel queries against one immutable, revision-pinned
 /// geological volume. This is a spatial material-observation sweep, not a sensor simulation,
-/// assay, composition estimate, or mining operation.
+/// assay, composition estimate, or mining operation. Failed batches never expose partial results.
 /// </summary>
 public static class AsteroidSurveyPhysicsMaterialProbeBatch
 {
@@ -80,7 +77,7 @@ public static class AsteroidSurveyPhysicsMaterialProbeBatch
         if (issues.Count > 0)
             return new AsteroidSurveyPhysicsProbeBatchResult(null, issues.AsReadOnly());
 
-        var observations = new List<AsteroidSurveyPhysicsMaterialObservation>(samples.Count);
+        var observations = new List<AsteroidSurveyPhysicsProbeSampleObservation>(samples.Count);
         foreach (var sample in samples)
         {
             var result = AsteroidSurveyPhysicsMaterialProbe.Query(
@@ -91,7 +88,8 @@ public static class AsteroidSurveyPhysicsMaterialProbeBatch
                 continue;
             }
 
-            observations.Add(result.Observation!);
+            observations.Add(new AsteroidSurveyPhysicsProbeSampleObservation(
+                sample.SampleId, result.Observation!));
         }
 
         if (issues.Count > 0)
