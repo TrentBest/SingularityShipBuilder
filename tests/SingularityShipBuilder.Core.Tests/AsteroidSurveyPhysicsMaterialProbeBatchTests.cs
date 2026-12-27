@@ -53,19 +53,15 @@ public sealed class AsteroidSurveyPhysicsMaterialProbeBatchTests
     }
 
     [Fact]
-    public void Query_RejectsNonFiniteCoordinatesAndEmptyBatches()
+    public void Query_RejectsEmptyBatchesAndSpatialVectorRejectsNonFiniteCoordinates()
     {
         var fixture = CreateFixture();
-        var invalid = AsteroidSurveyPhysicsMaterialProbeBatch.Query(
-            fixture.Source, fixture.Binding, fixture.Revision,
-            [new AsteroidSurveyPhysicsProbeSample("bad", new Vector3d(double.NaN, 0d, 0d))]);
         var empty = AsteroidSurveyPhysicsMaterialProbeBatch.Query(
             fixture.Source, fixture.Binding, fixture.Revision,
             Array.Empty<AsteroidSurveyPhysicsProbeSample>());
 
-        Assert.False(invalid.IsSuccess);
-        Assert.Contains(invalid.Issues,
-            issue => issue.Code == "survey.physics.batch.sample.position.invalid");
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new Vector3d(double.NaN, 0d, 0d));
         Assert.False(empty.IsSuccess);
         Assert.Contains(empty.Issues,
             issue => issue.Code == "survey.physics.batch.samples.empty");
