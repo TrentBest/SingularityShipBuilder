@@ -353,26 +353,26 @@ public sealed class InteriorArrangementTests
     }
 
     [Theory]
-    [InlineData(DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ, 1m, 1.5m)]
-    [InlineData(DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.NegativeZ, 1m, -1.5m)]
-    [InlineData(DeckPlanAxisDirection.NegativeX, DeckPlanAxisDirection.PositiveZ, -1m, 1.5m)]
-    [InlineData(DeckPlanAxisDirection.NegativeX, DeckPlanAxisDirection.NegativeZ, -1m, -1.5m)]
-    [InlineData(DeckPlanAxisDirection.PositiveZ, DeckPlanAxisDirection.PositiveX, 1.5m, 1m)]
-    [InlineData(DeckPlanAxisDirection.PositiveZ, DeckPlanAxisDirection.NegativeX, -1.5m, 1m)]
-    [InlineData(DeckPlanAxisDirection.NegativeZ, DeckPlanAxisDirection.PositiveX, 1.5m, -1m)]
-    [InlineData(DeckPlanAxisDirection.NegativeZ, DeckPlanAxisDirection.NegativeX, -1.5m, -1m)]
+    [InlineData(DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ, 2, 2)]
+    [InlineData(DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.NegativeZ, 2, -2)]
+    [InlineData(DeckPlanAxisDirection.NegativeX, DeckPlanAxisDirection.PositiveZ, -2, 2)]
+    [InlineData(DeckPlanAxisDirection.NegativeX, DeckPlanAxisDirection.NegativeZ, -2, -2)]
+    [InlineData(DeckPlanAxisDirection.PositiveZ, DeckPlanAxisDirection.PositiveX, 2, 2)]
+    [InlineData(DeckPlanAxisDirection.PositiveZ, DeckPlanAxisDirection.NegativeX, -2, 2)]
+    [InlineData(DeckPlanAxisDirection.NegativeZ, DeckPlanAxisDirection.PositiveX, 2, -2)]
+    [InlineData(DeckPlanAxisDirection.NegativeZ, DeckPlanAxisDirection.NegativeX, -2, -2)]
     public void DeckPhysicsFrameMapsAllCardinalOrientationsAndReflections(
         DeckPlanAxisDirection planXAxis,
         DeckPlanAxisDirection planYAxis,
-        decimal expectedWorldX,
-        decimal expectedWorldZ)
+        int expectedWorldX,
+        int expectedWorldZ)
     {
         var frame = new DeckPhysicsFrame("vessel-local", 0m, 0m, planXAxis, planYAxis)
         {
-            PlanUnitsToMetres = 0.5m
+            PlanUnitsToMetres = 1m
         };
 
-        var point = frame.ToPhysicsPoint(new ArrangementPoint("vessel-local", 2m, 3m), 2.4m);
+        var point = frame.ToPhysicsPoint(new ArrangementPoint("vessel-local", 2m, 2m), 2.4m);
 
         Assert.Equal(new PhysicsFramePoint(expectedWorldX, 2.4m, expectedWorldZ), point);
     }
