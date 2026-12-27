@@ -36,6 +36,17 @@ public sealed record CompartmentDefinition(
     IReadOnlyList<ArrangementPoint> FloorBoundary,
     decimal ClearHeightMeters);
 
+/// <summary>Operational role of a permanently installed crew interaction point.</summary>
+public enum CrewStationRole
+{
+    Pilot, Operations, Engineering, Cargo, Science, Communications, Maintenance, Other
+}
+
+/// <summary>Stable compartment-mounted crew interaction point; runtime occupancy is separate.</summary>
+public sealed record CrewStationDefinition(
+    string Id, string Name, CrewStationRole Role, string CompartmentId,
+    ArrangementPoint Position, decimal ElevationMeters, decimal InteractionRadiusMeters);
+
 public enum OpeningKind
 {
     Door,
@@ -77,27 +88,35 @@ public sealed record InteriorArrangement(
     IReadOnlyList<CompartmentDefinition> Compartments,
     IReadOnlyList<CompartmentOpening> Openings)
 {
+    /// <summary>Installed crew stations authored against this arrangement revision.</summary>
+    public IReadOnlyList<CrewStationDefinition> Stations { get; init; } = Array.Empty<CrewStationDefinition>();
     public static InteriorArrangement Create(
         Guid vesselDesignId,
         int vesselDesignRevision,
         IEnumerable<DeckDefinition>? decks = null,
         IEnumerable<CompartmentDefinition>? compartments = null,
-        IEnumerable<CompartmentOpening>? openings = null) =>
-        new(vesselDesignId, vesselDesignRevision, 1,
+        IEnumerable<CompartmentOpening>? openings = null,
+        IEnumerable<CrewStationDefinition>? stations = null) =>
+        new InteriorArrangement(vesselDesignId, vesselDesignRevision, 1,
             (decks ?? []).ToArray(),
             (compartments ?? []).ToArray(),
-            (openings ?? []).ToArray());
+            (openings ?? []).ToArray())
+        {
+            Stations = (stations ?? []).ToArray()
+        };
 
     public InteriorArrangement Revise(
         IEnumerable<DeckDefinition> decks,
         IEnumerable<CompartmentDefinition> compartments,
-        IEnumerable<CompartmentOpening> openings) =>
+        IEnumerable<CompartmentOpening> openings,
+        IEnumerable<CrewStationDefinition>? stations = null) =>
         this with
         {
             Revision = checked(Revision + 1),
             Decks = decks.ToArray(),
             Compartments = compartments.ToArray(),
-            Openings = openings.ToArray()
+            Openings = openings.ToArray(),
+            Stations = (stations ?? Stations).ToArray()
         };
 }
 
@@ -144,6 +163,7 @@ public static class InteriorArrangementValidator
         AddDuplicateIssues(arrangement.Decks.Select(x => x.Id), "arrangement.deck.duplicate", issues);
         AddDuplicateIssues(arrangement.Compartments.Select(x => x.Id), "arrangement.compartment.duplicate", issues);
         AddDuplicateIssues(arrangement.Openings.Select(x => x.Id), "arrangement.opening.duplicate", issues);
+        AddDuplicateIssues(arrangement.Stations.Select(x => x.Id), "arrangement.station.duplicate", issues);
 
         var decks = arrangement.Decks
             .Where(x => !string.IsNullOrWhiteSpace(x.Id))
@@ -208,6 +228,31 @@ public static class InteriorArrangementValidator
                     issues.Add(new("arrangement.compartment.overlap",
                         $"Compartments '{first.Id}' and '{second.Id}' overlap on deck '{first.DeckId}'."));
             }
+        }
+
+        foreach (var station in arrangement.Stations)
+        {
+            if (string.IsNullOrWhiteSpace(station.Id) || string.IsNullOrWhiteSpace(station.Name))
+                issues.Add(new("arrangement.station.identity.invalid", $"Crew station '{station.Id}' needs an id and name."));
+            if (!Enum.IsDefined(station.Role))
+                issues.Add(new("arrangement.station.role.invalid", $"Crew station '{station.Id}' has an unknown role."));
+            if (station.InteractionRadiusMeters <= 0)
+                issues.Add(new("arrangement.station.interaction_radius.invalid", $"Crew station '{station.Id}' interaction radius must be greater than zero metres."));
+            if (!compartments.TryGetValue(station.CompartmentId, out var stationCompartment))
+            {
+                issues.Add(new("arrangement.station.compartment.missing", $"Crew station '{station.Id}' references missing compartment '{station.CompartmentId}'."));
+                continue;
+            }
+            if (!decks.TryGetValue(stationCompartment.DeckId, out var stationDeck))
+                continue;
+            if (station.Position.CoordinateSpaceId != stationDeck.CoordinateSpaceId)
+                issues.Add(new("arrangement.station.frame.mismatch", $"Crew station '{station.Id}' position must use compartment '{stationCompartment.Id}' coordinate space."));
+            else if (stationCompartment.FloorBoundary.Count >= 3 &&
+                     !IsStrictlyInside(station.Position, stationCompartment.FloorBoundary))
+                issues.Add(new("arrangement.station.position.outside_compartment", $"Crew station '{station.Id}' position must be inside compartment '{stationCompartment.Id}'."));
+            if (station.ElevationMeters < stationDeck.ElevationMeters ||
+                station.ElevationMeters > stationDeck.ElevationMeters + stationCompartment.ClearHeightMeters)
+                issues.Add(new("arrangement.station.elevation.outside_compartment", $"Crew station '{station.Id}' elevation must lie within compartment '{stationCompartment.Id}' clear height."));
         }
 
         foreach (var opening in arrangement.Openings)
