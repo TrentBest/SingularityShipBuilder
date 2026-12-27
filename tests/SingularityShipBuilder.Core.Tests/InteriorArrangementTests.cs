@@ -201,5 +201,50 @@ public sealed class InteriorArrangementTests
         Assert.Contains(compartment.Children, node => node.Id == "compartment-boundary-port");
         Assert.Contains(root.Children, node => node.Id == "arrangement-validation");
         Assert.Contains(root.Children, node => node.Id == "arrangement-connectivity");
+    } 
+    [Fact]
+    public void CrewStationsMustBeLocatedInsideTheirReferencedCompartment()
+    {
+        var pilot = new CrewStationDefinition("pilot-seat", "Pilot station", CrewStationRole.Pilot,
+            "bridge", new ArrangementPoint("vessel-local", 1.5m, 1m), 3m, 1.2m);
+        var valid = InteriorArrangement.Create(Guid.NewGuid(), 1, [MainDeck()],
+            [Cabin("bridge")], stations: [pilot]);
+
+        Assert.True(InteriorArrangementValidator.Validate(valid).IsValid);
+
+        var outside = pilot with { Position = new ArrangementPoint("vessel-local", 8m, 8m) };
+        var invalid = valid.Revise([MainDeck()], [Cabin("bridge")], [], [outside]);
+        Assert.Contains(InteriorArrangementValidator.Validate(invalid).Issues,
+            issue => issue.Code == "arrangement.station.position.outside_compartment");
     }
+
+    [Fact]
+    public void CrewStationMustReferenceACompartmentAndUseItsCoordinateFrame()
+    {
+        var station = new CrewStationDefinition("engineering-console", "Engineering console",
+            CrewStationRole.Engineering, "missing",
+            new ArrangementPoint("wrong-frame", 1m, 1m), 3m, 0m);
+        var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 1, [MainDeck()],
+            [Cabin("bridge")], stations: [station]);
+
+        var issues = InteriorArrangementValidator.Validate(arrangement).Issues;
+
+        Assert.Contains(issues, issue => issue.Code == "arrangement.station.compartment.missing");
+        Assert.Contains(issues, issue => issue.Code == "arrangement.station.interaction_radius.invalid");
+    }
+
+    [Fact]
+    public void ArrangementRevisionPreservesStationsUnlessExplicitlyReplaced()
+    {
+        var pilot = new CrewStationDefinition("pilot-seat", "Pilot station", CrewStationRole.Pilot,
+            "bridge", new ArrangementPoint("vessel-local", 1.5m, 1m), 3m, 1.2m);
+        var original = InteriorArrangement.Create(Guid.NewGuid(), 1, [MainDeck()],
+            [Cabin("bridge")], stations: [pilot]);
+
+        var revised = original.Revise([MainDeck()], [Cabin("bridge")], []);
+
+        Assert.Single(revised.Stations);
+        Assert.Equal("pilot-seat", revised.Stations[0].Id);
+    }
+
 }
