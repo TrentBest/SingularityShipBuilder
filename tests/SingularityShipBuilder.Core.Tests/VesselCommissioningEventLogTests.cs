@@ -80,6 +80,23 @@ public sealed class VesselCommissioningEventLogTests
     }
 
     [Fact]
+    public void GuidFieldsRequireCanonicalLowercaseDRepresentation()
+    {
+        var source = VesselCommissioningEventLog.FromSession(CompleteSession());
+        var fixedSessionId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        var log = new VesselCommissioningEventLog(fixedSessionId, source.SourcePins, source.Events);
+        var bytes = Pack(log);
+
+        Assert.Equal(
+            "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+            System.Text.Encoding.ASCII.GetString(bytes, 8, 36));
+
+        bytes[8] = (byte)'A';
+        using var input = new MemoryBinaryStream(bytes);
+        Assert.Throws<InvalidDataException>(() => new VesselCommissioningEventLog().Unpack(input));
+    }
+
+    [Fact]
     public void PackingTheSameEventLogIsDeterministic()
     {
         var log = VesselCommissioningEventLog.FromSession(CompleteSession());
