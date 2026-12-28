@@ -203,6 +203,7 @@ public sealed class VesselElectricalRuntimeTests
         var (design, arrangement, model) = CreateFixture();
         var thermalModel = model with
         {
+            GenerationCapacityKilowatts = 2.5m,
             ThermalGenerator = new VesselThermalGeneratorProfile(
                 "thermal-electric", 10m, 900m, 300m, 0.4m, 0.9m)
         };
@@ -230,6 +231,7 @@ public sealed class VesselElectricalRuntimeTests
         var (design, arrangement, model) = CreateFixture();
         var thermalModel = model with
         {
+            GenerationCapacityKilowatts = 2.5m,
             ThermalGenerator = new VesselThermalGeneratorProfile(
                 "thermal-electric", 10m, 900m, 300m, 0.4m, 0.9m)
         };
