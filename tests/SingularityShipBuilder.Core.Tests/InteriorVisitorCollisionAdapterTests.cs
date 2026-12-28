@@ -51,7 +51,7 @@ public sealed class InteriorVisitorCollisionAdapterTests
     public void VisitorCanCrossAnAuthoredDoorwayUsingPhysicsTangentialSlideResponse()
     {
         var snapshot = CreateSnapshot();
-        var bounds = new AxisAlignedBounds(1.25d, 0.5d, 1.25d, 1.75d, 2.2d, 1.75d);
+        var bounds = new AxisAlignedBounds(1.25d, 0.6d, 1.25d, 1.75d, 2.3d, 1.75d);
 
         var result = InteriorVisitorCollisionAdapter.Resolve(
             snapshot, snapshot.VesselDesignId, snapshot.VesselDesignRevision,
@@ -61,9 +61,7 @@ public sealed class InteriorVisitorCollisionAdapterTests
         Assert.True(result.IsSuccess);
         var observation = result.Observation!;
         Assert.Equal(17, observation.LogicalTick);
-        Assert.True(
-            observation.PhysicsResponse.Status == SweptAabbTangentialSlideStatus.Completed,
-            $"Doorway traversal returned {observation.PhysicsResponse.Status}; impacts: {string.Join(" | ", observation.PhysicsResponse.InitialCollisionEvidence.Impacts.Select(impact => $"{impact.ObstacleId}@{impact.TimeOfImpactFraction:R}"))}; obstacles: {string.Join(" | ", snapshot.Obstacles.Select(obstacle => $"{obstacle.ObstacleId}[{obstacle.Bounds.Min}..{obstacle.Bounds.Max}]"))}");
+        Assert.Equal(SweptAabbTangentialSlideStatus.Completed, observation.PhysicsResponse.Status);
         Assert.Equal(3d, observation.PhysicsResponse.AchievedDisplacement.X, 8);
         Assert.Equal(4.75d, observation.ProposedBounds.Max.X, 8);
         Assert.Equal(snapshot.ArrangementRevision, observation.ArrangementRevision);
@@ -73,7 +71,7 @@ public sealed class InteriorVisitorCollisionAdapterTests
     public void VisitorCannotPassThroughAnUnopenedHullBoundary()
     {
         var snapshot = CreateSnapshot();
-        var bounds = new AxisAlignedBounds(1.25d, 0.5d, 0.25d, 1.75d, 2.2d, 0.75d);
+        var bounds = new AxisAlignedBounds(1.25d, 0.6d, 0.25d, 1.75d, 2.3d, 0.75d);
 
         var result = InteriorVisitorCollisionAdapter.Resolve(
             snapshot, snapshot.VesselDesignId, snapshot.VesselDesignRevision,
@@ -86,6 +84,24 @@ public sealed class InteriorVisitorCollisionAdapterTests
         Assert.True(response.AchievedDisplacement.X < 0d);
         Assert.True(response.AchievedDisplacement.X > -1.5d);
         Assert.True(result.Observation.ProposedBounds.Min.X > -0.1d);
+    }
+
+    [Fact]
+    public void VisitorTouchingAdjacentDeckSlabsDoesNotClaimGroundedWalkingSupport()
+    {
+        var snapshot = CreateSnapshot();
+        var floorContactBounds = new AxisAlignedBounds(1.25d, 0.5d, 1.25d, 1.75d, 2.2d, 1.75d);
+
+        var result = InteriorVisitorCollisionAdapter.Resolve(
+            snapshot, snapshot.VesselDesignId, snapshot.VesselDesignRevision,
+            snapshot.ArrangementRevision, snapshot.DeckId, "crew-1", 18,
+            floorContactBounds, new Vector3d(3d, 0d, 0d));
+
+        Assert.True(result.IsSuccess);
+        var response = result.Observation!.PhysicsResponse;
+        Assert.Equal(SweptAabbTangentialSlideStatus.StoppedAtImpact, response.Status);
+        Assert.Contains(response.InitialCollisionEvidence.Impacts,
+            impact => impact.ObstacleId == "deck:main:compartment:operations:floor:0");
     }
 
     [Fact]

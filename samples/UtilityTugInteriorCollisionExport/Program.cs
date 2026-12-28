@@ -132,12 +132,12 @@ var snapshot = composed.Snapshot!;
 
 // Execute two bounded visitor queries against the exact Physics-backed obstacle snapshot.
 // The visitor is a test proxy, not a persistent player or character controller.
-var visitorBounds = new AxisAlignedBounds(1.25d, 0.5d, 1.25d, 1.75d, 2.2d, 1.75d);
+var visitorBounds = new AxisAlignedBounds(1.25d, 0.6d, 1.25d, 1.75d, 2.3d, 1.75d);
 var doorwayMovement = InteriorVisitorCollisionAdapter.Resolve(
     snapshot, arrangement.VesselDesignId, arrangement.VesselDesignRevision,
     arrangement.Revision, deckId, "crew-visitor", 1,
     visitorBounds, new Vector3d(3d, 0d, 0d));
-var hullApproachBounds = new AxisAlignedBounds(1.25d, 0.5d, 0.25d, 1.75d, 2.2d, 0.75d);
+var hullApproachBounds = new AxisAlignedBounds(1.25d, 0.6d, 0.25d, 1.75d, 2.3d, 0.75d);
 var hullCollision = InteriorVisitorCollisionAdapter.Resolve(
     snapshot, arrangement.VesselDesignId, arrangement.VesselDesignRevision,
     arrangement.Revision, deckId, "crew-visitor", 2,
@@ -193,7 +193,8 @@ var payload = new
             identity = "crew-visitor",
             widthMetres = 0.5d,
             heightMetres = 1.7d,
-            depthMetres = 0.5d
+            depthMetres = 0.5d,
+            bottomClearanceAboveDeckMetres = 0.1d
         },
         doorwayTraversal = new
         {
