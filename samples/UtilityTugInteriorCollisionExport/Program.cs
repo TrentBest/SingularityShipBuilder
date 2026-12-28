@@ -150,7 +150,8 @@ var electricalModel = VesselElectricalSystemModel.Create(
             VesselElectricalLoadRole.CargoHandling, 1.2m, EnabledAtStartup: false),
         new VesselElectricalLoad("airlock-cycle", "Airlock cycle", "airlock",
             VesselElectricalLoadRole.Airlock, 0.9m, EnabledAtStartup: false)
-    ])
+    ]);
+electricalModel = electricalModel with
 {
     ThermalGenerator = new VesselThermalGeneratorProfile(
         "thermal-electric", 10m, 900m, 300m, 0.4m, 0.9m)
