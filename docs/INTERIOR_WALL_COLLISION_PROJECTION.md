@@ -42,3 +42,14 @@ This projection uses only the authored compartment footprints. It does not infer
 The [Utility Tug Interior Collision Export sample](../samples/UtilityTugInteriorCollisionExport/README.md) provides a compact six-compartment main-deck layout: flight deck, operations/prospecting, engineering, industrial work bay, crew support, and airlock/EVA staging. It includes seven internal door openings, one exterior hatch, and six crew stations. The sample validates the arrangement, creates the wall and slab snapshots, composes them against exact source pins, and emits a deterministic JSON artifact. CI uploads it as `utility-tug-interior-collision`.
 
 The fixture is synthetic authored geometry, not a measured vessel or a live physical simulation. It is a concrete static-obstacle handoff for a future Visualize/host interior visitor; movement, grounding, moving-vessel transforms, and collision response remain outside this sample.
+
+
+## Generator cold-side heat and ideal radiator boundary
+
+`VesselThermalRadiatorRuntime` compares the Physics `ThermalPowerConversionObservation.RejectedThermalEnergyJoules` with an explicitly authored radiator surface using Physics `ThermalRadiation.CalculateParallelSurfaceExchange`. Both inputs are pinned to the same vessel design and interior-arrangement revisions. The host supplies the logical tick and interval.
+
+The reference fixture uses a 300 K, 0.85-emissivity, 20 m² radiator surface against a 3 K ideal blackbody space reference. With the declared 10 kW heat input and 900 K / 300 K reservoirs, Physics reports approximately 7.33 kW of rejected thermal power; the idealized panel has sufficient calculated radiative rejection for that interval.
+
+This is deliberately a boundary-capacity comparison, not a radiator simulation. The Physics radiation provider assumes two large parallel diffuse-gray surfaces with view factor one. The second surface is an ideal blackbody reference. Surface temperature is held at the authored value for each observation. The calculation does not model finite panel view factors, attitude, shadowing/occlusion, panel temperature evolution, radiator deployment, coolant/working-fluid flow, pumps, thermal storage, or heat transfer into vessel structure. It does not claim that generator shaft energy not delivered electrically becomes heat; only the Physics conversion's explicit rejected-thermal-energy field is counted.
+
+An insufficient radiator reports positive unrejected heat for the interval; a colder panel facing a warmer reference reports net radiative heat gain. Neither result advances time or mutates a persistent thermal state. A future dynamic thermal loop must model and validate those state transitions explicitly.
