@@ -150,7 +150,11 @@ var electricalModel = VesselElectricalSystemModel.Create(
             VesselElectricalLoadRole.CargoHandling, 1.2m, EnabledAtStartup: false),
         new VesselElectricalLoad("airlock-cycle", "Airlock cycle", "airlock",
             VesselElectricalLoadRole.Airlock, 0.9m, EnabledAtStartup: false)
-    ]);
+    ])
+{
+    ThermalGenerator = new VesselThermalGeneratorProfile(
+        "thermal-electric", 10m, 900m, 300m, 0.4m, 0.9m)
+};
 var electricalCreated = VesselElectricalRuntime.Create(electricalModel, shipDesign, arrangement);
 if (!electricalCreated.IsSuccess)
 {
@@ -159,7 +163,7 @@ if (!electricalCreated.IsSuccess)
     return 1;
 }
 var electricalStartup = VesselElectricalRuntime.Observe(
-    electricalCreated.State!, electricalModel, shipDesign, arrangement, 0);
+    electricalCreated.State!, electricalModel, shipDesign, arrangement, 0, 1d);
 var cargoEnabled = VesselElectricalRuntime.SetLoadEnabled(
     electricalCreated.State!, electricalModel, shipDesign, arrangement,
     electricalCreated.State!.Revision, "cargo-handling", true);
@@ -170,7 +174,7 @@ if (!electricalStartup.IsSuccess || !cargoEnabled.IsSuccess)
     return 1;
 }
 var electricalOverload = VesselElectricalRuntime.Observe(
-    cargoEnabled.State!, electricalModel, shipDesign, arrangement, 1);
+    cargoEnabled.State!, electricalModel, shipDesign, arrangement, 1, 1d);
 var cargoIsolated = VesselElectricalRuntime.SetLoadEnabled(
     cargoEnabled.State!, electricalModel, shipDesign, arrangement,
     cargoEnabled.State!.Revision, "cargo-handling", false);
@@ -181,7 +185,7 @@ if (!electricalOverload.IsSuccess || !cargoIsolated.IsSuccess)
     return 1;
 }
 var electricalRestored = VesselElectricalRuntime.Observe(
-    cargoIsolated.State!, electricalModel, shipDesign, arrangement, 2);
+    cargoIsolated.State!, electricalModel, shipDesign, arrangement, 2, 1d);
 if (!electricalRestored.IsSuccess ||
     electricalStartup.Observation!.IsOverloaded ||
     !electricalOverload.Observation!.IsOverloaded ||
@@ -262,7 +266,11 @@ var payload = new
         {
             id = electricalModel.BusId,
             nominalVoltageVolts = electricalStartup.Observation.BusVoltageVolts,
-            generationCapacityWatts = electricalStartup.Observation.GenerationCapacityWatts
+            nameplateGenerationCapacityWatts = electricalStartup.Observation.NameplateGenerationCapacityWatts,
+            availableGenerationCapacityWatts = electricalStartup.Observation.GenerationCapacityWatts,
+            thermalGeneratorId = electricalStartup.Observation.ThermalGeneratorId,
+            timeStepSeconds = electricalStartup.Observation.TimeStepSeconds,
+            thermalConversion = electricalStartup.Observation.ThermalConversion
         },
         startup = new
         {
@@ -358,7 +366,9 @@ var payload = new
         "The visitor proof executes two instantaneous Physics static-AABB movement responses; it is not a persistent actor simulation or character controller.",
         "No moving-vessel transform, actor-state commit, gravity, grounding, or zero-G maneuvering model.",
         "No vertical ladder/stair/lift penetrations or moving hatch leaves.",
-        "The electrical proof is one ideal fixed-voltage DC bus with resistive-equivalent loads; no batteries, generator dynamics, voltage sag, breakers, protection, load shedding, or heat coupling.",
+        "The electrical proof is one ideal fixed-voltage DC bus with resistive-equivalent loads.",
+        "The thermal generator uses a declared constant heat input and Physics Carnot-bounded conversion ledger per host interval; it is not a reactor, working-fluid, turbine, radiator, or dynamic generator model.",
+        "No batteries, generator transients, voltage sag, breakers, protection, load shedding, or heat-sink coupling.",
         "No life-support process, pressure, thermal, structural, or habitability simulation."
     }
 };

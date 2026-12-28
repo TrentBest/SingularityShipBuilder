@@ -1,19 +1,20 @@
 # Vessel electrical runtime
 
-The first ShipBuilder electrical runtime is a revision-pinned adapter over the Physics ideal DC electrical grid. It gives the tug a real, switchable electrical load ledger without adding a second Ohm's-law implementation to ShipBuilder.
+The first ShipBuilder electrical runtime is a revision-pinned adapter over the Physics ideal DC electrical grid. It gives the tug a switchable electrical load ledger without adding a second Ohm's-law implementation to ShipBuilder. An optional declared thermal generator profile can feed the bus through Physics ThermalPowerConversion for each host-provided time interval.
 
 ## Ownership and contract
 
 - ShipBuilder owns the installed bus definition, equipment/load identities, compartment associations, nominal kW ratings, startup switch state, vessel/design/arrangement pins, and immutable switch-state revisions.
-- Physics owns the electrical calculation. The adapter maps each nominal kW load to an equivalent resistance at the authored bus voltage and calls the exact pinned Physics ElectricalGrid observation.
+- Physics owns the electrical and thermal conversion calculations. The adapter maps each nominal kW load to an equivalent resistance at the authored bus voltage and calls the exact pinned Physics ElectricalGrid observation. If a thermal generator profile is present, it first calls Physics ThermalPowerConversion using the host-provided interval, then limits available bus power by the declared nameplate rating.
 - A host may switch an installed load with an expected state revision. A stale command is rejected; an idempotent command does not invent a new revision.
 - Observe receives the host logical tick and echoes it in the result. It does not advance time or store authoritative world state.
 - The result exposes per-load current/power, aggregate demand, remaining capacity, and overload status. Overload is evidence, not automatic load shedding.
 
 ## Deliberate v1 boundary
 
-This is one ideal fixed-voltage DC bus with resistive-equivalent loads. It is suitable for an initial control/monitoring loop, not a complete ship electrical plant. It does not model:
+This is one ideal fixed-voltage DC bus with resistive-equivalent loads. The optional thermal source is a declared constant heat input passed through the Physics Carnot-bound conversion ledger; it is not a full reactor or engine. It is suitable for an initial control/monitoring loop, not a complete ship electrical plant. It does not model:
 - battery energy, state of charge, charge/discharge limits, or bus transients;
+- reactor/fuel kinetics, working-fluid states, turbine maps, generator inertia/governor dynamics, or radiator/coolant loops;
 - generator startup, governor/alternator dynamics, voltage sag, short circuits, breakers, protection coordination, or automatic load shedding;
 - AC three-phase systems, converters, switching harmonics, or constant-power electronic loads;
 - wiring topology, cable resistance/voltage drop, fault propagation, or thermal effects;
@@ -28,4 +29,4 @@ The focused test fixture uses a 120 V DC bus with 2.0 kW declared generation cap
 - navigation: 0.4 kW, enabled at startup;
 - cargo handling: 1.2 kW, disabled at startup.
 
-Startup demand is 1.0 kW. Enabling cargo handling raises demand to 2.2 kW and reports a 0.2 kW overload. Disabling it restores the 1.0 kW demand. These values are analytical Physics grid observations, not measured ship telemetry.
+Startup demand is 1.6 kW. The sample declares a 10 kW thermal input with 900 K / 300 K reservoirs, 0.4 of the Carnot limit, and 0.9 generator efficiency; Physics reports 2.4 kW available electrical power under a 2.5 kW nameplate limit. Enabling cargo handling raises demand to 2.8 kW and reports a 0.4 kW overload. Disabling it restores the 1.6 kW demand. These are analytical Physics energy/grid observations, not measured ship telemetry.

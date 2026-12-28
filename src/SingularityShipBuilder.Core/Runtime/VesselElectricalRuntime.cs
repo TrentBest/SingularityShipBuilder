@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using SingularityShipBuilder.Core.Arrangement;
 using SingularityShipBuilder.Core.Domain;
 using TheSingularityWorkshop.Physics.Electricity;
+using TheSingularityWorkshop.Physics.Energy;
 
 namespace SingularityShipBuilder.Core.Runtime;
 
@@ -42,7 +43,20 @@ public sealed record VesselElectricalRuntimeObservation(
     double RemainingCapacityWatts,
     bool IsOverloaded,
     string PhysicsSourceRevision,
-    IReadOnlyList<VesselElectricalLoadRuntimeObservation> Loads);
+    IReadOnlyList<VesselElectricalLoadRuntimeObservation> Loads)
+{
+    /// <summary>Nameplate limit before applying an optional thermal source conversion.</summary>
+    public double NameplateGenerationCapacityWatts { get; init; } = GenerationCapacityWatts;
+
+    /// <summary>Host-provided interval used for thermal energy conversion, when configured.</summary>
+    public double? TimeStepSeconds { get; init; }
+
+    /// <summary>Identity of the optional declared thermal generator.</summary>
+    public string? ThermalGeneratorId { get; init; }
+
+    /// <summary>Physics energy ledger for the current host interval, when configured.</summary>
+    public ThermalPowerConversionObservation? ThermalConversion { get; init; }
+}
 
 public sealed record VesselElectricalRuntimeResult(
     VesselElectricalRuntimeState? State,
@@ -147,7 +161,21 @@ public static class VesselElectricalRuntime
         VesselElectricalSystemModel model,
         ShipDesign design,
         InteriorArrangement arrangement,
-        long logicalTick)
+        long logicalTick) =>
+        Observe(state, model, design, arrangement, logicalTick, null);
+
+    /// <summary>
+    /// Observes one host interval. A configured thermal generator requires a positive
+    /// caller-owned interval so Physics can convert source power into energy and back to
+    /// average electrical capacity for that interval.
+    /// </summary>
+    public static VesselElectricalObservationResult Observe(
+        VesselElectricalRuntimeState state,
+        VesselElectricalSystemModel model,
+        ShipDesign design,
+        InteriorArrangement arrangement,
+        long logicalTick,
+        double? timeStepSeconds)
     {
         ArgumentNullException.ThrowIfNull(state);
         var validation = VesselElectricalSystemValidator.Validate(model, design, arrangement);
@@ -163,8 +191,43 @@ public static class VesselElectricalRuntime
             return ObservationFailure("electrical.state.loads.mismatch",
                 "The runtime switch snapshot must contain exactly the load identities in the supplied model.");
 
+        if (timeStepSeconds is { } suppliedStep &&
+            (!double.IsFinite(suppliedStep) || suppliedStep <= 0d))
+            return ObservationFailure("electrical.observation.time_step.invalid",
+                "A supplied host time step must be positive and finite.");
+
         var voltage = (double)model.NominalVoltageVolts;
-        var capacityWatts = (double)(model.GenerationCapacityKilowatts * 1000m);
+        var nameplateCapacityWatts = (double)(model.GenerationCapacityKilowatts * 1000m);
+        var capacityWatts = nameplateCapacityWatts;
+        ThermalPowerConversionObservation? thermalConversion = null;
+        if (model.ThermalGenerator is { } generator)
+        {
+            if (timeStepSeconds is not { } step)
+                return ObservationFailure("electrical.generator.time_step.required",
+                    "A positive host time step is required when a thermal generator profile is configured.");
+            var heatInputJoules = (double)(generator.HeatInputKilowatts * 1000m) * step;
+            try
+            {
+                thermalConversion = ThermalPowerConversion.Observe(
+                    heatInputJoules,
+                    (double)generator.HotReservoirTemperatureKelvin,
+                    (double)generator.ColdReservoirTemperatureKelvin,
+                    (double)generator.CarnotLimitFraction,
+                    (double)generator.GeneratorEfficiencyFraction);
+            }
+            catch (ArgumentOutOfRangeException exception)
+            {
+                return ObservationFailure("electrical.generator.physics_conversion.invalid",
+                    $"The pinned Physics thermal conversion rejected the generator profile: {exception.Message}");
+            }
+
+            var generatedWatts = thermalConversion.ElectricalEnergyJoules / step;
+            if (!double.IsFinite(generatedWatts) || generatedWatts < 0d)
+                return ObservationFailure("electrical.generator.output.invalid",
+                    "The Physics thermal conversion did not produce finite non-negative electrical power.");
+            capacityWatts = Math.Min(nameplateCapacityWatts, generatedWatts);
+        }
+
         var physicsLoads = new List<ResistiveElectricalLoad>(model.Loads.Count);
         foreach (var load in model.Loads)
         {
@@ -218,8 +281,13 @@ public static class VesselElectricalRuntime
             physicsObservation.RemainingCapacityWatts,
             physicsObservation.IsOverloaded,
             PhysicsSourceRevision,
-            new ReadOnlyCollection<VesselElectricalLoadRuntimeObservation>(loads)),
-            Array.Empty<VesselElectricalRuntimeIssue>());
+            new ReadOnlyCollection<VesselElectricalLoadRuntimeObservation>(loads))
+        {
+            NameplateGenerationCapacityWatts = nameplateCapacityWatts,
+            TimeStepSeconds = timeStepSeconds,
+            ThermalGeneratorId = model.ThermalGenerator?.Id,
+            ThermalConversion = thermalConversion
+        }, Array.Empty<VesselElectricalRuntimeIssue>());
     }
 
     private static bool Matches(VesselElectricalRuntimeState state, VesselElectricalSystemModel model) =>

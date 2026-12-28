@@ -33,6 +33,19 @@ public sealed record VesselElectricalLoad(
     bool EnabledAtStartup = true);
 
 /// <summary>
+/// Explicit thermal-to-electric source profile. Heat input and reservoir temperatures are
+/// authored assumptions; Physics applies its declared Carnot-bounded conversion ledger.
+/// This is not a reactor, working-fluid, turbine, or generator-dynamics model.
+/// </summary>
+public sealed record VesselThermalGeneratorProfile(
+    string Id,
+    decimal HeatInputKilowatts,
+    decimal HotReservoirTemperatureKelvin,
+    decimal ColdReservoirTemperatureKelvin,
+    decimal CarnotLimitFraction,
+    decimal GeneratorEfficiencyFraction);
+
+/// <summary>
 /// Revisioned single-bus electrical configuration pinned to one vessel design and one
 /// interior arrangement revision. Generation capacity is available electrical power,
 /// not an energy-storage or generator-dynamics model.
@@ -47,6 +60,9 @@ public sealed record VesselElectricalSystemModel(
     decimal GenerationCapacityKilowatts,
     IReadOnlyList<VesselElectricalLoad> Loads)
 {
+    /// <summary>Optional explicit thermal-to-electric source profile; null uses declared fixed capacity.</summary>
+    public VesselThermalGeneratorProfile? ThermalGenerator { get; init; }
+
     /// <summary>Creates the first revision of an electrical bus and its installed loads.</summary>
     public static VesselElectricalSystemModel Create(
         Guid vesselDesignId,
@@ -140,6 +156,29 @@ public static class VesselElectricalSystemValidator
             Add("electrical.bus.capacity.invalid", "Generation capacity must be non-negative.");
         if (model.Loads is null)
             Add("electrical.loads.missing", "The electrical load collection is required.");
+
+        if (model.ThermalGenerator is { } generator)
+        {
+            if (string.IsNullOrWhiteSpace(generator.Id))
+                Add("electrical.generator.identity.invalid", "A thermal generator identity is required.");
+            if (generator.HeatInputKilowatts <= 0m)
+                Add("electrical.generator.heat_input.invalid", "Thermal generator heat input must be positive.");
+            if (generator.HotReservoirTemperatureKelvin <= 0m)
+                Add("electrical.generator.hot_temperature.invalid", "Hot reservoir temperature must be positive.");
+            if (generator.ColdReservoirTemperatureKelvin < 0m ||
+                generator.ColdReservoirTemperatureKelvin >= generator.HotReservoirTemperatureKelvin)
+                Add("electrical.generator.cold_temperature.invalid",
+                    "Cold reservoir temperature must be non-negative and below hot reservoir temperature.");
+            if (generator.CarnotLimitFraction < 0m || generator.CarnotLimitFraction > 1m)
+                Add("electrical.generator.carnot_fraction.invalid",
+                    "Carnot-limit fraction must be within [0, 1].");
+            if (generator.GeneratorEfficiencyFraction < 0m || generator.GeneratorEfficiencyFraction > 1m)
+                Add("electrical.generator.efficiency.invalid",
+                    "Generator efficiency fraction must be within [0, 1].");
+            if (model.GenerationCapacityKilowatts <= 0m)
+                Add("electrical.generator.nameplate_capacity.invalid",
+                    "A thermal generator requires positive electrical nameplate capacity.");
+        }
 
         var loads = model.Loads ?? [];
         foreach (var duplicate in loads

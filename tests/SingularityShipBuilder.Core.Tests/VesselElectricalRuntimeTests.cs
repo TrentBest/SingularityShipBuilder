@@ -198,6 +198,75 @@ public sealed class VesselElectricalRuntimeTests
     }
 
     [Fact]
+    public void ThermalGeneratorUsesPhysicsConversionToSetIntervalElectricalCapacity()
+    {
+        var (design, arrangement, model) = CreateFixture();
+        var thermalModel = model with
+        {
+            ThermalGenerator = new VesselThermalGeneratorProfile(
+                "thermal-electric", 10m, 900m, 300m, 0.4m, 0.9m)
+        };
+        var created = VesselElectricalRuntime.Create(thermalModel, design, arrangement);
+        Assert.True(created.IsSuccess);
+
+        var oneSecond = VesselElectricalRuntime.Observe(
+            created.State!, thermalModel, design, arrangement, 10, 1d);
+        var twoSeconds = VesselElectricalRuntime.Observe(
+            created.State!, thermalModel, design, arrangement, 11, 2d);
+
+        Assert.True(oneSecond.IsSuccess);
+        Assert.True(twoSeconds.IsSuccess);
+        Assert.Equal(2500d, oneSecond.Observation!.NameplateGenerationCapacityWatts, 8);
+        Assert.Equal(2400d, oneSecond.Observation.GenerationCapacityWatts, 5);
+        Assert.Equal(10000d, oneSecond.Observation.ThermalConversion!.HeatInputJoules, 5);
+        Assert.Equal(2400d, oneSecond.Observation.ThermalConversion.ElectricalEnergyJoules, 5);
+        Assert.Equal(2400d, twoSeconds.Observation!.GenerationCapacityWatts, 5);
+        Assert.Equal(4800d, twoSeconds.Observation.ThermalConversion!.ElectricalEnergyJoules, 5);
+    }
+
+    [Fact]
+    public void ThermalGeneratorRequiresExplicitPositiveHostTimeStep()
+    {
+        var (design, arrangement, model) = CreateFixture();
+        var thermalModel = model with
+        {
+            ThermalGenerator = new VesselThermalGeneratorProfile(
+                "thermal-electric", 10m, 900m, 300m, 0.4m, 0.9m)
+        };
+        var created = VesselElectricalRuntime.Create(thermalModel, design, arrangement);
+
+        var missingStep = VesselElectricalRuntime.Observe(
+            created.State!, thermalModel, design, arrangement, 10);
+        var zeroStep = VesselElectricalRuntime.Observe(
+            created.State!, thermalModel, design, arrangement, 10, 0d);
+
+        Assert.False(missingStep.IsSuccess);
+        Assert.Contains(missingStep.Issues, issue => issue.Code == "electrical.generator.time_step.required");
+        Assert.False(zeroStep.IsSuccess);
+        Assert.Contains(zeroStep.Issues, issue => issue.Code == "electrical.observation.time_step.invalid");
+    }
+
+    [Fact]
+    public void ValidatorRejectsInvalidThermalGeneratorProfile()
+    {
+        var (design, arrangement, model) = CreateFixture();
+        var invalid = model with
+        {
+            ThermalGenerator = new VesselThermalGeneratorProfile(
+                " ", 0m, 300m, 900m, 1.2m, -0.1m)
+        };
+
+        var result = VesselElectricalSystemValidator.Validate(invalid, design, arrangement);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Issues, issue => issue.Code == "electrical.generator.identity.invalid");
+        Assert.Contains(result.Issues, issue => issue.Code == "electrical.generator.heat_input.invalid");
+        Assert.Contains(result.Issues, issue => issue.Code == "electrical.generator.cold_temperature.invalid");
+        Assert.Contains(result.Issues, issue => issue.Code == "electrical.generator.carnot_fraction.invalid");
+        Assert.Contains(result.Issues, issue => issue.Code == "electrical.generator.efficiency.invalid");
+    }
+
+    [Fact]
     public void ObservationRejectsNegativeHostLogicalTick()
     {
         var (design, arrangement, model) = CreateFixture();
