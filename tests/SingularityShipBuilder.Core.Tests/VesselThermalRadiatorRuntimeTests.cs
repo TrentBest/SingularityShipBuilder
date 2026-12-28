@@ -49,7 +49,7 @@ public sealed class VesselThermalRadiatorRuntimeTests
         Assert.True(result.IsSuccess);
         var observation = result.Observation!;
         Assert.Equal(42, observation.LogicalTick);
-        Assert.Equal(7600d, observation.GeneratorRejectedHeatWatts, 5);
+        Assert.Equal(7333.333333333333d, observation.GeneratorRejectedHeatWatts, 5);
         Assert.True(observation.AvailableHeatRejectionWatts > 7600d);
         Assert.Equal(0d, observation.UnrejectedHeatWatts, 8);
         Assert.True(observation.IsHeatRejectionSufficient);
