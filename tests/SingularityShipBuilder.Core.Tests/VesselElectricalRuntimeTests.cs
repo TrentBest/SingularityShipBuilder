@@ -137,7 +137,7 @@ public sealed class VesselElectricalRuntimeTests
     {
         var (design, arrangement, model) = CreateFixture();
         var created = VesselElectricalRuntime.Create(model, design, arrangement);
-        var revisedArrangement = arrangement.Revise(arrangement.Decks, arrangement.Compartments);
+        var revisedArrangement = arrangement.Revise(arrangement.Decks, arrangement.Compartments, arrangement.Openings);
 
         var staleModel = VesselElectricalRuntime.Create(model, design, revisedArrangement);
         var staleStateObservation = VesselElectricalRuntime.Observe(
