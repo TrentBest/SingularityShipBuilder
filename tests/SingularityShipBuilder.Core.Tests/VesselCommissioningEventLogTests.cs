@@ -90,6 +90,41 @@ public sealed class VesselCommissioningEventLogTests
     }
 
     [Fact]
+    public void UnpackSupportsRepeatedShortReadsThroughTheSharedStreamContract()
+    {
+        var log = VesselCommissioningEventLog.FromSession(CompleteSession());
+        var bytes = Pack(log);
+        var restored = new VesselCommissioningEventLog();
+
+        using var input = new ShortReadBinaryStream(new MemoryBinaryStream(bytes), maximumRead: 3);
+        restored.Unpack(input);
+
+        Assert.Equal(log.SessionId, restored.SessionId);
+        Assert.Equal(log.Events, restored.Events);
+    }
+
+    private sealed class ShortReadBinaryStream : IBinaryStream
+    {
+        private readonly IBinaryStream _inner;
+        private readonly int _maximumRead;
+
+        public ShortReadBinaryStream(IBinaryStream inner, int maximumRead)
+        {
+            _inner = inner;
+            _maximumRead = maximumRead;
+        }
+
+        public bool CanRead => _inner.CanRead;
+        public bool CanWrite => _inner.CanWrite;
+        public long Position { get => _inner.Position; set => _inner.Position = value; }
+        public long Length => _inner.Length;
+        public int Read(Span<byte> buffer) => _inner.Read(buffer[..Math.Min(buffer.Length, _maximumRead)]);
+        public void Write(ReadOnlySpan<byte> buffer) => _inner.Write(buffer);
+        public void Flush() => _inner.Flush();
+        public void Dispose() => _inner.Dispose();
+    }
+
+    [Fact]
     public void TrailingBytesAreRejectedWithoutMutatingTheReceiver()
     {
         var log = VesselCommissioningEventLog.FromSession(CompleteSession());
