@@ -10,4 +10,4 @@ Run:
 dotnet run --project samples/UtilityTugInteriorCollisionExport/UtilityTugInteriorCollisionExport.csproj -- artifacts/utility-tug-interior-collision.json
 ```
 
-The JSON is a deterministic authored-geometry fixture, not live telemetry or an executed physical simulation. It contains static Physics `StaticAabbObstacle` bounds and explicit limitations. It does not implement actor locomotion, grounding, collision response, moving-vessel transforms, vertical ladder/stair openings, or a character controller.
+The JSON is a deterministic authored-geometry fixture plus two executed Physics static-AABB visitor responses: a 0.5 m × 1.7 m × 0.5 m proxy crosses an authored 0.9 m doorway, then is stopped by an unopened hull boundary. The response is pinned to the exact Physics source revision used by CI. This is not live telemetry, a persistent actor simulation, or a character controller; it does not implement actor-state commit, moving-vessel transforms, gravity/grounding, zero-G maneuvering, or vertical ladder/stair openings.

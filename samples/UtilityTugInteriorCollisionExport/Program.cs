@@ -2,6 +2,8 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using SingularityShipBuilder.Core.Arrangement;
 using SingularityShipBuilder.Core.Runtime;
+using TheSingularityWorkshop.Physics.Collision;
+using TheSingularityWorkshop.Physics.Spatial;
 
 const string coordinateSpace = "utility-tug.main-deck";
 const string deckId = "main";
@@ -127,12 +129,34 @@ if (!composed.IsSuccess)
 }
 
 var snapshot = composed.Snapshot!;
+
+// Execute two bounded visitor queries against the exact Physics-backed obstacle snapshot.
+// The visitor is a test proxy, not a persistent player or character controller.
+var visitorBounds = new AxisAlignedBounds(1.25d, 0.5d, 1.25d, 1.75d, 2.2d, 1.75d);
+var doorwayMovement = InteriorVisitorCollisionAdapter.Resolve(
+    snapshot, arrangement.VesselDesignId, arrangement.VesselDesignRevision,
+    arrangement.Revision, deckId, "crew-visitor", 1,
+    visitorBounds, new Vector3d(3d, 0d, 0d));
+var hullApproachBounds = new AxisAlignedBounds(1.25d, 0.5d, 0.25d, 1.75d, 2.2d, 0.75d);
+var hullCollision = InteriorVisitorCollisionAdapter.Resolve(
+    snapshot, arrangement.VesselDesignId, arrangement.VesselDesignRevision,
+    arrangement.Revision, deckId, "crew-visitor", 2,
+    hullApproachBounds, new Vector3d(-3d, 0d, 0d));
+if (!doorwayMovement.IsSuccess || !hullCollision.IsSuccess ||
+    doorwayMovement.Observation!.PhysicsResponse.Status != SweptAabbTangentialSlideStatus.Completed ||
+    hullCollision.Observation!.PhysicsResponse.Status != SweptAabbTangentialSlideStatus.StoppedAtImpact)
+{
+    Console.Error.WriteLine("The Physics-backed visitor doorway/hull collision fixture did not produce its expected bounded outcomes.");
+    return 1;
+}
+
 var payload = new
 {
     schema = "singularity-shipbuilder.utility-tug-interior-collision.v1",
     fixtureKind = "synthetic-authored-arrangement",
     isSyntheticFixture = true,
     physicalRuntimeExecuted = false,
+    physicsVisitorCollisionExecuted = true,
     characterControllerIncluded = false,
     vesselDesign = new
     {
@@ -160,6 +184,35 @@ var payload = new
         }),
         openings,
         stations
+    },
+    visitorCollisionProof = new
+    {
+        physicsSourceRevision = "d97b09d96b12a8b4ec4398e0dca21ed6f0d5f120",
+        visitorProxy = new
+        {
+            identity = "crew-visitor",
+            widthMetres = 0.5d,
+            heightMetres = 1.7d,
+            depthMetres = 0.5d
+        },
+        doorwayTraversal = new
+        {
+            status = doorwayMovement.Observation!.PhysicsResponse.Status.ToString(),
+            isSupported = doorwayMovement.Observation.PhysicsResponse.IsSupported,
+            logicalTick = doorwayMovement.Observation.LogicalTick,
+            requestedDisplacement = doorwayMovement.Observation.PhysicsResponse.RequestedDisplacement,
+            achievedDisplacement = doorwayMovement.Observation.PhysicsResponse.AchievedDisplacement,
+            proposedBounds = doorwayMovement.Observation.ProposedBounds
+        },
+        unopenedHullBoundary = new
+        {
+            status = hullCollision.Observation!.PhysicsResponse.Status.ToString(),
+            isSupported = hullCollision.Observation.PhysicsResponse.IsSupported,
+            logicalTick = hullCollision.Observation.LogicalTick,
+            requestedDisplacement = hullCollision.Observation.PhysicsResponse.RequestedDisplacement,
+            achievedDisplacement = hullCollision.Observation.PhysicsResponse.AchievedDisplacement,
+            proposedBounds = hullCollision.Observation.ProposedBounds
+        }
     },
     obstacleSnapshot = new
     {
@@ -196,7 +249,8 @@ var payload = new
     {
         "Synthetic authored geometry; not a measured or manufactured vessel.",
         "Static wall and compartment floor/ceiling AABBs only.",
-        "No moving-vessel transform, actor movement, grounding, collision response, or character controller.",
+        "The visitor proof executes two instantaneous Physics static-AABB movement responses; it is not a persistent actor simulation or character controller.",
+        "No moving-vessel transform, actor-state commit, gravity, grounding, or zero-G maneuvering model.",
         "No vertical ladder/stair/lift penetrations or moving hatch leaves.",
         "No life-support, pressure, thermal, structural, or habitability simulation."
     }
@@ -215,5 +269,7 @@ Console.WriteLine($"Generated {payload.schema}");
 Console.WriteLine($"Compartments: {compartments.Length}; openings: {openings.Length}; stations: {stations.Length}");
 Console.WriteLine($"Wall obstacles: {snapshot.WallObstacleCount}; slab obstacles: {snapshot.SlabObstacleCount}");
 Console.WriteLine($"Combined static obstacles: {snapshot.Obstacles.Count}");
+Console.WriteLine($"Physics visitor doorway traversal: {doorwayMovement.Observation!.PhysicsResponse.Status}");
+Console.WriteLine($"Physics visitor hull-boundary response: {hullCollision.Observation!.PhysicsResponse.Status}");
 Console.WriteLine($"Output: {fullPath}");
 return 0;
