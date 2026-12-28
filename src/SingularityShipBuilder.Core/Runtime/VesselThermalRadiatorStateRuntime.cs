@@ -42,7 +42,7 @@ public sealed record VesselThermalRadiatorStateResult(
     VesselThermalRadiatorStateObservation? Observation,
     IReadOnlyList<VesselThermalRadiatorStateIssue> Issues)
 {
-    public bool IsSuccess => State is not null && Observation is not null && Issues.Count == 0;
+    public bool IsSuccess => State is not null && Issues.Count == 0;
 }
 
 /// <summary>
