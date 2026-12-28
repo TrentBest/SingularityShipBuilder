@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using SingularityShipBuilder.Core.Arrangement;
+using SingularityShipBuilder.Core.Domain;
 using SingularityShipBuilder.Core.Runtime;
 using TheSingularityWorkshop.Physics.Collision;
 using TheSingularityWorkshop.Physics.Spatial;
@@ -99,6 +100,7 @@ var stations = new[]
     Station("eva-prep", "EVA preparation", CrewStationRole.Maintenance, "airlock", 4.5m, 7.5m)
 };
 
+var shipDesign = new ShipDesign(designId, "Utility tug", 1, Array.Empty<InstalledComponent>());
 var arrangement = InteriorArrangement.Create(
     designId, 1, [deck], compartments, openings, stations);
 var validation = InteriorArrangementValidator.Validate(arrangement);
@@ -130,6 +132,65 @@ if (!composed.IsSuccess)
 
 var snapshot = composed.Snapshot!;
 
+// Evaluate the installed 120 V DC bus through the exact Physics ElectricalGrid implementation.
+// The host owns the logical tick and immutable switch-state persistence.
+var electricalModel = VesselElectricalSystemModel.Create(
+    designId, 1, arrangement.Revision,
+    "main-dc", 120m, 2.5m,
+    [
+        new VesselElectricalLoad("flight-controls", "Flight controls", "flight-deck",
+            VesselElectricalLoadRole.FlightControls, 0.25m),
+        new VesselElectricalLoad("survey-sensors", "Survey sensors", "operations",
+            VesselElectricalLoadRole.Sensors, 0.4m),
+        new VesselElectricalLoad("life-support", "Life support", "crew-support",
+            VesselElectricalLoadRole.LifeSupport, 0.6m),
+        new VesselElectricalLoad("engineering-pumps", "Engineering pumps", "engineering",
+            VesselElectricalLoadRole.Engineering, 0.35m),
+        new VesselElectricalLoad("cargo-handling", "Cargo handling", "work-bay",
+            VesselElectricalLoadRole.CargoHandling, 1.2m, EnabledAtStartup: false),
+        new VesselElectricalLoad("airlock-cycle", "Airlock cycle", "airlock",
+            VesselElectricalLoadRole.Airlock, 0.9m, EnabledAtStartup: false)
+    ]);
+var electricalCreated = VesselElectricalRuntime.Create(electricalModel, shipDesign, arrangement);
+if (!electricalCreated.IsSuccess)
+{
+    foreach (var issue in electricalCreated.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    return 1;
+}
+var electricalStartup = VesselElectricalRuntime.Observe(
+    electricalCreated.State!, electricalModel, shipDesign, arrangement, 0);
+var cargoEnabled = VesselElectricalRuntime.SetLoadEnabled(
+    electricalCreated.State!, electricalModel, shipDesign, arrangement,
+    electricalCreated.State!.Revision, "cargo-handling", true);
+if (!electricalStartup.IsSuccess || !cargoEnabled.IsSuccess)
+{
+    foreach (var issue in electricalStartup.Issues.Concat(cargoEnabled.Issues))
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    return 1;
+}
+var electricalOverload = VesselElectricalRuntime.Observe(
+    cargoEnabled.State!, electricalModel, shipDesign, arrangement, 1);
+var cargoIsolated = VesselElectricalRuntime.SetLoadEnabled(
+    cargoEnabled.State!, electricalModel, shipDesign, arrangement,
+    cargoEnabled.State!.Revision, "cargo-handling", false);
+if (!electricalOverload.IsSuccess || !cargoIsolated.IsSuccess)
+{
+    foreach (var issue in electricalOverload.Issues.Concat(cargoIsolated.Issues))
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    return 1;
+}
+var electricalRestored = VesselElectricalRuntime.Observe(
+    cargoIsolated.State!, electricalModel, shipDesign, arrangement, 2);
+if (!electricalRestored.IsSuccess ||
+    electricalStartup.Observation!.IsOverloaded ||
+    !electricalOverload.Observation!.IsOverloaded ||
+    electricalRestored.Observation!.IsOverloaded)
+{
+    Console.Error.WriteLine("The Physics-backed electrical bus fixture did not produce its expected startup/overload/isolation states.");
+    return 1;
+}
+
 // Execute two bounded visitor queries against the exact Physics-backed obstacle snapshot.
 // The visitor is a test proxy, not a persistent player or character controller.
 var visitorBounds = new AxisAlignedBounds(1.25d, 0.6d, 1.25d, 1.75d, 2.3d, 1.75d);
@@ -157,6 +218,7 @@ var payload = new
     isSyntheticFixture = true,
     physicalRuntimeExecuted = false,
     physicsVisitorCollisionExecuted = true,
+    physicsElectricalGridExecuted = true,
     characterControllerIncluded = false,
     vesselDesign = new
     {
@@ -184,6 +246,49 @@ var payload = new
         }),
         openings,
         stations
+    },
+    electricalSystem = new
+    {
+        schema = "singularity-shipbuilder.vessel-electrical-runtime.v1",
+        physicsSourceRevision = VesselElectricalRuntime.PhysicsSourceRevision,
+        modelRevision = electricalModel.Revision,
+        stateRevision = new
+        {
+            startup = electricalStartup.Observation!.StateRevision,
+            cargoHandlingEnabled = electricalOverload.Observation!.StateRevision,
+            cargoHandlingIsolated = electricalRestored.Observation!.StateRevision
+        },
+        bus = new
+        {
+            id = electricalModel.BusId,
+            nominalVoltageVolts = electricalStartup.Observation.BusVoltageVolts,
+            generationCapacityWatts = electricalStartup.Observation.GenerationCapacityWatts
+        },
+        startup = new
+        {
+            logicalTick = electricalStartup.Observation.LogicalTick,
+            demandWatts = electricalStartup.Observation.DemandWatts,
+            totalCurrentAmperes = electricalStartup.Observation.TotalCurrentAmperes,
+            remainingCapacityWatts = electricalStartup.Observation.RemainingCapacityWatts,
+            isOverloaded = electricalStartup.Observation.IsOverloaded,
+            loads = electricalStartup.Observation.Loads
+        },
+        cargoHandlingEnabled = new
+        {
+            logicalTick = electricalOverload.Observation!.LogicalTick,
+            demandWatts = electricalOverload.Observation.DemandWatts,
+            remainingCapacityWatts = electricalOverload.Observation.RemainingCapacityWatts,
+            isOverloaded = electricalOverload.Observation.IsOverloaded,
+            loads = electricalOverload.Observation.Loads
+        },
+        cargoHandlingIsolated = new
+        {
+            logicalTick = electricalRestored.Observation!.LogicalTick,
+            demandWatts = electricalRestored.Observation.DemandWatts,
+            remainingCapacityWatts = electricalRestored.Observation.RemainingCapacityWatts,
+            isOverloaded = electricalRestored.Observation.IsOverloaded,
+            loads = electricalRestored.Observation.Loads
+        }
     },
     visitorCollisionProof = new
     {
@@ -253,7 +358,8 @@ var payload = new
         "The visitor proof executes two instantaneous Physics static-AABB movement responses; it is not a persistent actor simulation or character controller.",
         "No moving-vessel transform, actor-state commit, gravity, grounding, or zero-G maneuvering model.",
         "No vertical ladder/stair/lift penetrations or moving hatch leaves.",
-        "No life-support, pressure, thermal, structural, or habitability simulation."
+        "The electrical proof is one ideal fixed-voltage DC bus with resistive-equivalent loads; no batteries, generator dynamics, voltage sag, breakers, protection, load shedding, or heat coupling.",
+        "No life-support process, pressure, thermal, structural, or habitability simulation."
     }
 };
 
@@ -272,5 +378,8 @@ Console.WriteLine($"Wall obstacles: {snapshot.WallObstacleCount}; slab obstacles
 Console.WriteLine($"Combined static obstacles: {snapshot.Obstacles.Count}");
 Console.WriteLine($"Physics visitor doorway traversal: {doorwayMovement.Observation!.PhysicsResponse.Status}");
 Console.WriteLine($"Physics visitor hull-boundary response: {hullCollision.Observation!.PhysicsResponse.Status}");
+Console.WriteLine($"DC bus startup demand: {electricalStartup.Observation!.DemandWatts:F0} W");
+Console.WriteLine($"Cargo handling enabled: {electricalOverload.Observation!.DemandWatts:F0} W; overloaded={electricalOverload.Observation.IsOverloaded}");
+Console.WriteLine($"Cargo handling isolated: {electricalRestored.Observation!.DemandWatts:F0} W; overloaded={electricalRestored.Observation.IsOverloaded}");
 Console.WriteLine($"Output: {fullPath}");
 return 0;
