@@ -10,7 +10,9 @@ public sealed class VesselCommissioningEventLogTests
     private static readonly DateTimeOffset Epoch =
         new(2026, 12, 20, 12, 0, 0, TimeSpan.Zero);
 
-    private static VesselCommissioningSession CompleteSession()
+    private static VesselCommissioningSession CompleteSession(
+        string captainActor = "captain-01",
+        string transferEvidence = "order-transfer")
     {
         var ship = SingularityShipBuilder.Core.Domain.ShipDesign.Create("Scout-class codec fixture");
         var propulsion = SingularityShipBuilder.Core.Domain.PropulsionModel.Create(ship.Id, ship.Revision);
@@ -21,14 +23,14 @@ public sealed class VesselCommissioningEventLogTests
             [new("hull", "Hull", "hull", null, "hull.frame")]);
         using var commissioning = VesselCommissioningController.Start(
             ship, propulsion, assembly, Epoch);
-        commissioning.RecordCaptainDecision(true, "captain-01", Epoch.AddMinutes(1));
+        commissioning.RecordCaptainDecision(true, captainActor, Epoch.AddMinutes(1));
         commissioning.RecordStationPermission(true, "station-control", "permission-42", Epoch.AddMinutes(2));
-        commissioning.OrderClampAuthorityTransfer("captain-01", "order-transfer", Epoch.AddMinutes(3));
+        commissioning.OrderClampAuthorityTransfer(captainActor, transferEvidence, Epoch.AddMinutes(3));
         commissioning.AcknowledgeClampAuthorityTransfer(
             ClampAuthorityParty.Station, true, "station-control", "station-transfer-ack", Epoch.AddMinutes(4));
         commissioning.AcknowledgeClampAuthorityTransfer(
             ClampAuthorityParty.Vessel, true, "ship-control", "vessel-transfer-ack", Epoch.AddMinutes(5));
-        commissioning.OrderClampRelease("captain-01", "order-release", Epoch.AddMinutes(6));
+        commissioning.OrderClampRelease(captainActor, "order-release", Epoch.AddMinutes(6));
         commissioning.AcknowledgeClampRelease(
             ClampAuthorityParty.Station, "station-control", "station-release", Epoch.AddMinutes(7));
         commissioning.AcknowledgeClampRelease(
@@ -61,6 +63,20 @@ public sealed class VesselCommissioningEventLogTests
         Assert.Equal(log.SourcePins, restored.SourcePins);
         Assert.Equal(log.Events, restored.Events);
         Assert.Equal(CommissioningEventKind.HelmExecutedDeparture, restored.Events[^1].Kind);
+    }
+
+    [Fact]
+    public void UnicodeActorAndEvidenceFieldsRoundTripAsStrictUtf8()
+    {
+        var log = VesselCommissioningEventLog.FromSession(
+            CompleteSession(captainActor: "captain-Ω", transferEvidence: "order-🔧"));
+        var bytes = Pack(log);
+        var restored = new VesselCommissioningEventLog();
+
+        using var input = new MemoryBinaryStream(bytes);
+        restored.Unpack(input);
+
+        Assert.Equal(log.Events, restored.Events);
     }
 
     [Fact]
