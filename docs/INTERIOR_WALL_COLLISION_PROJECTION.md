@@ -30,3 +30,8 @@ Physics owns the static obstacle and swept-query contracts. ShipBuilder owns the
 `InteriorDeckSlabObstacleSnapshotBuilder` separately projects compartment-defined floor and ceiling slab volumes into immutable Physics static AABBs. It requires the same explicit deck Physics frame/scale and positive authored floor/ceiling slab thicknesses. Orthogonal simple footprints are decomposed by plan-coordinate scan bands into non-overlapping rectangles; each rectangle produces one floor and one ceiling obstacle with deterministic compartment-scoped IDs. The snapshot pins vessel identity/revision, arrangement revision, and deck identity.
 
 This projection uses only the authored compartment footprints. It does not infer a larger continuous deck plate, structural framing, floor penetrations, doors/hatch leaves, or a vessel transform. Angled footprints and vertical access/cross-deck openings (stairs, ladders, lifts) fail closed until their exact slab cutout geometry is authored. Wall and slab projections remain separate immutable snapshots; a later composition step must verify matching vessel/design/arrangement/deck pins before combining them.
+
+
+## Revision-matched obstacle composition
+
+`InteriorCollisionObstacleSnapshotComposer` combines the wall-only and deck-slab-only snapshots without changing their geometry. It requires exact agreement on vessel identity, vessel-design revision, interior-arrangement revision, and deck identity; duplicate obstacle IDs reject composition. The result records source wall/slab counts and exposes one immutable obstacle list. A caller must regenerate both source snapshots after any arrangement revision rather than mixing stale geometry.
