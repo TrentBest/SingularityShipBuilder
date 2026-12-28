@@ -23,3 +23,10 @@ The projection fails closed for missing frame/profile, unpinned or mismatched op
 This increment emits **walls only**. It does not emit floor or ceiling slabs, structural framing, per-boundary material/thickness variation, doors or hatch leaves, moving-vessel transforms, actor bounds, Physics movement, or collision response. The profile's floor/ceiling slab dimensions are retained as authored construction inputs for later increments, not silently repurposed here.
 
 Physics owns the static obstacle and swept-query contracts. ShipBuilder owns the deterministic projection from its revisioned arrangement. The snapshot is not a character controller: initial-overlap recovery, locomotion, support, and movement response remain Physics/host responsibilities.
+
+
+## Floor and ceiling slab projection
+
+`InteriorDeckSlabObstacleSnapshotBuilder` separately projects compartment-defined floor and ceiling slab volumes into immutable Physics static AABBs. It requires the same explicit deck Physics frame/scale and positive authored floor/ceiling slab thicknesses. Orthogonal simple footprints are decomposed by plan-coordinate scan bands into non-overlapping rectangles; each rectangle produces one floor and one ceiling obstacle with deterministic compartment-scoped IDs. The snapshot pins vessel identity/revision, arrangement revision, and deck identity.
+
+This projection uses only the authored compartment footprints. It does not infer a larger continuous deck plate, structural framing, floor penetrations, doors/hatch leaves, or a vessel transform. Angled footprints and vertical access/cross-deck openings (stairs, ladders, lifts) fail closed until their exact slab cutout geometry is authored. Wall and slab projections remain separate immutable snapshots; a later composition step must verify matching vessel/design/arrangement/deck pins before combining them.
