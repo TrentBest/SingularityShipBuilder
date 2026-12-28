@@ -1,0 +1,219 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using SingularityShipBuilder.Core.Arrangement;
+using SingularityShipBuilder.Core.Runtime;
+
+const string coordinateSpace = "utility-tug.main-deck";
+const string deckId = "main";
+const decimal deckElevation = 0.5m;
+const decimal clearHeight = 2.1m;
+const decimal doorWidth = 0.9m;
+const decimal doorHeight = 1.95m;
+
+var outputPath = args.Length > 0 ? args[0] : "artifacts/utility-tug-interior-collision.json";
+var designId = Guid.Parse("a0f7c0de-4b2a-4a10-8f31-000000000014");
+var deck = new DeckDefinition(deckId, "Main deck", coordinateSpace, deckElevation)
+{
+    PhysicsFrame = new DeckPhysicsFrame(coordinateSpace, 0m, 0m,
+        DeckPlanAxisDirection.PositiveX, DeckPlanAxisDirection.PositiveZ)
+    {
+        PlanUnitsToMetres = 1m
+    },
+    CollisionProfile = new DeckCollisionProfile(
+        WallThicknessMeters: 0.08m,
+        FloorSlabThicknessMeters: 0.12m,
+        CeilingSlabThicknessMeters: 0.10m)
+};
+
+static CompartmentDefinition Room(
+    string id, string name, CompartmentPurpose purpose,
+    decimal left, decimal bottom, decimal right, decimal top) =>
+    new(id, name, "main", purpose,
+    [
+        new("utility-tug.main-deck", left, bottom),
+        new("utility-tug.main-deck", right, bottom),
+        new("utility-tug.main-deck", right, top),
+        new("utility-tug.main-deck", left, top)
+    ], 2.1m);
+
+var compartments = new[]
+{
+    Room("flight-deck", "Flight deck", CompartmentPurpose.Bridge, 0m, 0m, 3m, 3m),
+    Room("operations", "Operations / prospecting", CompartmentPurpose.Other, 3m, 0m, 6m, 3m),
+    Room("engineering", "Engineering", CompartmentPurpose.Machinery, 0m, 3m, 3m, 6m),
+    Room("work-bay", "Industrial work bay", CompartmentPurpose.Workshop, 3m, 3m, 6m, 6m),
+    Room("crew-support", "Crew support", CompartmentPurpose.Accommodation, 0m, 6m, 3m, 9m),
+    Room("airlock", "Airlock / EVA staging", CompartmentPurpose.Utility, 3m, 6m, 6m, 9m)
+};
+
+static CompartmentOpening Door(
+    string id, string name, decimal x, decimal y,
+    string from, int fromEdge, string to, int toEdge) =>
+    new(id, name, OpeningKind.Door, "utility-tug.main-deck",
+        x, y, 0.5m, 0.9m, 1.95m, from, to)
+    {
+        FromBoundaryEdgeIndex = fromEdge,
+        ToBoundaryEdgeIndex = toEdge
+    };
+
+var openings = new[]
+{
+    Door("flight-operations", "Flight deck to operations", 3m, 1.5m,
+        "flight-deck", 1, "operations", 3),
+    Door("flight-engineering", "Flight deck to engineering", 1.5m, 3m,
+        "flight-deck", 2, "engineering", 0),
+    Door("operations-work-bay", "Operations to work bay", 4.5m, 3m,
+        "operations", 2, "work-bay", 0),
+    Door("engineering-work-bay", "Engineering to work bay", 3m, 4.5m,
+        "engineering", 1, "work-bay", 3),
+    Door("engineering-crew", "Engineering to crew support", 1.5m, 6m,
+        "engineering", 2, "crew-support", 0),
+    Door("work-bay-airlock", "Work bay to airlock", 4.5m, 6m,
+        "work-bay", 2, "airlock", 0),
+    Door("crew-airlock", "Crew support to airlock", 3m, 7.5m,
+        "crew-support", 1, "airlock", 3),
+    new CompartmentOpening("airlock-exterior", "Exterior hatch", OpeningKind.Hatch,
+        coordinateSpace, 6m, 7.5m, deckElevation, doorWidth, doorHeight,
+        "airlock", null)
+    {
+        FromBoundaryEdgeIndex = 1
+    }
+};
+
+static CrewStationDefinition Station(
+    string id, string name, CrewStationRole role, string compartment,
+    decimal x, decimal y) =>
+    new(id, name, role, compartment,
+        new ArrangementPoint("utility-tug.main-deck", x, y),
+        1.1m, 0.9m);
+
+var stations = new[]
+{
+    Station("pilot-helm", "Pilot helm", CrewStationRole.Pilot, "flight-deck", 1.5m, 1.5m),
+    Station("survey-console", "Survey console", CrewStationRole.Operations, "operations", 4.5m, 1.5m),
+    Station("power-control", "Power control", CrewStationRole.Engineering, "engineering", 1.5m, 4.5m),
+    Station("cargo-controls", "Cargo handling", CrewStationRole.Cargo, "work-bay", 4.5m, 4.5m),
+    Station("crew-stores", "Crew stores", CrewStationRole.Other, "crew-support", 1.5m, 7.5m),
+    Station("eva-prep", "EVA preparation", CrewStationRole.Maintenance, "airlock", 4.5m, 7.5m)
+};
+
+var arrangement = InteriorArrangement.Create(
+    designId, 1, [deck], compartments, openings, stations);
+var validation = InteriorArrangementValidator.Validate(arrangement);
+if (!validation.IsValid)
+{
+    foreach (var issue in validation.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    return 1;
+}
+
+var walls = InteriorWallObstacleSnapshotBuilder.Build(arrangement, deckId);
+var slabs = InteriorDeckSlabObstacleSnapshotBuilder.Build(arrangement, deckId);
+if (!walls.IsSuccess || !slabs.IsSuccess)
+{
+    foreach (var issue in walls.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    foreach (var issue in slabs.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    return 1;
+}
+
+var composed = InteriorCollisionObstacleSnapshotComposer.Compose(walls.Snapshot!, slabs.Snapshot!);
+if (!composed.IsSuccess)
+{
+    foreach (var issue in composed.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    return 1;
+}
+
+var snapshot = composed.Snapshot!;
+var payload = new
+{
+    schema = "singularity-shipbuilder.utility-tug-interior-collision.v1",
+    fixtureKind = "synthetic-authored-arrangement",
+    isSyntheticFixture = true,
+    physicalRuntimeExecuted = false,
+    characterControllerIncluded = false,
+    vesselDesign = new
+    {
+        id = arrangement.VesselDesignId,
+        revision = arrangement.VesselDesignRevision
+    },
+    arrangement = new
+    {
+        revision = arrangement.Revision,
+        coordinateSpace,
+        deck = new
+        {
+            id = deck.Id,
+            elevationMetres = deck.ElevationMeters,
+            physicsFrame = deck.PhysicsFrame,
+            collisionProfile = deck.CollisionProfile
+        },
+        compartments = compartments.Select(compartment => new
+        {
+            compartment.Id,
+            compartment.Name,
+            compartment.Purpose,
+            compartment.ClearHeightMeters,
+            floorBoundary = compartment.FloorBoundary
+        }),
+        openings,
+        stations
+    },
+    obstacleSnapshot = new
+    {
+        snapshot.VesselDesignId,
+        snapshot.VesselDesignRevision,
+        snapshot.ArrangementRevision,
+        snapshot.DeckId,
+        snapshot.WallObstacleCount,
+        snapshot.SlabObstacleCount,
+        obstacleCount = snapshot.Obstacles.Count,
+        obstacles = snapshot.Obstacles
+            .OrderBy(obstacle => obstacle.ObstacleId, StringComparer.Ordinal)
+            .Select(obstacle => new
+            {
+                obstacle.ObstacleId,
+                bounds = new
+                {
+                    min = new
+                    {
+                        x = obstacle.Bounds.Min.X,
+                        y = obstacle.Bounds.Min.Y,
+                        z = obstacle.Bounds.Min.Z
+                    },
+                    max = new
+                    {
+                        x = obstacle.Bounds.Max.X,
+                        y = obstacle.Bounds.Max.Y,
+                        z = obstacle.Bounds.Max.Z
+                    }
+                }
+            })
+    },
+    limitations = new[]
+    {
+        "Synthetic authored geometry; not a measured or manufactured vessel.",
+        "Static wall and compartment floor/ceiling AABBs only.",
+        "No moving-vessel transform, actor movement, grounding, collision response, or character controller.",
+        "No vertical ladder/stair/lift penetrations or moving hatch leaves.",
+        "No life-support, pressure, thermal, structural, or habitability simulation."
+    }
+};
+
+var json = JsonSerializer.Serialize(payload, new JsonSerializerOptions
+{
+    WriteIndented = true,
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+    DefaultIgnoreCondition = JsonIgnoreCondition.Never
+});
+var fullPath = Path.GetFullPath(outputPath);
+Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
+File.WriteAllText(fullPath, json + Environment.NewLine);
+Console.WriteLine($"Generated {payload.schema}");
+Console.WriteLine($"Compartments: {compartments.Length}; openings: {openings.Length}; stations: {stations.Length}");
+Console.WriteLine($"Wall obstacles: {snapshot.WallObstacleCount}; slab obstacles: {snapshot.SlabObstacleCount}");
+Console.WriteLine($"Combined static obstacles: {snapshot.Obstacles.Count}");
+Console.WriteLine($"Output: {fullPath}");
+return 0;
