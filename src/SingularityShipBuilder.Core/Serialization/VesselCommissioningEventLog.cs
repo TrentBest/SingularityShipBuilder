@@ -100,7 +100,7 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
             throw new InvalidDataException("Commissioning event log length is outside the supported range.");
 
         Span<byte> magic = stackalloc byte[4];
-        ReadExactly(stream, magic);
+        stream.ReadExactly( magic);
         if (!magic.SequenceEqual(Magic))
             throw new InvalidDataException("Commissioning event log magic is invalid.");
 
@@ -128,14 +128,14 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
         for (var index = 0; index < eventCount; index++)
         {
             var sequence = ReadInt32(stream);
-            ReadExactly(stream, tag);
+            stream.ReadExactly( tag);
             var kind = GetKind(tag[0]);
             var ticks = ReadInt64(stream);
             if (ticks < DateTime.MinValue.Ticks || ticks > DateTime.MaxValue.Ticks)
                 throw new InvalidDataException("Commissioning event timestamp is outside the valid UTC tick range.");
             var occurredAt = new DateTimeOffset(ticks, TimeSpan.Zero);
             var actorId = ReadString(stream, MaximumActorBytes);
-            ReadExactly(stream, evidenceFlag);
+            stream.ReadExactly( evidenceFlag);
             string? evidence = evidenceFlag[0] switch
             {
                 0 => null,
@@ -298,7 +298,7 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
     private static Guid ReadGuid(IBinaryStream stream)
     {
         Span<byte> bytes = stackalloc byte[36];
-        ReadExactly(stream, bytes);
+        stream.ReadExactly( bytes);
         var text = Encoding.ASCII.GetString(bytes);
         if (!Guid.TryParseExact(text, "D", out var value) ||
             !string.Equals(text, value.ToString("D").ToLowerInvariant(), StringComparison.Ordinal))
@@ -321,7 +321,7 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
         if (length is 0 || length > maximumBytes)
             throw new InvalidDataException("Commissioning text length is outside its byte limit.");
         var bytes = new byte[length];
-        ReadExactly(stream, bytes);
+        stream.ReadExactly( bytes);
         try { return StrictUtf8.GetString(bytes); }
         catch (DecoderFallbackException exception)
         {
@@ -339,7 +339,7 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
     private static ushort ReadUInt16(IBinaryStream stream)
     {
         Span<byte> bytes = stackalloc byte[2];
-        ReadExactly(stream, bytes);
+        stream.ReadExactly( bytes);
         return BinaryPrimitives.ReadUInt16LittleEndian(bytes);
     }
 
@@ -353,7 +353,7 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
     private static uint ReadUInt32(IBinaryStream stream)
     {
         Span<byte> bytes = stackalloc byte[4];
-        ReadExactly(stream, bytes);
+        stream.ReadExactly( bytes);
         return BinaryPrimitives.ReadUInt32LittleEndian(bytes);
     }
 
@@ -367,7 +367,7 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
     private static int ReadInt32(IBinaryStream stream)
     {
         Span<byte> bytes = stackalloc byte[4];
-        ReadExactly(stream, bytes);
+        stream.ReadExactly( bytes);
         return BinaryPrimitives.ReadInt32LittleEndian(bytes);
     }
 
@@ -381,19 +381,8 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
     private static long ReadInt64(IBinaryStream stream)
     {
         Span<byte> bytes = stackalloc byte[8];
-        ReadExactly(stream, bytes);
+        stream.ReadExactly( bytes);
         return BinaryPrimitives.ReadInt64LittleEndian(bytes);
     }
 
-    private static void ReadExactly(IBinaryStream stream, Span<byte> destination)
-    {
-        var read = 0;
-        while (read < destination.Length)
-        {
-            var count = stream.Read(destination[read..]);
-            if (count <= 0)
-                throw new EndOfStreamException("Commissioning event log ended before the requested field was complete.");
-            read += count;
-        }
-    }
 }
