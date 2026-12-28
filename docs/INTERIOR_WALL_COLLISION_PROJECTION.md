@@ -8,6 +8,7 @@ The first geometry projection is intentionally narrow: `InteriorWallObstacleSnap
 - The selected deck exists and has a `DeckPhysicsFrame` with a positive `PlanUnitsToMetres` scale.
 - The deck has an explicit positive `DeckCollisionProfile.WallThicknessMeters`.
 - Every projected boundary edge is non-zero and axis-aligned in arrangement-plan coordinates.
+- Shared edges must have exactly matching endpoints in v1. Partial collinear overlaps/T-junction segmentation fail closed rather than emitting duplicate overlapping obstacles.
 - Every opening touching the selected deck pins the exact boundary edge for each compartment endpoint. A two-compartment opening must identify the same shared edge from both sides.
 - Opening clear width is converted from metres through the authored plan scale and must fit the selected edge; opening elevation and clear height must fit the wall.
 
@@ -15,7 +16,7 @@ The first geometry projection is intentionally narrow: `InteriorWallObstacleSnap
 
 The result is pinned to vessel identity/revision, interior-arrangement revision, and deck identity. Shared edges with identical endpoints are canonicalized and emitted once. Each wall is represented by an axis-aligned box centred on its authored boundary, using half the explicitly authored wall thickness on each side. Openings split the wall into side, lower, and upper solids; overlapping openings are rejected. Obstacle IDs are deterministic from edge coordinates and segment order.
 
-The projection fails closed for missing frame/profile, unpinned or mismatched openings, cross-deck openings, angled boundaries, inconsistent shared-wall heights, or overlapping cutouts. It does not guess a wall orientation or approximate a diagonal edge.
+The projection fails closed for missing frame/profile, unpinned or mismatched openings, cross-deck openings, angled boundaries, inconsistent shared-wall heights, partially overlapping collinear edges, or overlapping cutouts. It does not guess a wall orientation or approximate a diagonal edge.
 
 ## Explicit limits
 
