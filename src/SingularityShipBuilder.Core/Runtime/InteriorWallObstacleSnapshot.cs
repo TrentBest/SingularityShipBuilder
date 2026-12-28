@@ -136,6 +136,22 @@ public static class InteriorWallObstacleSnapshotBuilder
             }
         }
 
+        // Exact shared edges are canonicalized by EdgeKey. Partial collinear overlaps are not:
+        // emitting both would create duplicate, overlapping Physics obstacles. Until the projection
+        // can split pinned openings across canonical sub-edges, reject these T-junctions explicitly.
+        var edgeList = edges.Values.OrderBy(item => item.Key.StableId, StringComparer.Ordinal).ToArray();
+        for (var firstIndex = 0; firstIndex < edgeList.Length; firstIndex++)
+        {
+            for (var secondIndex = firstIndex + 1; secondIndex < edgeList.Length; secondIndex++)
+            {
+                if (HasPartialCollinearOverlap(edgeList[firstIndex], edgeList[secondIndex]))
+                    issues.Add(new("wall_snapshot.edge.partial_overlap_unsupported",
+                        $"Boundary edges {edgeList[firstIndex].Key.StableId} and {edgeList[secondIndex].Key.StableId} partially overlap; v1 requires exact shared-edge segmentation."));
+            }
+        }
+        if (issues.Count > 0)
+            return new(null, new ReadOnlyCollection<InteriorWallObstacleIssue>(issues));
+
         var cutouts = edges.Keys.ToDictionary(key => key, _ => new List<OpeningCutout>());
         foreach (var opening in arrangement.Openings)
         {
@@ -250,6 +266,36 @@ public static class InteriorWallObstacleSnapshotBuilder
         return new(new InteriorWallObstacleSnapshot(arrangement.VesselDesignId,
             arrangement.VesselDesignRevision, arrangement.Revision, deckId, obstacles),
             Array.Empty<InteriorWallObstacleIssue>());
+    }
+
+    private static bool HasPartialCollinearOverlap(WallEdge first, WallEdge second)
+    {
+        if (first.Key == second.Key)
+            return false;
+
+        if (first.Start.X == first.End.X &&
+            second.Start.X == second.End.X &&
+            first.Start.X == second.Start.X)
+        {
+            var firstMin = Math.Min(first.Start.Y, first.End.Y);
+            var firstMax = Math.Max(first.Start.Y, first.End.Y);
+            var secondMin = Math.Min(second.Start.Y, second.End.Y);
+            var secondMax = Math.Max(second.Start.Y, second.End.Y);
+            return Math.Max(firstMin, secondMin) < Math.Min(firstMax, secondMax);
+        }
+
+        if (first.Start.Y == first.End.Y &&
+            second.Start.Y == second.End.Y &&
+            first.Start.Y == second.Start.Y)
+        {
+            var firstMin = Math.Min(first.Start.X, first.End.X);
+            var firstMax = Math.Max(first.Start.X, first.End.X);
+            var secondMin = Math.Min(second.Start.X, second.End.X);
+            var secondMax = Math.Max(second.Start.X, second.End.X);
+            return Math.Max(firstMin, secondMin) < Math.Min(firstMax, secondMax);
+        }
+
+        return false;
     }
 
     private static void AddWallSegment(
