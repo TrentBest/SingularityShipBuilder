@@ -196,6 +196,30 @@ if (!electricalRestored.IsSuccess ||
     return 1;
 }
 
+// Compare the generator's rejected cold-side heat with a declared ideal radiator panel.
+// Physics supplies the Stefan-Boltzmann exchange; this is not a dynamic radiator or coolant loop.
+var radiatorProfile = new VesselThermalRadiatorProfile(
+    "main-radiator", designId, 1, arrangement.Revision,
+    SurfaceTemperatureKelvin: 300d,
+    SpaceTemperatureKelvin: 3d,
+    SurfaceEmissivityFraction: 0.85d,
+    ExchangeAreaSquareMeters: 20d);
+var radiatorObservation = VesselThermalRadiatorRuntime.Observe(
+    radiatorProfile,
+    electricalStartup.Observation!.ThermalConversion!,
+    shipDesign,
+    arrangement,
+    logicalTick: 0,
+    timeStepSeconds: 1d);
+if (!radiatorObservation.IsSuccess ||
+    !radiatorObservation.Observation!.IsHeatRejectionSufficient)
+{
+    foreach (var issue in radiatorObservation.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    Console.Error.WriteLine("The declared ideal radiator did not reject the generator's modeled cold-side heat.");
+    return 1;
+}
+
 // Execute two bounded visitor queries against the exact Physics-backed obstacle snapshot.
 // The visitor is a test proxy, not a persistent player or character controller.
 var visitorBounds = new AxisAlignedBounds(1.25d, 0.6d, 1.25d, 1.75d, 2.3d, 1.75d);
@@ -224,6 +248,7 @@ var payload = new
     physicalRuntimeExecuted = false,
     physicsVisitorCollisionExecuted = true,
     physicsElectricalGridExecuted = true,
+    physicsThermalRadiationExecuted = true,
     characterControllerIncluded = false,
     vesselDesign = new
     {
@@ -299,6 +324,23 @@ var payload = new
             loads = electricalRestored.Observation.Loads
         }
     },
+    thermalRadiator = new
+    {
+        physicsSourceRevision = VesselThermalRadiatorRuntime.PhysicsSourceRevision,
+        radiatorId = radiatorObservation.Observation!.RadiatorId,
+        logicalTick = radiatorObservation.Observation.LogicalTick,
+        timeStepSeconds = radiatorObservation.Observation.TimeStepSeconds,
+        surfaceTemperatureKelvin = radiatorProfile.SurfaceTemperatureKelvin,
+        spaceReferenceTemperatureKelvin = radiatorProfile.SpaceTemperatureKelvin,
+        surfaceEmissivityFraction = radiatorProfile.SurfaceEmissivityFraction,
+        exchangeAreaSquareMeters = radiatorProfile.ExchangeAreaSquareMeters,
+        generatorRejectedHeatWatts = radiatorObservation.Observation.GeneratorRejectedHeatWatts,
+        netRadiativePowerWatts = radiatorObservation.Observation.NetRadiativePowerWatts,
+        availableHeatRejectionWatts = radiatorObservation.Observation.AvailableHeatRejectionWatts,
+        unrejectedHeatWatts = radiatorObservation.Observation.UnrejectedHeatWatts,
+        isHeatRejectionSufficient = radiatorObservation.Observation.IsHeatRejectionSufficient,
+        physicsExchange = radiatorObservation.Observation.PhysicsExchange
+    },
     visitorCollisionProof = new
     {
         physicsSourceRevision = "d97b09d96b12a8b4ec4398e0dca21ed6f0d5f120",
@@ -368,7 +410,8 @@ var payload = new
         "No moving-vessel transform, actor-state commit, gravity, grounding, or zero-G maneuvering model.",
         "No vertical ladder/stair/lift penetrations or moving hatch leaves.",
         "The electrical proof is one ideal fixed-voltage DC bus with resistive-equivalent loads.",
-        "The thermal generator uses a declared constant heat input and Physics Carnot-bounded conversion ledger per host interval; it is not a reactor, working-fluid, turbine, radiator, or dynamic generator model.",
+        "The thermal generator uses a declared constant heat input and Physics Carnot-bounded conversion ledger per host interval; it is not a reactor, working-fluid, turbine, or dynamic generator model.",
+        "The radiator is an ideal fixed-temperature parallel-surface exchange against a blackbody space reference; no finite view factor, panel temperature evolution, attitude, occlusion, coolant flow, or thermal storage is modeled.",
         "No batteries, generator transients, voltage sag, breakers, protection, load shedding, or heat-sink coupling.",
         "No life-support process, pressure, thermal, structural, or habitability simulation."
     }
@@ -392,5 +435,6 @@ Console.WriteLine($"Physics visitor hull-boundary response: {hullCollision.Obser
 Console.WriteLine($"DC bus startup demand: {electricalStartup.Observation!.DemandWatts:F0} W");
 Console.WriteLine($"Cargo handling enabled: {electricalOverload.Observation!.DemandWatts:F0} W; overloaded={electricalOverload.Observation.IsOverloaded}");
 Console.WriteLine($"Cargo handling isolated: {electricalRestored.Observation!.DemandWatts:F0} W; overloaded={electricalRestored.Observation.IsOverloaded}");
+Console.WriteLine($"Ideal radiator rejection: {radiatorObservation.Observation!.AvailableHeatRejectionWatts:F0} W; generator rejected heat: {radiatorObservation.Observation.GeneratorRejectedHeatWatts:F0} W; sufficient={radiatorObservation.Observation.IsHeatRejectionSufficient}");
 Console.WriteLine($"Output: {fullPath}");
 return 0;
