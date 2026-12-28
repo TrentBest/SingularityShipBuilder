@@ -1,0 +1,89 @@
+name: .NET
+
+on:
+  push:
+    branches: [development, master]
+  pull_request:
+    branches: [development, master]
+
+permissions:
+  contents: read
+
+# Keep the newest validation for each branch/ref; superseded pushes add no useful evidence.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out pinned FSM_API development source
+        uses: actions/checkout@v4
+        with:
+          repository: TrentBest/FSM_API
+          ref: cee81bdc095edd940334d6e229f01e145a63d905
+          path: fsm-api
+          persist-credentials: false
+      - name: Check out pinned FSM_Serialization development source
+        uses: actions/checkout@v4
+        with:
+          repository: TrentBest/TheSingularityWorkshop.FSM_Serialization
+          ref: c28adb80eebbe5c5e311a9a92f27579c179daed1
+          path: fsm-serialization
+          persist-credentials: false
+      - name: Check out pinned Physics development source
+        uses: actions/checkout@v4
+        with:
+          repository: TrentBest/TheSingularityWorkshop.Physics
+          ref: d97b09d96b12a8b4ec4398e0dca21ed6f0d5f120
+          path: physics
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore
+        run: |
+          dotnet restore tests/SingularityShipBuilder.Core.Tests/SingularityShipBuilder.Core.Tests.csproj
+          dotnet restore samples/VesselSpaceTrialReplayExport/VesselSpaceTrialReplayExport.csproj
+          dotnet restore samples/AsteroidSurveyReplayExport/AsteroidSurveyReplayExport.csproj
+          dotnet restore samples/UtilityTugInteriorCollisionExport/UtilityTugInteriorCollisionExport.csproj
+      - name: Build
+        run: |
+          dotnet build tests/SingularityShipBuilder.Core.Tests/SingularityShipBuilder.Core.Tests.csproj --configuration Release --no-restore
+          dotnet build samples/VesselSpaceTrialReplayExport/VesselSpaceTrialReplayExport.csproj --configuration Release --no-restore
+          dotnet build samples/AsteroidSurveyReplayExport/AsteroidSurveyReplayExport.csproj --configuration Release --no-restore
+          dotnet build samples/UtilityTugInteriorCollisionExport/UtilityTugInteriorCollisionExport.csproj --configuration Release --no-restore
+      - name: Test
+        run: dotnet test tests/SingularityShipBuilder.Core.Tests/SingularityShipBuilder.Core.Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=tests.trx"
+      - name: Generate deterministic Physics-backed replay fixture
+        run: dotnet run --project samples/VesselSpaceTrialReplayExport/VesselSpaceTrialReplayExport.csproj --configuration Release --no-build -- artifacts/vessel-space-trial-replay.json
+      - name: Generate deterministic asteroid survey and Physics observation fixtures
+        run: dotnet run --project samples/AsteroidSurveyReplayExport/AsteroidSurveyReplayExport.csproj --configuration Release --no-build -- artifacts/asteroid-survey-replay.json artifacts/asteroid-physics-material-observations.json
+      - name: Generate utility tug interior collision fixture
+        run: dotnet run --project samples/UtilityTugInteriorCollisionExport/UtilityTugInteriorCollisionExport.csproj --configuration Release --no-build -- artifacts/utility-tug-interior-collision.json
+      - name: Upload utility tug interior collision fixture
+        uses: actions/upload-artifact@v4
+        with:
+          name: utility-tug-interior-collision
+          path: artifacts/utility-tug-interior-collision.json
+          if-no-files-found: error
+      - name: Upload versioned asteroid survey replay fixture
+        uses: actions/upload-artifact@v4
+        with:
+          name: asteroid-survey-replay
+          path: artifacts/asteroid-survey-replay.json
+          if-no-files-found: error
+      - name: Upload direct Physics asteroid material observations
+        uses: actions/upload-artifact@v4
+        with:
+          name: asteroid-physics-material-observations
+          path: artifacts/asteroid-physics-material-observations.json
+          if-no-files-found: error
+      - name: Upload versioned replay fixture
+        uses: actions/upload-artifact@v4
+        with:
+          name: vessel-space-trial-replay
+          path: artifacts/vessel-space-trial-replay.json
+          if-no-files-found: error
