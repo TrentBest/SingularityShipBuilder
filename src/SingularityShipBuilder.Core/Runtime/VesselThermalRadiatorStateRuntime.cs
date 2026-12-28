@@ -196,6 +196,36 @@ public static class VesselThermalRadiatorStateRuntime
         return new(nextState, observation, Array.Empty<VesselThermalRadiatorStateIssue>());
     }
 
+    /// <summary>
+    /// Advances from the exact electrical host-tick observation that produced the rejected heat.
+    /// This overload binds thermal energy, cold-side feedback, and radiator advancement to one
+    /// vessel/design/arrangement snapshot and one logical interval.
+    /// </summary>
+    public static VesselThermalRadiatorStateResult Advance(
+        VesselThermalRadiatorState state, VesselThermalRadiatorProfile profile,
+        VesselElectricalRuntimeObservation electricalObservation, ShipDesign design,
+        InteriorArrangement arrangement, int expectedStateRevision)
+    {
+        ArgumentNullException.ThrowIfNull(electricalObservation);
+        if (electricalObservation.ThermalConversion is null)
+            return Failure("thermal.radiator.electrical_conversion.missing",
+                "The electrical observation must contain the Physics thermal conversion ledger.");
+        if (electricalObservation.VesselDesignId != profile.VesselDesignId ||
+            electricalObservation.VesselDesignRevision != profile.VesselDesignRevision ||
+            electricalObservation.ArrangementRevision != profile.ArrangementRevision)
+            return Failure("thermal.radiator.electrical_snapshot.mismatch",
+                "Electrical and radiator observations must pin the same vessel design and arrangement revisions.");
+        if (electricalObservation.TimeStepSeconds is not { } interval || !double.IsFinite(interval) || interval <= 0d)
+            return Failure("thermal.radiator.electrical_interval.invalid",
+                "The electrical observation must carry a positive finite host interval.");
+        if (electricalObservation.ColdReservoirTemperatureKelvinUsed is not { } coldSide ||
+            !double.IsFinite(coldSide) || coldSide < 0d ||
+            Math.Abs(coldSide - state.Body.TemperatureKelvin) > 1e-9d)
+            return Failure("thermal.radiator.electrical_cold_side.mismatch",
+                "The electrical conversion must use the current radiator-body temperature as its cold-side feedback.");
+        return Advance(state, profile, electricalObservation.ThermalConversion, design, arrangement,
+            expectedStateRevision, electricalObservation.LogicalTick, interval);
+    }
     private static List<VesselThermalRadiatorStateIssue> ValidateProfile(
         VesselThermalRadiatorProfile profile,
         ShipDesign design,

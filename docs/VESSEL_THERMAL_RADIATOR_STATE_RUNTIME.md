@@ -28,3 +28,7 @@ These are declared analytical inputs, not measured spacecraft performance.
 ## Explicit limitations
 
 This is not a complete thermal plant. It does not model coolant/pump flow, working fluid, exchanger walls, panel deployment, radiator attitude or occlusion, finite view factors, thermal gradients, material property variation, phase changes, radiator damage, or a reactor/turbine/generator dynamic model. The parallel gray-surface exchange assumes a transparent gap and view factor one. The lumped body assumes one uniform temperature and constant specific heat. Heat rejected by the generator is routed to this body by the host-level sample coupling; no hidden plant topology is inferred.
+
+## Cross-system host-tick binding
+
+The preferred Advance overload accepts the complete VesselElectricalRuntimeObservation rather than a detached Physics conversion ledger plus separately repeated tick and interval. It requires the electrical observation to pin the same vessel/design/arrangement revisions, carry a positive host interval and Physics thermal conversion, and report the current radiator-body temperature as the cold-side feedback. It derives the radiator tick and interval directly from that observation. This prevents pairing rejected heat from one electrical tick with another tick's radiator state or a mismatched cold-side temperature. The lower-level ledger overload remains available for explicit host integrations that provide equivalent correlation.

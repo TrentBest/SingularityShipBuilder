@@ -85,6 +85,44 @@ public sealed class VesselThermalRadiatorStateRuntimeTests
     }
 
     [Fact]
+    public void ElectricalObservationOverloadBindsThermalLedgerTickAndColdSide()
+    {
+        var (design, arrangement, profile) = Fixture();
+        var model = VesselElectricalSystemModel.Create(design.Id, design.Revision, arrangement.Revision,
+            "main-dc", 120m, 2.5m, [new VesselElectricalLoad("engineering", "Engineering",
+                "engineering", VesselElectricalLoadRole.Engineering, 0.5m)]) with
+        { ThermalGenerator = new VesselThermalGeneratorProfile("thermal-electric", 10m, 900m, 300m, 0.4m, 0.9m) };
+        var electricalState = VesselElectricalRuntime.Create(model, design, arrangement).State!;
+        var radiatorState = VesselThermalRadiatorStateRuntime.Create(profile, design, arrangement, 100d, 900d).State!;
+        var electrical = VesselElectricalRuntime.Observe(electricalState, model, design, arrangement, 17, 1d, 300d).Observation!;
+        var advanced = VesselThermalRadiatorStateRuntime.Advance(radiatorState, profile, electrical, design, arrangement, radiatorState.Revision);
+        Assert.True(advanced.IsSuccess);
+        Assert.Equal(electrical.LogicalTick, advanced.Observation!.LogicalTick);
+        Assert.Equal(electrical.TimeStepSeconds, advanced.Observation.TimeStepSeconds);
+        Assert.Equal(electrical.ThermalConversion!.RejectedThermalEnergyJoules, advanced.Observation.GeneratorRejectedHeatJoules);
+    }
+
+    [Fact]
+    public void ElectricalObservationWithMismatchedColdSideOrMissingLedgerFailsClosed()
+    {
+        var (design, arrangement, profile) = Fixture();
+        var model = VesselElectricalSystemModel.Create(design.Id, design.Revision, arrangement.Revision,
+            "main-dc", 120m, 2.5m, [new VesselElectricalLoad("engineering", "Engineering",
+                "engineering", VesselElectricalLoadRole.Engineering, 0.5m)]) with
+        { ThermalGenerator = new VesselThermalGeneratorProfile("thermal-electric", 10m, 900m, 300m, 0.4m, 0.9m) };
+        var electricalState = VesselElectricalRuntime.Create(model, design, arrangement).State!;
+        var radiatorState = VesselThermalRadiatorStateRuntime.Create(profile, design, arrangement, 100d, 900d).State!;
+        var electrical = VesselElectricalRuntime.Observe(electricalState, model, design, arrangement, 17, 1d, 300d).Observation!;
+        var wrongColdSide = VesselThermalRadiatorStateRuntime.Advance(radiatorState, profile,
+            electrical with { ColdReservoirTemperatureKelvinUsed = 310d }, design, arrangement, radiatorState.Revision);
+        var missingLedger = VesselThermalRadiatorStateRuntime.Advance(radiatorState, profile,
+            electrical with { ThermalConversion = null }, design, arrangement, radiatorState.Revision);
+        Assert.False(wrongColdSide.IsSuccess);
+        Assert.Contains(wrongColdSide.Issues, issue => issue.Code == "thermal.radiator.electrical_cold_side.mismatch");
+        Assert.False(missingLedger.IsSuccess);
+        Assert.Contains(missingLedger.Issues, issue => issue.Code == "thermal.radiator.electrical_conversion.missing");
+    }
+    [Fact]
     public void InvalidThermalMassAndTimeStepAreRejected()
     {
         var (design, arrangement, profile) = Fixture();
