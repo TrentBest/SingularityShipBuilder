@@ -279,4 +279,49 @@ public sealed class VesselElectricalRuntimeTests
         Assert.False(result.IsSuccess);
         Assert.Contains(result.Issues, issue => issue.Code == "electrical.observation.tick.invalid");
     }
+    [Fact]
+    public void ThermalGeneratorUsesHostSuppliedRadiatorTemperatureForColdSideEfficiency()
+    {
+        var (design, arrangement, model) = CreateFixture();
+        var thermalModel = model with
+        {
+            GenerationCapacityKilowatts = 2.5m,
+            ThermalGenerator = new VesselThermalGeneratorProfile(
+                "thermal-electric", 10m, 900m, 300m, 0.4m, 0.9m)
+        };
+        var created = VesselElectricalRuntime.Create(thermalModel, design, arrangement);
+        var baseline = VesselElectricalRuntime.Observe(
+            created.State!, thermalModel, design, arrangement, 10, 1d);
+        var warmerColdSide = VesselElectricalRuntime.Observe(
+            created.State!, thermalModel, design, arrangement, 11, 1d, 400d);
+
+        Assert.True(baseline.IsSuccess);
+        Assert.True(warmerColdSide.IsSuccess);
+        Assert.Equal(300d, baseline.Observation!.ColdReservoirTemperatureKelvinUsed);
+        Assert.Equal(400d, warmerColdSide.Observation!.ColdReservoirTemperatureKelvinUsed);
+        Assert.True(warmerColdSide.Observation.GenerationCapacityWatts <
+                    baseline.Observation.GenerationCapacityWatts);
+        Assert.Equal(10_000d, warmerColdSide.Observation.ThermalConversion!.HeatInputJoules);
+    }
+
+    [Fact]
+    public void ThermalGeneratorRejectsInvalidHostSuppliedColdSideTemperature()
+    {
+        var (design, arrangement, model) = CreateFixture();
+        var thermalModel = model with
+        {
+            GenerationCapacityKilowatts = 2.5m,
+            ThermalGenerator = new VesselThermalGeneratorProfile(
+                "thermal-electric", 10m, 900m, 300m, 0.4m, 0.9m)
+        };
+        var created = VesselElectricalRuntime.Create(thermalModel, design, arrangement);
+
+        var invalid = VesselElectricalRuntime.Observe(
+            created.State!, thermalModel, design, arrangement, 10, 1d, 900d);
+
+        Assert.False(invalid.IsSuccess);
+        Assert.Contains(invalid.Issues,
+            issue => issue.Code == "electrical.generator.cold_temperature.override.invalid");
+    }
+
 }

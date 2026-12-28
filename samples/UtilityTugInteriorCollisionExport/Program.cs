@@ -163,62 +163,123 @@ if (!electricalCreated.IsSuccess)
         Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
     return 1;
 }
-var electricalStartup = VesselElectricalRuntime.Observe(
-    electricalCreated.State!, electricalModel, shipDesign, arrangement, 0, 1d);
-var cargoEnabled = VesselElectricalRuntime.SetLoadEnabled(
-    electricalCreated.State!, electricalModel, shipDesign, arrangement,
-    electricalCreated.State!.Revision, "cargo-handling", true);
-if (!electricalStartup.IsSuccess || !cargoEnabled.IsSuccess)
-{
-    foreach (var issue in electricalStartup.Issues.Concat(cargoEnabled.Issues))
-        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
-    return 1;
-}
-var electricalOverload = VesselElectricalRuntime.Observe(
-    cargoEnabled.State!, electricalModel, shipDesign, arrangement, 1, 1d);
-var cargoIsolated = VesselElectricalRuntime.SetLoadEnabled(
-    cargoEnabled.State!, electricalModel, shipDesign, arrangement,
-    cargoEnabled.State!.Revision, "cargo-handling", false);
-if (!electricalOverload.IsSuccess || !cargoIsolated.IsSuccess)
-{
-    foreach (var issue in electricalOverload.Issues.Concat(cargoIsolated.Issues))
-        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
-    return 1;
-}
-var electricalRestored = VesselElectricalRuntime.Observe(
-    cargoIsolated.State!, electricalModel, shipDesign, arrangement, 2, 1d);
-if (!electricalRestored.IsSuccess ||
-    electricalStartup.Observation!.IsOverloaded ||
-    !electricalOverload.Observation!.IsOverloaded ||
-    electricalRestored.Observation!.IsOverloaded)
-{
-    Console.Error.WriteLine("The Physics-backed electrical bus fixture did not produce its expected startup/overload/isolation states.");
-    return 1;
-}
-
-// Compare the generator's rejected cold-side heat with a declared ideal radiator panel.
-// Physics supplies the Stefan-Boltzmann exchange; this is not a dynamic radiator or coolant loop.
+// A host-owned lumped radiator state closes the generator's cold-side feedback loop.
+// The same Physics radiator temperature is supplied to the next electrical observation.
 var radiatorProfile = new VesselThermalRadiatorProfile(
     "main-radiator", designId, 1, arrangement.Revision,
     SurfaceTemperatureKelvin: 300d,
     SpaceTemperatureKelvin: 3d,
     SurfaceEmissivityFraction: 0.85d,
-    ExchangeAreaSquareMeters: 20d);
-var radiatorObservation = VesselThermalRadiatorRuntime.Observe(
-    radiatorProfile,
-    electricalStartup.Observation!.ThermalConversion!,
-    shipDesign,
-    arrangement,
-    logicalTick: 0,
-    timeStepSeconds: 1d);
-if (!radiatorObservation.IsSuccess ||
-    !radiatorObservation.Observation!.IsHeatRejectionSufficient)
+    ExchangeAreaSquareMeters: 10d);
+var radiatorStateCreated = VesselThermalRadiatorStateRuntime.Create(
+    radiatorProfile, shipDesign, arrangement,
+    massKilograms: 100d,
+    specificHeatCapacityJoulesPerKilogramKelvin: 900d);
+if (!radiatorStateCreated.IsSuccess)
 {
-    foreach (var issue in radiatorObservation.Issues)
+    foreach (var issue in radiatorStateCreated.Issues)
         Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
-    Console.Error.WriteLine("The declared ideal radiator did not reject the generator's modeled cold-side heat.");
     return 1;
 }
+var radiatorState = radiatorStateCreated.State!;
+
+var electricalStartup = VesselElectricalRuntime.Observe(
+    electricalCreated.State!, electricalModel, shipDesign, arrangement,
+    logicalTick: 0, timeStepSeconds: 1d,
+    coldReservoirTemperatureKelvinOverride: radiatorState.Body.TemperatureKelvin);
+if (!electricalStartup.IsSuccess)
+{
+    foreach (var issue in electricalStartup.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    return 1;
+}
+var radiatorObservation = VesselThermalRadiatorRuntime.Observe(
+    radiatorProfile, electricalStartup.Observation!.ThermalConversion!,
+    shipDesign, arrangement, logicalTick: 0, timeStepSeconds: 1d);
+var radiatorStartupAdvance = VesselThermalRadiatorStateRuntime.Advance(
+    radiatorState, radiatorProfile, electricalStartup.Observation.ThermalConversion!,
+    shipDesign, arrangement, radiatorState.Revision, logicalTick: 0, timeStepSeconds: 1d);
+if (!electricalStartup.IsSuccess || !radiatorObservation.IsSuccess ||
+    !radiatorStartupAdvance.IsSuccess)
+{
+    foreach (var issue in electricalStartup.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    foreach (var issue in radiatorObservation.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    foreach (var issue in radiatorStartupAdvance.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    Console.Error.WriteLine("The initial Physics-backed generator/radiator energy exchange failed.");
+    return 1;
+}
+radiatorState = radiatorStartupAdvance.State!;
+
+var cargoEnabled = VesselElectricalRuntime.SetLoadEnabled(
+    electricalCreated.State!, electricalModel, shipDesign, arrangement,
+    electricalCreated.State!.Revision, "cargo-handling", true);
+if (!cargoEnabled.IsSuccess)
+{
+    foreach (var issue in cargoEnabled.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    return 1;
+}
+var electricalOverload = VesselElectricalRuntime.Observe(
+    cargoEnabled.State!, electricalModel, shipDesign, arrangement,
+    logicalTick: 1, timeStepSeconds: 1d,
+    coldReservoirTemperatureKelvinOverride: radiatorState.Body.TemperatureKelvin);
+if (!electricalOverload.IsSuccess)
+{
+    foreach (var issue in electricalOverload.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    return 1;
+}
+var radiatorOverloadAdvance = VesselThermalRadiatorStateRuntime.Advance(
+    radiatorState, radiatorProfile, electricalOverload.Observation!.ThermalConversion!,
+    shipDesign, arrangement, radiatorState.Revision, logicalTick: 1, timeStepSeconds: 1d);
+if (!electricalOverload.IsSuccess || !radiatorOverloadAdvance.IsSuccess)
+{
+    foreach (var issue in electricalOverload.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    foreach (var issue in radiatorOverloadAdvance.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    return 1;
+}
+radiatorState = radiatorOverloadAdvance.State!;
+
+var cargoIsolated = VesselElectricalRuntime.SetLoadEnabled(
+    cargoEnabled.State!, electricalModel, shipDesign, arrangement,
+    cargoEnabled.State!.Revision, "cargo-handling", false);
+if (!cargoIsolated.IsSuccess)
+{
+    foreach (var issue in cargoIsolated.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    return 1;
+}
+var electricalRestored = VesselElectricalRuntime.Observe(
+    cargoIsolated.State!, electricalModel, shipDesign, arrangement,
+    logicalTick: 2, timeStepSeconds: 1d,
+    coldReservoirTemperatureKelvinOverride: radiatorState.Body.TemperatureKelvin);
+if (!electricalRestored.IsSuccess)
+{
+    foreach (var issue in electricalRestored.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    return 1;
+}
+var radiatorRestoredAdvance = VesselThermalRadiatorStateRuntime.Advance(
+    radiatorState, radiatorProfile, electricalRestored.Observation!.ThermalConversion!,
+    shipDesign, arrangement, radiatorState.Revision, logicalTick: 2, timeStepSeconds: 1d);
+if (!electricalRestored.IsSuccess || !radiatorRestoredAdvance.IsSuccess ||
+    electricalStartup.Observation!.IsOverloaded ||
+    !electricalOverload.Observation!.IsOverloaded ||
+    electricalRestored.Observation!.IsOverloaded)
+{
+    foreach (var issue in electricalRestored.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    foreach (var issue in radiatorRestoredAdvance.Issues)
+        Console.Error.WriteLine($"{issue.Code}: {issue.Message}");
+    Console.Error.WriteLine("The Physics-backed electrical/radiator fixture did not produce its expected startup/overload/isolation states.");
+    return 1;
+}
+radiatorState = radiatorRestoredAdvance.State!;
 
 // Execute two bounded visitor queries against the exact Physics-backed obstacle snapshot.
 // The visitor is a test proxy, not a persistent player or character controller.
@@ -326,20 +387,52 @@ var payload = new
     },
     thermalRadiator = new
     {
-        physicsSourceRevision = VesselThermalRadiatorRuntime.PhysicsSourceRevision,
-        radiatorId = radiatorObservation.Observation!.RadiatorId,
-        logicalTick = radiatorObservation.Observation.LogicalTick,
-        timeStepSeconds = radiatorObservation.Observation.TimeStepSeconds,
-        surfaceTemperatureKelvin = radiatorProfile.SurfaceTemperatureKelvin,
+        physicsSourceRevision = VesselThermalRadiatorStateRuntime.PhysicsSourceRevision,
+        radiatorId = radiatorProfile.Id,
+        massKilograms = radiatorState.Body.MassKilograms,
+        specificHeatCapacityJoulesPerKilogramKelvin = radiatorState.Body.SpecificHeatCapacityJoulesPerKilogramKelvin,
         spaceReferenceTemperatureKelvin = radiatorProfile.SpaceTemperatureKelvin,
         surfaceEmissivityFraction = radiatorProfile.SurfaceEmissivityFraction,
         exchangeAreaSquareMeters = radiatorProfile.ExchangeAreaSquareMeters,
-        generatorRejectedHeatWatts = radiatorObservation.Observation.GeneratorRejectedHeatWatts,
-        netRadiativePowerWatts = radiatorObservation.Observation.NetRadiativePowerWatts,
-        availableHeatRejectionWatts = radiatorObservation.Observation.AvailableHeatRejectionWatts,
-        unrejectedHeatWatts = radiatorObservation.Observation.UnrejectedHeatWatts,
-        isHeatRejectionSufficient = radiatorObservation.Observation.IsHeatRejectionSufficient,
-        physicsExchange = radiatorObservation.Observation.PhysicsExchange
+        initialCapacityCheck = new
+        {
+            logicalTick = radiatorObservation.Observation!.LogicalTick,
+            initialSurfaceTemperatureKelvin = radiatorObservation.Observation.PhysicsExchange.FirstTemperatureKelvin,
+            generatorRejectedHeatWatts = radiatorObservation.Observation.GeneratorRejectedHeatWatts,
+            availableHeatRejectionWatts = radiatorObservation.Observation.AvailableHeatRejectionWatts,
+            unrejectedHeatWatts = radiatorObservation.Observation.UnrejectedHeatWatts,
+            isHeatRejectionSufficient = radiatorObservation.Observation.IsHeatRejectionSufficient
+        },
+        startupTick = new
+        {
+            coldReservoirTemperatureKelvinUsed = electricalStartup.Observation!.ColdReservoirTemperatureKelvinUsed,
+            initialTemperatureKelvin = radiatorStartupAdvance.Observation!.InitialTemperatureKelvin,
+            finalTemperatureKelvin = radiatorStartupAdvance.Observation.FinalTemperatureKelvin,
+            rejectedHeatJoules = radiatorStartupAdvance.Observation.GeneratorRejectedHeatJoules,
+            radiatedEnergyJoules = radiatorStartupAdvance.Observation.NetRadiatedEnergyJoules,
+            netEnergyJoules = radiatorStartupAdvance.Observation.NetEnergyIntoRadiatorJoules,
+            stateRevision = radiatorStartupAdvance.State!.Revision
+        },
+        cargoHandlingTick = new
+        {
+            coldReservoirTemperatureKelvinUsed = electricalOverload.Observation!.ColdReservoirTemperatureKelvinUsed,
+            initialTemperatureKelvin = radiatorOverloadAdvance.Observation!.InitialTemperatureKelvin,
+            finalTemperatureKelvin = radiatorOverloadAdvance.Observation.FinalTemperatureKelvin,
+            rejectedHeatJoules = radiatorOverloadAdvance.Observation.GeneratorRejectedHeatJoules,
+            radiatedEnergyJoules = radiatorOverloadAdvance.Observation.NetRadiatedEnergyJoules,
+            netEnergyJoules = radiatorOverloadAdvance.Observation.NetEnergyIntoRadiatorJoules,
+            stateRevision = radiatorOverloadAdvance.State!.Revision
+        },
+        cargoIsolatedTick = new
+        {
+            coldReservoirTemperatureKelvinUsed = electricalRestored.Observation!.ColdReservoirTemperatureKelvinUsed,
+            initialTemperatureKelvin = radiatorRestoredAdvance.Observation!.InitialTemperatureKelvin,
+            finalTemperatureKelvin = radiatorRestoredAdvance.Observation.FinalTemperatureKelvin,
+            rejectedHeatJoules = radiatorRestoredAdvance.Observation.GeneratorRejectedHeatJoules,
+            radiatedEnergyJoules = radiatorRestoredAdvance.Observation.NetRadiatedEnergyJoules,
+            netEnergyJoules = radiatorRestoredAdvance.Observation.NetEnergyIntoRadiatorJoules,
+            stateRevision = radiatorRestoredAdvance.State!.Revision
+        }
     },
     visitorCollisionProof = new
     {
@@ -411,7 +504,7 @@ var payload = new
         "No vertical ladder/stair/lift penetrations or moving hatch leaves.",
         "The electrical proof is one ideal fixed-voltage DC bus with resistive-equivalent loads.",
         "The thermal generator uses a declared constant heat input and Physics Carnot-bounded conversion ledger per host interval; it is not a reactor, working-fluid, turbine, or dynamic generator model.",
-        "The radiator is an ideal fixed-temperature parallel-surface exchange against a blackbody space reference; no finite view factor, panel temperature evolution, attitude, occlusion, coolant flow, or thermal storage is modeled.",
+        "The radiator is a single lumped uniform-temperature body with constant specific heat and ideal parallel-surface exchange against a blackbody space reference; no finite view factor, panel attitude/occlusion, coolant flow, gradients, phase changes, or detailed thermal plant is modeled.",
         "No batteries, generator transients, voltage sag, breakers, protection, load shedding, or heat-sink coupling.",
         "No life-support process, pressure, thermal, structural, or habitability simulation."
     }
@@ -435,6 +528,7 @@ Console.WriteLine($"Physics visitor hull-boundary response: {hullCollision.Obser
 Console.WriteLine($"DC bus startup demand: {electricalStartup.Observation!.DemandWatts:F0} W");
 Console.WriteLine($"Cargo handling enabled: {electricalOverload.Observation!.DemandWatts:F0} W; overloaded={electricalOverload.Observation.IsOverloaded}");
 Console.WriteLine($"Cargo handling isolated: {electricalRestored.Observation!.DemandWatts:F0} W; overloaded={electricalRestored.Observation.IsOverloaded}");
-Console.WriteLine($"Ideal radiator rejection: {radiatorObservation.Observation!.AvailableHeatRejectionWatts:F0} W; generator rejected heat: {radiatorObservation.Observation.GeneratorRejectedHeatWatts:F0} W; sufficient={radiatorObservation.Observation.IsHeatRejectionSufficient}");
+Console.WriteLine($"Radiator temperature: {radiatorStartupAdvance.Observation!.InitialTemperatureKelvin:F2} K -> {radiatorRestoredAdvance.Observation!.FinalTemperatureKelvin:F2} K across three host ticks");
+Console.WriteLine($"Radiator feedback cold-side: {electricalStartup.Observation!.ColdReservoirTemperatureKelvinUsed:F2} K -> {electricalRestored.Observation!.ColdReservoirTemperatureKelvinUsed:F2} K");
 Console.WriteLine($"Output: {fullPath}");
 return 0;

@@ -56,6 +56,9 @@ public sealed record VesselElectricalRuntimeObservation(
 
     /// <summary>Physics energy ledger for the current host interval, when configured.</summary>
     public ThermalPowerConversionObservation? ThermalConversion { get; init; }
+
+    /// <summary>Cold-side reservoir temperature actually used by the Physics conversion, when configured.</summary>
+    public double? ColdReservoirTemperatureKelvinUsed { get; init; }
 }
 
 public sealed record VesselElectricalRuntimeResult(
@@ -175,7 +178,18 @@ public static class VesselElectricalRuntime
         ShipDesign design,
         InteriorArrangement arrangement,
         long logicalTick,
-        double? timeStepSeconds)
+        double? timeStepSeconds) =>
+        Observe(state, model, design, arrangement, logicalTick, timeStepSeconds, null);
+
+    /// <summary>Observes one interval using the current radiator/body temperature as the generator cold-side input.</summary>
+    public static VesselElectricalObservationResult Observe(
+        VesselElectricalRuntimeState state,
+        VesselElectricalSystemModel model,
+        ShipDesign design,
+        InteriorArrangement arrangement,
+        long logicalTick,
+        double? timeStepSeconds,
+        double? coldReservoirTemperatureKelvinOverride)
     {
         ArgumentNullException.ThrowIfNull(state);
         var validation = VesselElectricalSystemValidator.Validate(model, design, arrangement);
@@ -200,18 +214,26 @@ public static class VesselElectricalRuntime
         var nameplateCapacityWatts = (double)(model.GenerationCapacityKilowatts * 1000m);
         var capacityWatts = nameplateCapacityWatts;
         ThermalPowerConversionObservation? thermalConversion = null;
+        double? coldReservoirTemperatureUsed = null;
         if (model.ThermalGenerator is { } generator)
         {
             if (timeStepSeconds is not { } step)
                 return ObservationFailure("electrical.generator.time_step.required",
                     "A positive host time step is required when a thermal generator profile is configured.");
             var heatInputJoules = (double)(generator.HeatInputKilowatts * 1000m) * step;
+            var coldTemperatureKelvin = coldReservoirTemperatureKelvinOverride ??
+                (double)generator.ColdReservoirTemperatureKelvin;
+            if (!double.IsFinite(coldTemperatureKelvin) || coldTemperatureKelvin < 0d ||
+                coldTemperatureKelvin >= (double)generator.HotReservoirTemperatureKelvin)
+                return ObservationFailure("electrical.generator.cold_temperature.override.invalid",
+                    "The supplied cold-side reservoir temperature must be finite, non-negative, and below the hot reservoir.");
+            coldReservoirTemperatureUsed = coldTemperatureKelvin;
             try
             {
                 thermalConversion = ThermalPowerConversion.Observe(
                     heatInputJoules,
                     (double)generator.HotReservoirTemperatureKelvin,
-                    (double)generator.ColdReservoirTemperatureKelvin,
+                    coldTemperatureKelvin,
                     (double)generator.CarnotLimitFraction,
                     (double)generator.GeneratorEfficiencyFraction);
             }
@@ -286,7 +308,8 @@ public static class VesselElectricalRuntime
             NameplateGenerationCapacityWatts = nameplateCapacityWatts,
             TimeStepSeconds = timeStepSeconds,
             ThermalGeneratorId = model.ThermalGenerator?.Id,
-            ThermalConversion = thermalConversion
+            ThermalConversion = thermalConversion,
+            ColdReservoirTemperatureKelvinUsed = coldReservoirTemperatureUsed
         }, Array.Empty<VesselElectricalRuntimeIssue>());
     }
 

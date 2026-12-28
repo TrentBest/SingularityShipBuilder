@@ -5,7 +5,7 @@ The first ShipBuilder electrical runtime is a revision-pinned adapter over the P
 ## Ownership and contract
 
 - ShipBuilder owns the installed bus definition, equipment/load identities, compartment associations, nominal kW ratings, startup switch state, vessel/design/arrangement pins, and immutable switch-state revisions.
-- Physics owns the electrical and thermal conversion calculations. The adapter maps each nominal kW load to an equivalent resistance at the authored bus voltage and calls the exact pinned Physics ElectricalGrid observation. If a thermal generator profile is present, it first calls Physics ThermalPowerConversion using the host-provided interval, then limits available bus power by the declared nameplate rating.
+- Physics owns the electrical and thermal conversion calculations. The adapter maps each nominal kW load to an equivalent resistance at the authored bus voltage and calls the exact pinned Physics ElectricalGrid observation. If a thermal generator profile is present, it calls Physics ThermalPowerConversion using the host-provided interval and cold-side reservoir temperature, then limits available bus power by the declared nameplate rating. The host can supply the current revision-pinned radiator body's temperature; the observation records the exact temperature used.
 - A host may switch an installed load with an expected state revision. A stale command is rejected; an idempotent command does not invent a new revision.
 - Observe receives the host logical tick and echoes it in the result. It does not advance time or store authoritative world state.
 - The result exposes per-load current/power, aggregate demand, remaining capacity, and overload status. Overload is evidence, not automatic load shedding.
@@ -14,7 +14,7 @@ The first ShipBuilder electrical runtime is a revision-pinned adapter over the P
 
 This is one ideal fixed-voltage DC bus with resistive-equivalent loads. The optional thermal source is a declared constant heat input passed through the Physics Carnot-bound conversion ledger; it is not a full reactor or engine. It is suitable for an initial control/monitoring loop, not a complete ship electrical plant. It does not model:
 - battery energy, state of charge, charge/discharge limits, or bus transients;
-- reactor/fuel kinetics, working-fluid states, turbine maps, generator inertia/governor dynamics, or radiator/coolant loops;
+- reactor/fuel kinetics, working-fluid states, turbine maps, generator inertia/governor dynamics, coolant flow, or finite-view-factor radiator geometry;
 - generator startup, governor/alternator dynamics, voltage sag, short circuits, breakers, protection coordination, or automatic load shedding;
 - AC three-phase systems, converters, switching harmonics, or constant-power electronic loads;
 - wiring topology, cable resistance/voltage drop, fault propagation, or thermal effects;
@@ -29,4 +29,4 @@ The focused test fixture uses a 120 V DC bus with 2.0 kW declared generation cap
 - navigation: 0.4 kW, enabled at startup;
 - cargo handling: 1.2 kW, disabled at startup.
 
-Startup demand is 1.6 kW. The sample declares a 10 kW thermal input with 900 K / 300 K reservoirs, 0.4 of the Carnot limit, and 0.9 generator efficiency; Physics reports 2.4 kW available electrical power under a 2.5 kW nameplate limit. Enabling cargo handling raises demand to 2.8 kW and reports a 0.4 kW overload. Disabling it restores the 1.6 kW demand. These are analytical Physics energy/grid observations, not measured ship telemetry.
+Startup demand is 1.6 kW. The sample declares a 10 kW thermal input with a 900 K hot reservoir, 0.4 of the Carnot limit, and 0.9 generator efficiency; the host supplies the current radiator temperature as the cold-side reservoir. Physics reports interval electrical output under the 2.5 kW nameplate limit. The radiator state is advanced independently from the same Physics rejected-heat ledger, and its returned temperature becomes the next tick's cold-side input. Enabling cargo handling raises demand to 2.8 kW and reports a 0.4 kW overload. Disabling it restores the 1.6 kW demand. These are analytical Physics energy/grid observations, not measured ship telemetry.
