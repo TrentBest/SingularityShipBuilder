@@ -61,7 +61,9 @@ public sealed class InteriorVisitorCollisionAdapterTests
         Assert.True(result.IsSuccess);
         var observation = result.Observation!;
         Assert.Equal(17, observation.LogicalTick);
-        Assert.Equal(SweptAabbTangentialSlideStatus.Completed, observation.PhysicsResponse.Status);
+        Assert.True(
+            observation.PhysicsResponse.Status == SweptAabbTangentialSlideStatus.Completed,
+            $"Doorway traversal returned {observation.PhysicsResponse.Status}; impacts: {string.Join(" | ", observation.PhysicsResponse.InitialCollisionEvidence.Impacts.Select(impact => $"{impact.ObstacleId}@{impact.TimeOfImpactFraction:R}"))}; obstacles: {string.Join(" | ", snapshot.Obstacles.Select(obstacle => $"{obstacle.ObstacleId}[{obstacle.Bounds.Min}..{obstacle.Bounds.Max}]"))}");
         Assert.Equal(3d, observation.PhysicsResponse.AchievedDisplacement.X, 8);
         Assert.Equal(4.75d, observation.ProposedBounds.Max.X, 8);
         Assert.Equal(snapshot.ArrangementRevision, observation.ArrangementRevision);
