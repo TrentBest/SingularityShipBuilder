@@ -35,3 +35,10 @@ This projection uses only the authored compartment footprints. It does not infer
 ## Revision-matched obstacle composition
 
 `InteriorCollisionObstacleSnapshotComposer` combines the wall-only and deck-slab-only snapshots without changing their geometry. It requires exact agreement on vessel identity, vessel-design revision, interior-arrangement revision, and deck identity; duplicate obstacle IDs reject composition. The result records source wall/slab counts and exposes one immutable obstacle list. A caller must regenerate both source snapshots after any arrangement revision rather than mixing stale geometry.
+
+
+## Authored utility tug reference fixture
+
+The [Utility Tug Interior Collision Export sample](../samples/UtilityTugInteriorCollisionExport/README.md) provides a compact six-compartment main-deck layout: flight deck, operations/prospecting, engineering, industrial work bay, crew support, and airlock/EVA staging. It includes seven internal door openings, one exterior hatch, and six crew stations. The sample validates the arrangement, creates the wall and slab snapshots, composes them against exact source pins, and emits a deterministic JSON artifact. CI uploads it as `utility-tug-interior-collision`.
+
+The fixture is synthetic authored geometry, not a measured vessel or a live physical simulation. It is a concrete static-obstacle handoff for a future Visualize/host interior visitor; movement, grounding, moving-vessel transforms, and collision response remain outside this sample.
