@@ -169,8 +169,8 @@ public static class VesselCoolantLoopRuntime
         if (load is not null && load.IsEnabled != expectedEnabled)
             issues.Add(new("coolant.pump.electrical_state.mismatch",
                 "Pump command state and its electrical load must agree in the same host-tick observation."));
-        if (electricalObservation.TimeStepSeconds is not { } step ||
-            !double.IsFinite(step) || step <= 0d)
+        var step = electricalObservation.TimeStepSeconds ?? double.NaN;
+        if (!double.IsFinite(step) || step <= 0d)
             issues.Add(new("coolant.time_step.invalid",
                 "The electrical observation must carry a positive finite host interval."));
         if (electricalObservation.LogicalTick < 0)
