@@ -47,6 +47,33 @@ public sealed class InteriorWallObstacleSnapshotTests
     }
 
     [Fact]
+    public void PartialCollinearSharedEdgesFailClosedInsteadOfDuplicatingWallObstacles()
+    {
+        static CompartmentDefinition Rectangle(string id, decimal left, decimal bottom, decimal right, decimal top) =>
+            new(id, id, "main", CompartmentPurpose.Accommodation,
+            [
+                new("vessel-local", left, bottom),
+                new("vessel-local", right, bottom),
+                new("vessel-local", right, top),
+                new("vessel-local", left, top)
+            ], 2.1m);
+
+        var arrangement = InteriorArrangement.Create(Guid.NewGuid(), 1, [Deck()],
+        [
+            Rectangle("full-height", 0m, 0m, 4m, 2m),
+            Rectangle("lower-branch", 4m, 0m, 6m, 1m),
+            Rectangle("upper-branch", 4m, 1m, 6m, 2m)
+        ]);
+
+        var result = InteriorWallObstacleSnapshotBuilder.Build(arrangement, "main");
+
+        Assert.False(result.IsSuccess);
+        Assert.Null(result.Snapshot);
+        Assert.Contains(result.Issues, issue =>
+            issue.Code == "wall_snapshot.edge.partial_overlap_unsupported");
+    }
+
+    [Fact]
     public void OpeningRequiresPinnedEdgeAndProducesARealWallCutout()
     {
         var opening = new CompartmentOpening("door", "Door", OpeningKind.Door,
