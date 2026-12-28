@@ -291,28 +291,46 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
 
     private static void WriteGuid(IBinaryStream stream, Guid value)
     {
-        var bytes = Encoding.ASCII.GetBytes(value.ToString("D").ToLowerInvariant());
+        Span<char> characters = stackalloc char[36];
+        if (!value.TryFormat(characters, out var charactersWritten, "D") || charactersWritten != characters.Length)
+            throw new InvalidOperationException("GUID could not be formatted in canonical D representation.");
+
+        Span<byte> bytes = stackalloc byte[36];
+        for (var index = 0; index < characters.Length; index++)
+            bytes[index] = checked((byte)characters[index]);
         stream.Write(bytes);
     }
 
     private static Guid ReadGuid(IBinaryStream stream)
     {
         Span<byte> bytes = stackalloc byte[36];
-        stream.ReadExactly( bytes);
-        var text = Encoding.ASCII.GetString(bytes);
-        if (!Guid.TryParseExact(text, "D", out var value) ||
-            !string.Equals(text, value.ToString("D").ToLowerInvariant(), StringComparison.Ordinal))
+        stream.ReadExactly(bytes);
+
+        Span<char> characters = stackalloc char[36];
+        for (var index = 0; index < bytes.Length; index++)
+            characters[index] = (char)bytes[index];
+
+        if (!Guid.TryParseExact(characters, "D", out var value))
+            throw new InvalidDataException("GUID fields must use canonical lower-case D representation.");
+
+        Span<char> canonical = stackalloc char[36];
+        if (!value.TryFormat(canonical, out var canonicalLength, "D") ||
+            canonicalLength != canonical.Length ||
+            !canonical.SequenceEqual(characters))
             throw new InvalidDataException("GUID fields must use canonical lower-case D representation.");
         return value;
     }
 
     private static void WriteString(IBinaryStream stream, string value, int maximumBytes)
     {
-        var bytes = StrictUtf8.GetBytes(value);
-        if (bytes.Length is 0 || bytes.Length > maximumBytes)
+        var byteCount = StrictUtf8.GetByteCount(value);
+        if (byteCount is 0 || byteCount > maximumBytes)
             throw new InvalidDataException("Commissioning text field is outside its byte limit.");
-        WriteUInt16(stream, checked((ushort)bytes.Length));
-        stream.Write(bytes);
+
+        Span<byte> bytes = stackalloc byte[byteCount];
+        var bytesWritten = StrictUtf8.GetBytes(value.AsSpan(), bytes);
+        WriteUInt16(stream, checked((ushort)bytesWritten));
+        stream.Write(bytes[..bytesWritten]);
     }
 
     private static string ReadString(IBinaryStream stream, int maximumBytes)
@@ -320,8 +338,8 @@ public sealed class VesselCommissioningEventLog : IBinaryPackable, IBinaryUnpack
         var length = ReadUInt16(stream);
         if (length is 0 || length > maximumBytes)
             throw new InvalidDataException("Commissioning text length is outside its byte limit.");
-        var bytes = new byte[length];
-        stream.ReadExactly( bytes);
+        Span<byte> bytes = stackalloc byte[length];
+        stream.ReadExactly(bytes);
         try { return StrictUtf8.GetString(bytes); }
         catch (DecoderFallbackException exception)
         {
