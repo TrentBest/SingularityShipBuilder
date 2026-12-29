@@ -79,6 +79,14 @@ public static class VesselThermalPlantRuntime
             coolantProfile.ArrangementRevision != arrangement.Revision)
             issues.Add(new("thermal.plant.snapshot.mismatch",
                 "Electrical, coolant, radiator, design and arrangement must share exact vessel and arrangement pins."));
+
+        ValidateInstalledEquipmentBinding(design, electricalModel.ThermalGenerator?.InstalledComponentSlotId,
+            ComponentCategory.Power, "thermal.plant.generator.installation", "thermal generator", issues);
+        ValidateInstalledEquipmentBinding(design, coolantProfile.InstalledExchangerSlotId,
+            ComponentCategory.Utility, "thermal.plant.coolant.installation", "coolant exchanger", issues);
+        ValidateInstalledEquipmentBinding(design, radiatorProfile.InstalledComponentSlotId,
+            ComponentCategory.Utility, "thermal.plant.radiator.installation", "radiator assembly", issues);
+
         if (issues.Count > 0)
             return Failure(issues);
 
@@ -119,6 +127,37 @@ public static class VesselThermalPlantRuntime
             electrical.Observation,
             coolant.Observation,
             radiator.Observation), Array.Empty<VesselThermalPlantIssue>());
+    }
+
+    private static void ValidateInstalledEquipmentBinding(
+        ShipDesign design,
+        string? slotId,
+        ComponentCategory expectedCategory,
+        string issueCode,
+        string equipmentName,
+        List<VesselThermalPlantIssue> issues)
+    {
+        if (string.IsNullOrWhiteSpace(slotId))
+        {
+            issues.Add(new(issueCode + ".missing",
+                $"The {equipmentName} must reference an installed ShipDesign component slot."));
+            return;
+        }
+
+        var matches = (design.Components ?? [])
+            .Where(component => component is not null &&
+                StringComparer.Ordinal.Equals(component.SlotId, slotId))
+            .ToArray();
+        if (matches.Length != 1)
+        {
+            issues.Add(new(issueCode + ".slot",
+                $"The {equipmentName} slot '{slotId}' must resolve to exactly one installed component."));
+            return;
+        }
+
+        if (matches[0].Definition is null || matches[0].Definition.Category != expectedCategory)
+            issues.Add(new(issueCode + ".category",
+                $"The installed component in slot '{slotId}' must have category {expectedCategory}."));
     }
 
     private static VesselThermalPlantResult Failure(IEnumerable<VesselThermalPlantIssue> issues) =>
