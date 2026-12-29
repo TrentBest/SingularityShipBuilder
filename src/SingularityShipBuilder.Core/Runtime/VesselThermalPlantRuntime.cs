@@ -84,6 +84,8 @@ public static class VesselThermalPlantRuntime
             ComponentCategory.Power, "thermal.plant.generator.installation", "thermal generator", issues);
         ValidateInstalledEquipmentBinding(design, coolantProfile.InstalledExchangerSlotId,
             ComponentCategory.Utility, "thermal.plant.coolant.installation", "coolant exchanger", issues);
+        ValidateInstalledEquipmentBinding(design, coolantProfile.InstalledPumpSlotId,
+            ComponentCategory.Utility, "thermal.plant.coolant.pump.installation", "coolant circulation pump", issues);
         ValidateInstalledEquipmentBinding(design, radiatorProfile.InstalledComponentSlotId,
             ComponentCategory.Utility, "thermal.plant.radiator.installation", "radiator assembly", issues);
 
