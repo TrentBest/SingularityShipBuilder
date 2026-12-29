@@ -122,4 +122,29 @@ public sealed class VesselThermalPlantRuntimeTests
         Assert.False(result.IsSuccess);
         Assert.Contains(result.Issues, x => x.Code == "thermal.plant.electrical_revision.conflict");
     }
+
+    [Fact]
+    public void RejectsPumpElectricalMismatchWithoutReturningPartialBranchStates()
+    {
+        var (design, arrangement, electrical, coolantProfile, radiatorProfile) = Fixture();
+        var electricalState = VesselElectricalRuntime.Create(electrical, design, arrangement).State!;
+        var coolantState = VesselCoolantLoopRuntime.Create(coolantProfile, design, arrangement,
+            electrical, new LumpedThermalState(100d, 400d, 500d, 300d)).State!;
+        coolantState = VesselCoolantLoopRuntime.SetPumpStatus(coolantState, coolantProfile,
+            design, arrangement, electrical, coolantState.Revision,
+            VesselCoolantPumpStatus.Running).State!;
+        var radiatorState = VesselThermalRadiatorStateRuntime.Create(
+            radiatorProfile, design, arrangement, 100d, 900d).State!;
+
+        var result = VesselThermalPlantRuntime.Advance(
+            electricalState, electrical, coolantState, coolantProfile,
+            radiatorState, radiatorProfile, design, arrangement,
+            electricalState.Revision, coolantState.Revision, radiatorState.Revision,
+            44, 1d);
+
+        Assert.False(result.IsSuccess);
+        Assert.Null(result.Tick);
+        Assert.Contains(result.Issues, x =>
+            x.Code == "thermal.plant.coolant.pump.electrical_state.mismatch");
+    }
 }
