@@ -30,7 +30,11 @@ public sealed record VesselCoolantLoopProfile(
     double CoolantMassKilograms,
     double CoolantSpecificHeatCapacityJoulesPerKilogramKelvin,
     double CoolantInitialTemperatureKelvin,
-    double ReferenceTemperatureKelvin);
+    double ReferenceTemperatureKelvin)
+{
+    /// <summary>Installed ShipDesign component slot occupied by the loop's exchanger assembly.</summary>
+    public string? InstalledExchangerSlotId { get; init; }
+}
 
 /// <summary>Immutable host-owned coolant and hot-side thermal inventory.</summary>
 public sealed record VesselCoolantLoopState(
