@@ -29,7 +29,7 @@ The exchanger conductivity is a MaterialPropertyDefinition with property ID ther
 
 This version does not calculate coolant mass flow, pump curves, pressure drop, pressure, cavitation, fluid velocity, Reynolds number, distributed pipe losses, wall thermal mass, fouling, phase change or temperature-dependent properties. It does not claim that coolant is transported at a specified kg/s. Pump electrical demand is represented by the installed electrical load; electrical power is not converted into pump heat or mechanical fluid work by this model.
 
-This loop is a first bounded integration point, not a complete shipboard thermal-management system. It does not yet automatically feed radiator heat rejection or generator cold-side feedback. A later host-level thermal plant coordinator must explicitly compose the loop, radiator and generator observations on one common vessel snapshot and logical interval.
+This loop is a first bounded integration point, not a complete shipboard thermal-management system. The host-level `VesselThermalPlantRuntime` now coordinates the coolant, generator/electrical and radiator observations on one common vessel snapshot and logical interval. That coordination is transactional and same-tick only: it does not connect the coolant body to the radiator or generator, route coolant through a physical circuit, or transfer coolant heat into radiator rejection. Those physical links remain absent until ShipBuilder has authored and validated explicit compatible thermal ports and connections, and the participating runtime models consume those connections. No topology or heat-transfer path is inferred from component installation alone.
 
 ## Tests
 
