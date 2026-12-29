@@ -17,6 +17,18 @@ The Physics development branch currently contains useful bounded primitives:
 | Electricity/ElectricalGrid.cs | Ideal fixed-voltage DC accounting for resistive loads, Ohm's law and declared generation capacity. No voltage droop, generator dynamics, protection or load shedding. | Early DC load-budget studies, not a yacht-grade power-system simulation. |
 | Aerodynamics/AtmosphericEntryLoads.cs | First-order dynamic pressure, drag and calibrated convective heating estimate for atmospheric entry. | Future atmospheric craft studies with explicit calibration and operating envelope. |
 
+Thermal primitives verified against the pinned Physics source revision `d97b09d96b12a8b4ec4398e0dca21ed6f0d5f120`:
+
+| Physics source | Verified model boundary | Ship Builder use |
+|---|---|---|
+| Thermodynamics/LumpedThermalState.cs | One lumped body with constant heat capacity and a reference temperature. No spatial gradients, phase change or temperature-dependent heat capacity. | Immutable thermal state for bounded equipment/body models. |
+| Thermodynamics/ThermalConduction.cs | Pairwise transfer between two lumped bodies from declared conductivity, contact area, separation and duration. Conserves the pair's sensible energy and rejects an interval that would reverse temperature ordering. | Explicit two-body exchanger/contact calculations only; not a multi-node network solver. |
+| Thermodynamics/ThermalRadiation.cs | Pairwise parallel-surface exchange under declared emissivity, view factor and area assumptions. | Explicit radiation boundary calculations; not a panel deployment, attitude, occlusion or distributed-surface model. |
+| Energy/ThermalPowerConversion.cs | Thermal-to-shaft-to-electrical conversion ledger with a Carnot-bounded efficiency; not a physical working-fluid, turbine or generator-dynamics simulation. | Bounded source/energy accounting when all reservoir assumptions are authored. |
+
+The current Ship Builder thermal plant coordinates independent electrical/generator, coolant-loop and radiator branches on one snapshot and interval. Its coolant loop applies pairwise conduction between its own hot-side and coolant bodies; generator rejected heat is applied to the radiator body; radiator temperature is used as the generator cold-side input. These are separate modeled relationships, not a connected shipboard coolant circuit. The pinned Physics API has no multi-node thermal-network solver or coolant-flow solver, so Ship Builder must not claim that authored pipe connectivity alone transports heat. A future topology contract must identify compatible equipment ports and state ownership, while each executable edge must use a Physics primitive whose assumptions match the authored relationship. Fluid circulation requires an appropriate fluid/flow model before it can be represented as transported coolant energy.
+
+
 The Physics development branch provides MaterialDefinition plus MaterialPropertyProfile/PropertyValueRecord: exact material/profile versions and immutable Physics source commit SHA, condition-qualified values or explicit unavailable states, units, uncertainty, evidence classification and source/license provenance. Ship Builder now defines a revision-pinned transport snapshot and validator for those facts. It does not query Physics, reinterpret facts, or create a second catalogue; a live resolver and condition-aware property selection remain integration work.
 
 The Physics capability catalog and tests remain authoritative for exact assumptions and omissions. A model's existence does not mean a coupled vessel solver exists.
