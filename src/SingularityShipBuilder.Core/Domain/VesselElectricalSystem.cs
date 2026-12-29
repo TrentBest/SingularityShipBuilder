@@ -43,7 +43,11 @@ public sealed record VesselThermalGeneratorProfile(
     decimal HotReservoirTemperatureKelvin,
     decimal ColdReservoirTemperatureKelvin,
     decimal CarnotLimitFraction,
-    decimal GeneratorEfficiencyFraction);
+    decimal GeneratorEfficiencyFraction)
+{
+    /// <summary>Installed ShipDesign component slot occupied by this generator.</summary>
+    public string? InstalledComponentSlotId { get; init; }
+}
 
 /// <summary>
 /// Revisioned single-bus electrical configuration pinned to one vessel design and one
