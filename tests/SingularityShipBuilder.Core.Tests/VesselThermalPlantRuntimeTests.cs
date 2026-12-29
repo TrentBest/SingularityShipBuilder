@@ -158,4 +158,76 @@ public sealed class VesselThermalPlantRuntimeTests
         Assert.Contains(result.Issues, x =>
             x.Code == "thermal.plant.coolant.pump.electrical_state.mismatch");
     }
+    [Fact]
+    public void RejectsThermalEquipmentWithoutInstalledComponentBindings()
+    {
+        var (design, arrangement, electrical, coolantProfile, radiatorProfile) = Fixture();
+        var unboundElectrical = electrical with
+        {
+            ThermalGenerator = electrical.ThermalGenerator! with { InstalledComponentSlotId = null }
+        };
+        var electricalState = VesselElectricalRuntime.Create(unboundElectrical, design, arrangement).State!;
+        var coolantState = VesselCoolantLoopRuntime.Create(coolantProfile, design, arrangement,
+            unboundElectrical, new LumpedThermalState(100d, 400d, 500d, 300d)).State!;
+        var radiatorState = VesselThermalRadiatorStateRuntime.Create(
+            radiatorProfile, design, arrangement, 100d, 900d).State!;
+
+        var result = VesselThermalPlantRuntime.Advance(
+            electricalState, unboundElectrical, coolantState, coolantProfile,
+            radiatorState, radiatorProfile, design, arrangement,
+            electricalState.Revision, coolantState.Revision, radiatorState.Revision,
+            45, 1d);
+
+        Assert.False(result.IsSuccess);
+        Assert.Null(result.Tick);
+        Assert.Contains(result.Issues, x => x.Code == "thermal.plant.generator.installation.missing");
+    }
+
+    [Fact]
+    public void RejectsInstalledThermalEquipmentInAnIncompatibleComponentCategory()
+    {
+        var (design, arrangement, electrical, coolantProfile, radiatorProfile) = Fixture();
+        var incompatibleDesign = design.Revise(design.Components.Select(component =>
+            component.SlotId == "thermal-generator"
+                ? component with
+                {
+                    Definition = component.Definition with { Category = ComponentCategory.Utility }
+                }
+                : component));
+        var incompatibleArrangement = InteriorArrangement.Create(
+            incompatibleDesign.Id, incompatibleDesign.Revision,
+            arrangement.Decks, arrangement.Compartments);
+        var incompatibleElectrical = electrical with
+        {
+            VesselDesignRevision = incompatibleDesign.Revision,
+            ArrangementRevision = incompatibleArrangement.Revision
+        };
+        var incompatibleCoolant = coolantProfile with
+        {
+            VesselDesignRevision = incompatibleDesign.Revision,
+            ArrangementRevision = incompatibleArrangement.Revision
+        };
+        var incompatibleRadiator = radiatorProfile with
+        {
+            VesselDesignRevision = incompatibleDesign.Revision,
+            ArrangementRevision = incompatibleArrangement.Revision
+        };
+        var electricalState = VesselElectricalRuntime.Create(
+            incompatibleElectrical, incompatibleDesign, incompatibleArrangement).State!;
+        var coolantState = VesselCoolantLoopRuntime.Create(incompatibleCoolant,
+            incompatibleDesign, incompatibleArrangement, incompatibleElectrical,
+            new LumpedThermalState(100d, 400d, 500d, 300d)).State!;
+        var radiatorState = VesselThermalRadiatorStateRuntime.Create(
+            incompatibleRadiator, incompatibleDesign, incompatibleArrangement, 100d, 900d).State!;
+
+        var result = VesselThermalPlantRuntime.Advance(
+            electricalState, incompatibleElectrical, coolantState, incompatibleCoolant,
+            radiatorState, incompatibleRadiator, incompatibleDesign, incompatibleArrangement,
+            electricalState.Revision, coolantState.Revision, radiatorState.Revision, 46, 1d);
+
+        Assert.False(result.IsSuccess);
+        Assert.Null(result.Tick);
+        Assert.Contains(result.Issues, x => x.Code == "thermal.plant.generator.installation.category");
+    }
+
 }
