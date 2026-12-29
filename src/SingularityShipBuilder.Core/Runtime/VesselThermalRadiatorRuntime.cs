@@ -17,7 +17,11 @@ public sealed record VesselThermalRadiatorProfile(
     double SurfaceTemperatureKelvin,
     double SpaceTemperatureKelvin,
     double SurfaceEmissivityFraction,
-    double ExchangeAreaSquareMeters);
+    double ExchangeAreaSquareMeters)
+{
+    /// <summary>Installed ShipDesign component slot occupied by this radiator assembly.</summary>
+    public string? InstalledComponentSlotId { get; init; }
+}
 
 public sealed record VesselThermalRadiatorIssue(string Code, string Message);
 
