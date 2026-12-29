@@ -19,6 +19,8 @@ public sealed class VesselThermalPlantRuntimeTests
                 new ComponentDefinition("thermal-generator", "Thermal generator", ComponentCategory.Power, 100m)),
             new InstalledComponent("coolant-exchanger",
                 new ComponentDefinition("coolant-exchanger", "Coolant exchanger", ComponentCategory.Utility, 80m)),
+            new InstalledComponent("coolant-pump",
+                new ComponentDefinition("coolant-pump", "Coolant circulation pump", ComponentCategory.Utility, 25m)),
             new InstalledComponent("main-radiator",
                 new ComponentDefinition("main-radiator", "Radiator assembly", ComponentCategory.Utility, 120m))
         ]);
@@ -45,7 +47,10 @@ public sealed class VesselThermalPlantRuntimeTests
         var coolant = new VesselCoolantLoopProfile("primary-coolant", design.Id,
             design.Revision, arrangement.Revision, 1, "coolant-pump", conductivity,
             0.5d, 0.01d, 20d, 3900d, 300d, 300d)
-        { InstalledExchangerSlotId = "coolant-exchanger" };
+        {
+            InstalledExchangerSlotId = "coolant-exchanger",
+            InstalledPumpSlotId = "coolant-pump"
+        };
         var radiator = new VesselThermalRadiatorProfile(
             "main-radiator", design.Id, design.Revision, arrangement.Revision,
             300d, 3d, 0.85d, 10d)
@@ -181,6 +186,28 @@ public sealed class VesselThermalPlantRuntimeTests
         Assert.False(result.IsSuccess);
         Assert.Null(result.Tick);
         Assert.Contains(result.Issues, x => x.Code == "thermal.plant.generator.installation.missing");
+    }
+
+    [Fact]
+    public void RejectsCoolantPumpWithoutInstalledComponentBinding()
+    {
+        var (design, arrangement, electrical, coolantProfile, radiatorProfile) = Fixture();
+        var unboundCoolant = coolantProfile with { InstalledPumpSlotId = null };
+        var electricalState = VesselElectricalRuntime.Create(electrical, design, arrangement).State!;
+        var coolantState = VesselCoolantLoopRuntime.Create(unboundCoolant, design, arrangement,
+            electrical, new LumpedThermalState(100d, 400d, 500d, 300d)).State!;
+        var radiatorState = VesselThermalRadiatorStateRuntime.Create(
+            radiatorProfile, design, arrangement, 100d, 900d).State!;
+
+        var result = VesselThermalPlantRuntime.Advance(
+            electricalState, electrical, coolantState, unboundCoolant,
+            radiatorState, radiatorProfile, design, arrangement,
+            electricalState.Revision, coolantState.Revision, radiatorState.Revision, 48, 1d);
+
+        Assert.False(result.IsSuccess);
+        Assert.Null(result.Tick);
+        Assert.Contains(result.Issues, x =>
+            x.Code == "thermal.plant.coolant.pump.installation.missing");
     }
 
     [Fact]
