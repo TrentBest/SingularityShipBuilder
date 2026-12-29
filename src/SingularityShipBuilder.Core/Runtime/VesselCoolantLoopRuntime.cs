@@ -34,6 +34,9 @@ public sealed record VesselCoolantLoopProfile(
 {
     /// <summary>Installed ShipDesign component slot occupied by the loop's exchanger assembly.</summary>
     public string? InstalledExchangerSlotId { get; init; }
+
+    /// <summary>Installed ShipDesign component slot occupied by the circulation pump.</summary>
+    public string? InstalledPumpSlotId { get; init; }
 }
 
 /// <summary>Immutable host-owned coolant and hot-side thermal inventory.</summary>
