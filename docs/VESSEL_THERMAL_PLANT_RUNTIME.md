@@ -43,9 +43,10 @@ exactly one installed ShipDesign component slot:
 A missing slot reference, an unresolved or multiply-used slot, or an incompatible component
 category fails the plant tick before any branch proposal is returned. These references are
 slot identities, not a claim that the component definition contains a detailed physical
-generator, exchanger, or radiator model. The electrical pump remains linked through its
-electrical-load identity; binding that load to a separately installed pump component is a
-subsequent equipment-inventory integration step.
+generator, exchanger, or radiator model. The coolant pump now has two independent references: its electrical-load identity, which
+proves it is powered by the modeled bus, and its installed Utility component slot, which
+proves a physical pump assembly is present in the vessel inventory. The two identities are
+validated independently; neither is inferred from the other.
 
 The standalone branch runtimes remain useful for isolated subsystem tests and do not
 independently require the coordinated plant's installed-equipment binding contract.
