@@ -76,7 +76,7 @@ public sealed class VesselThermalPlantRuntimeTests
         Assert.True(result.Tick.CoolantObservation.EnergyTransferredToCoolantJoules > 0d);
         Assert.True(result.Tick.RadiatorObservation.GeneratorRejectedHeatJoules > 0d);
         Assert.Equal(300d, result.Tick.ElectricalObservation.ColdReservoirTemperatureKelvinUsed);
-        Assert.Equal(2, result.Tick.CoolantState.Revision);
+        Assert.Equal(3, result.Tick.CoolantState.Revision);
         Assert.Equal(2, result.Tick.RadiatorState.Revision);
     }
 
