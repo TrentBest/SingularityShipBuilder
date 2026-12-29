@@ -13,7 +13,15 @@ public sealed class VesselThermalPlantRuntimeTests
         VesselElectricalSystemModel Electrical, VesselCoolantLoopProfile Coolant,
         VesselThermalRadiatorProfile Radiator) Fixture()
     {
-        var design = ShipDesign.Create("Utility tug");
+        var design = ShipDesign.Create("Utility tug",
+        [
+            new InstalledComponent("thermal-generator",
+                new ComponentDefinition("thermal-generator", "Thermal generator", ComponentCategory.Power, 100m)),
+            new InstalledComponent("coolant-exchanger",
+                new ComponentDefinition("coolant-exchanger", "Coolant exchanger", ComponentCategory.Utility, 80m)),
+            new InstalledComponent("main-radiator",
+                new ComponentDefinition("main-radiator", "Radiator assembly", ComponentCategory.Utility, 120m))
+        ]);
         const string space = "vessel-local";
         var deck = new DeckDefinition("main", "Main", space, 0m);
         var compartment = new CompartmentDefinition("engineering", "Engineering", "main",
@@ -28,6 +36,7 @@ public sealed class VesselThermalPlantRuntimeTests
         {
             ThermalGenerator = new VesselThermalGeneratorProfile(
                 "thermal-electric", 10m, 900m, 300m, 0.4m, 0.9m)
+            { InstalledComponentSlotId = "thermal-generator" }
         };
         var conductivity = new MaterialPropertyDefinition(
             "illustrative-exchanger-alloy", "thermal-conductivity", 15d, "W/(m*K)",
@@ -35,10 +44,12 @@ public sealed class VesselThermalPlantRuntimeTests
             "temperature", "K", 250d, 500d, "Illustrative test range only.");
         var coolant = new VesselCoolantLoopProfile("primary-coolant", design.Id,
             design.Revision, arrangement.Revision, 1, "coolant-pump", conductivity,
-            0.5d, 0.01d, 20d, 3900d, 300d, 300d);
+            0.5d, 0.01d, 20d, 3900d, 300d, 300d)
+        { InstalledExchangerSlotId = "coolant-exchanger" };
         var radiator = new VesselThermalRadiatorProfile(
             "main-radiator", design.Id, design.Revision, arrangement.Revision,
-            300d, 3d, 0.85d, 10d);
+            300d, 3d, 0.85d, 10d)
+        { InstalledComponentSlotId = "main-radiator" };
         return (design, arrangement, electrical, coolant, radiator);
     }
 
