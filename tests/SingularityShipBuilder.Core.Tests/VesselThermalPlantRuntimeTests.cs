@@ -230,4 +230,28 @@ public sealed class VesselThermalPlantRuntimeTests
         Assert.Contains(result.Issues, x => x.Code == "thermal.plant.generator.installation.category");
     }
 
+    [Fact]
+    public void RejectsAmbiguousInstalledEquipmentSlotIdentity()
+    {
+        var (design, arrangement, electrical, coolantProfile, radiatorProfile) = Fixture();
+        var ambiguousDesign = design with
+        {
+            Components = design.Components.Append(design.Components[0]).ToArray()
+        };
+        var electricalState = VesselElectricalRuntime.Create(electrical, ambiguousDesign, arrangement).State!;
+        var coolantState = VesselCoolantLoopRuntime.Create(coolantProfile, ambiguousDesign, arrangement,
+            electrical, new LumpedThermalState(100d, 400d, 500d, 300d)).State!;
+        var radiatorState = VesselThermalRadiatorStateRuntime.Create(
+            radiatorProfile, ambiguousDesign, arrangement, 100d, 900d).State!;
+
+        var result = VesselThermalPlantRuntime.Advance(
+            electricalState, electrical, coolantState, coolantProfile,
+            radiatorState, radiatorProfile, ambiguousDesign, arrangement,
+            electricalState.Revision, coolantState.Revision, radiatorState.Revision, 47, 1d);
+
+        Assert.False(result.IsSuccess);
+        Assert.Null(result.Tick);
+        Assert.Contains(result.Issues, x => x.Code == "thermal.plant.generator.installation.slot");
+    }
+
 }
