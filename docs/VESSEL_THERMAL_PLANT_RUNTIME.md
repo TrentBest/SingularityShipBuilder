@@ -30,3 +30,22 @@ A later engineering step must author and validate the actual plant topology and 
 - Pump electrical state is checked by the coolant runtime against that observation.
 - Radiator uses the same generator conversion ledger and cold-side temperature.
 - Cross-snapshot and stale electrical state revisions fail closed with no proposed tick.
+
+## Installed equipment identity boundary
+
+The coordinated thermal-plant runtime now requires each modeled major assembly to bind to
+exactly one installed ShipDesign component slot:
+
+- The thermal generator binds to a Power component slot.
+- The coolant exchanger binds to a Utility component slot.
+- The radiator assembly binds to a Utility component slot.
+
+A missing slot reference, an unresolved or multiply-used slot, or an incompatible component
+category fails the plant tick before any branch proposal is returned. These references are
+slot identities, not a claim that the component definition contains a detailed physical
+generator, exchanger, or radiator model. The electrical pump remains linked through its
+electrical-load identity; binding that load to a separately installed pump component is a
+subsequent equipment-inventory integration step.
+
+The standalone branch runtimes remain useful for isolated subsystem tests and do not
+independently require the coordinated plant's installed-equipment binding contract.
